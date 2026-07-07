@@ -1,0 +1,83 @@
+import { ArrowRight, BarChart3, BookOpen, Landmark, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+const indicators = [
+  { label: 'BRVM', value: 'Actions cotées' },
+  { label: 'UEMOA', value: 'Obligations et taux' },
+  { label: 'FCFA', value: 'Portefeuilles modèles' },
+]
+
+export function Hero() {
+  return (
+    <section className="bg-white">
+      <div className="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
+        <div className="max-w-3xl">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-md border border-gold/40 bg-gold/10 px-3 py-2 text-sm font-semibold text-gold-deep">
+            <Landmark className="h-4 w-4" aria-hidden="true" />
+            Plateforme privée pour investir en Afrique de l’Ouest
+          </p>
+          <h1 className="text-5xl font-semibold leading-tight text-ink md:text-7xl">NAFA Invest</h1>
+          <p className="mt-5 text-2xl font-semibold text-midnight md:text-3xl">
+            Comprendre. Investir. Grandir.
+          </p>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-graphite">
+            Une base professionnelle pour apprendre les marchés financiers UEMOA, suivre la BRVM,
+            structurer un portefeuille et progresser avec méthode.
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/contact"
+              className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight"
+            >
+              Rejoindre la liste d’attente
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/academie"
+              className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-md border border-mist bg-white px-6 font-semibold text-ink transition hover:border-gold"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Découvrir l’académie
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+            {indicators.map((item) => (
+              <div key={item.label} className="rounded-lg border border-mist bg-paper p-4">
+                <p className="text-sm font-bold text-gold-deep">{item.label}</p>
+                <p className="mt-1 text-sm text-graphite">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-mist bg-paper p-4 shadow-soft">
+          <div className="rounded-lg border border-mist bg-white p-5">
+            <img
+              src="/nafa-logo.png"
+              alt="Identité visuelle NAFA Invest"
+              className="mx-auto aspect-square w-full max-w-sm rounded-md object-contain"
+            />
+          </div>
+          <div className="mt-4 grid gap-3">
+            <div className="flex items-center justify-between rounded-lg border border-mist bg-white p-4">
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <BarChart3 className="h-4 w-4 text-sage" aria-hidden="true" />
+                Veille marché
+              </span>
+              <span className="text-sm text-graphite">Hebdomadaire</span>
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-mist bg-white p-4">
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <ShieldCheck className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+                Cadre pédagogique
+              </span>
+              <span className="text-sm text-graphite">Du débutant à l’expert</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
