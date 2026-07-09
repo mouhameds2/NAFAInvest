@@ -43,16 +43,16 @@ export function AboutPage() {
           />
           <div className="space-y-5 text-base leading-8 text-graphite">
             <p>
-              NAFA Invest naît d’un constat simple : les marchés existent, les produits se développent,
-              mais l’accès à une pédagogie claire reste trop limité pour beaucoup de particuliers.
+              NAFA Invest naît d’un constat simple : les marchés existent, les produits se développent, mais
+              l’accès à une pédagogie claire reste trop limité pour beaucoup de particuliers.
             </p>
             <p>
-              La mission est de créer une passerelle entre l’épargne, l’éducation financière, l’analyse
-              de marché et la construction de portefeuilles raisonnés.
+              La mission est de créer une passerelle entre l’épargne, l’éducation financière, l’analyse de
+              marché et la construction de portefeuilles raisonnés.
             </p>
             <p>
-              Dakar est un point d’ancrage naturel pour parler aux investisseurs sénégalais, à la région
-              UEMOA et à la diaspora qui cherche des repères fiables.
+              Dakar est un point d’ancrage naturel pour parler aux investisseurs sénégalais, à la région UEMOA
+              et à la diaspora qui cherche des repères fiables.
             </p>
           </div>
         </div>
@@ -69,7 +69,10 @@ export function AboutPage() {
             {principles.map((principle) => {
               const Icon = principle.icon
               return (
-                <article key={principle.title} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+                <article
+                  key={principle.title}
+                  className="rounded-lg border border-mist bg-white p-6 shadow-sm"
+                >
                   <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>

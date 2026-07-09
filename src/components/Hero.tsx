@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, BookOpen, Landmark, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Landmark, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const indicators = [
@@ -21,16 +21,17 @@ export function Hero() {
             Comprendre. Investir. Grandir.
           </p>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-graphite">
-            Une base professionnelle pour apprendre les marchés financiers UEMOA, suivre la BRVM,
-            structurer un portefeuille et progresser avec méthode.
+            Une base professionnelle pour apprendre les marchés financiers UEMOA, suivre la BRVM, structurer
+            un portefeuille et progresser avec méthode.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              to="/contact"
+              to="/diagnostic-investisseur"
               className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight"
             >
-              Rejoindre la liste d’attente
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              Faire mon diagnostic investisseur
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
@@ -55,7 +56,7 @@ export function Hero() {
         <div className="rounded-lg border border-mist bg-paper p-4 shadow-soft">
           <div className="rounded-lg border border-mist bg-white p-5">
             <img
-              src="/nafa-logo.png"
+              src="/logo-nafa-invest.png"
               alt="Identité visuelle NAFA Invest"
               className="mx-auto aspect-square w-full max-w-sm rounded-md object-contain"
             />

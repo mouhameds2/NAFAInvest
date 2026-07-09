@@ -1,24 +1,43 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, CalendarDays, RefreshCw } from 'lucide-react'
+import { PremiumGate } from '../components/PremiumGate'
 import { PageHero } from '../components/PageHero'
 import { PortfolioCard } from '../components/PortfolioCard'
 import { SectionHeader } from '../components/SectionHeader'
+import { useAuth } from '../context/AuthContext'
 import { portfolios } from '../data/portfolios'
+import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
 
 const portfolioDisclaimer =
   'Les informations présentées sont fournies à titre éducatif et informatif. Elles ne constituent pas un conseil en investissement personnalisé.'
 
+const lastUpdated = '7 juillet 2026'
+
 export function PortfoliosPage() {
+  const { profile } = useAuth()
+  const plan = profile?.subscription_plan ?? 'free'
+
   return (
     <>
       <PageHero
         eyebrow="Portefeuilles modèles"
         title="Des allocations indicatives pour comparer les profils, horizons et risques."
-        description="La V1 affiche une base de portefeuilles éducatifs avec objectif, horizon, risque, performance indicative, allocation, statuts et zones de décision."
-      />
+        description="La V2 renforce la lecture des portefeuilles avec mise à jour hebdomadaire, zones de décision plus visibles et rappel clair du cadre éducatif."
+      >
+        <div className="flex flex-wrap gap-3">
+          <span className="inline-flex items-center gap-2 rounded-md bg-gold px-3 py-2 text-sm font-semibold text-ink">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Mise à jour hebdomadaire
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-md border border-white/20 px-3 py-2 text-sm font-semibold text-white">
+            <CalendarDays className="h-4 w-4 text-gold" aria-hidden="true" />
+            Dernière mise à jour : {lastUpdated}
+          </span>
+        </div>
+      </PageHero>
 
       <section className="bg-paper">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-10 rounded-lg border border-gold/40 bg-white p-5">
+          <div className="mb-10 rounded-lg border border-gold bg-gold/10 p-5 shadow-sm">
             <p className="flex gap-3 text-sm leading-6 text-ink">
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
               <span>{portfolioDisclaimer}</span>
@@ -31,9 +50,24 @@ export function PortfoliosPage() {
             description="Chaque carte peut ensuite être reliée à une base de données, à une grille d’éligibilité et à un tableau de suivi personnalisé."
           />
           <div className="mt-10 grid gap-5 xl:grid-cols-2">
-            {portfolios.map((portfolio) => (
-              <PortfolioCard key={portfolio.name} portfolio={portfolio} />
-            ))}
+            {portfolios.map((portfolio, index) =>
+              canAccessPortfolio(plan, index) ? (
+                <PortfolioCard
+                  key={portfolio.name}
+                  portfolio={portfolio}
+                  showZones={canSeePortfolioZones(plan)}
+                />
+              ) : (
+                <PremiumGate
+                  key={portfolio.name}
+                  requiredPlan="investor"
+                  title={`${portfolio.name} est un contenu premium`}
+                  description="Connectez-vous et passez au plan Investisseur ou Premium pour débloquer tous les portefeuilles modèles."
+                >
+                  <PortfolioCard portfolio={portfolio} />
+                </PremiumGate>
+              ),
+            )}
           </div>
         </div>
       </section>

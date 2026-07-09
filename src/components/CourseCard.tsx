@@ -18,7 +18,11 @@ export function CourseCard({ course }: CourseCardProps) {
             isPremium ? 'bg-ink text-white' : 'bg-gold/15 text-gold-deep',
           ].join(' ')}
         >
-          {isPremium ? <Lock className="h-3.5 w-3.5" aria-hidden="true" /> : <Unlock className="h-3.5 w-3.5" aria-hidden="true" />}
+          {isPremium ? (
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
           {course.access}
         </span>
       </div>

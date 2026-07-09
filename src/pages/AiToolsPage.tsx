@@ -51,7 +51,10 @@ export function AiToolsPage() {
             />
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {features.map((feature) => (
-                <div key={feature} className="rounded-lg border border-mist bg-paper p-4 text-sm font-semibold text-ink">
+                <div
+                  key={feature}
+                  className="rounded-lg border border-mist bg-paper p-4 text-sm font-semibold text-ink"
+                >
                   {feature}
                 </div>
               ))}
@@ -71,7 +74,8 @@ export function AiToolsPage() {
 
             <div className="space-y-4 bg-white p-4">
               <div className="max-w-[85%] rounded-lg bg-cloud p-4 text-sm leading-6 text-ink">
-                Bonjour, je peux vous aider à comprendre un produit, comparer des options ou préparer votre profil investisseur.
+                Bonjour, je peux vous aider à comprendre un produit, comparer des options ou préparer votre
+                profil investisseur.
               </div>
               <div className="ml-auto max-w-[85%] rounded-lg bg-ink p-4 text-sm leading-6 text-white">
                 {selectedQuestion}

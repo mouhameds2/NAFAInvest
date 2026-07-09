@@ -1,0 +1,117 @@
+import {
+  Bell,
+  BookOpen,
+  Bot,
+  CalendarDays,
+  CreditCard,
+  PieChart,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import { getPlanDefinition } from '../../lib/subscription'
+
+const dashboardCards = [
+  {
+    title: 'Mon profil investisseur',
+    text: 'Niveau, pays, risque et dernier diagnostic.',
+    href: '/dashboard/diagnostic',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Mon abonnement',
+    text: 'Plan actuel, avantages et changement d’offre.',
+    href: '/dashboard/abonnement',
+    icon: CreditCard,
+  },
+  {
+    title: 'Mon portefeuille recommandé',
+    text: 'Allocation modèle adaptée au profil.',
+    href: '/dashboard/portefeuilles',
+    icon: PieChart,
+  },
+  {
+    title: 'Mes modules de formation',
+    text: 'Parcours prioritaire selon votre niveau.',
+    href: '/academie',
+    icon: BookOpen,
+  },
+  {
+    title: 'Mes analyses premium',
+    text: 'Synthèses, signaux et points de vigilance.',
+    href: '/analyses',
+    icon: TrendingUp,
+  },
+  {
+    title: 'Mon assistant IA',
+    text: 'Questions pédagogiques sur BRVM, obligations et OPCVM.',
+    href: '/dashboard/assistant-ia',
+    icon: Bot,
+  },
+  {
+    title: 'Mes alertes',
+    text: 'Alertes premium et rappels de suivi.',
+    href: '/dashboard/abonnement',
+    icon: Bell,
+  },
+  {
+    title: 'Mes prochains événements',
+    text: 'Webinaires et masterclass à venir.',
+    href: '/conferences',
+    icon: CalendarDays,
+  },
+]
+
+export function DashboardPage() {
+  const { profile } = useAuth()
+  const plan = getPlanDefinition(profile?.subscription_plan ?? 'free')
+
+  return (
+    <div>
+      <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+        <p className="text-sm font-semibold uppercase text-gold-deep">Tableau de bord</p>
+        <h1 className="mt-3 text-3xl font-semibold text-ink md:text-4xl">
+          Bonjour {profile?.full_name ?? 'Membre NAFA'}.
+        </h1>
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-graphite">
+          Votre espace regroupe le diagnostic, les contenus premium, les portefeuilles modèles, l’assistant IA
+          et les prochaines briques d’abonnement.
+        </p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-lg bg-paper p-4">
+            <p className="text-sm font-semibold text-ink">Plan actuel</p>
+            <p className="mt-2 text-2xl font-semibold text-gold-deep">{plan.label}</p>
+          </div>
+          <div className="rounded-lg bg-paper p-4">
+            <p className="text-sm font-semibold text-ink">Profil risque</p>
+            <p className="mt-2 text-2xl font-semibold text-ink">{profile?.risk_profile ?? 'À compléter'}</p>
+          </div>
+          <div className="rounded-lg bg-paper p-4">
+            <p className="text-sm font-semibold text-ink">Pays</p>
+            <p className="mt-2 text-2xl font-semibold text-ink">{profile?.country ?? 'Non renseigné'}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {dashboardCards.map((card) => {
+          const Icon = card.icon
+          return (
+            <Link
+              key={card.title}
+              to={card.href}
+              className="focus-ring group rounded-lg border border-mist bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-gold hover:shadow-soft"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-5 text-xl font-semibold text-ink">{card.title}</h2>
+              <p className="mt-3 text-sm leading-6 text-graphite">{card.text}</p>
+            </Link>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

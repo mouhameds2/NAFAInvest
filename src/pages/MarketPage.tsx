@@ -5,7 +5,7 @@ import { SectionHeader } from '../components/SectionHeader'
 import { marketAnalyses } from '../data/marketAnalyses'
 
 const disclaimer =
-  "NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital."
+  'NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital.'
 
 export function MarketPage() {
   return (

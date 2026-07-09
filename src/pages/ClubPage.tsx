@@ -52,7 +52,10 @@ export function ClubPage() {
           />
           <div className="grid gap-3 sm:grid-cols-2">
             {benefits.map((benefit) => (
-              <div key={benefit} className="rounded-lg border border-mist bg-paper p-4 text-sm font-semibold text-ink">
+              <div
+                key={benefit}
+                className="rounded-lg border border-mist bg-paper p-4 text-sm font-semibold text-ink"
+              >
                 {benefit}
               </div>
             ))}

@@ -1,11 +1,19 @@
 import {
   Activity,
   Bot,
+  BookOpenCheck,
   BriefcaseBusiness,
+  ClipboardCheck,
   CreditCard,
+  Eye,
   GraduationCap,
+  Handshake,
   Mic2,
   PieChart,
+  RefreshCw,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
   Users,
   Video,
 } from 'lucide-react'
@@ -34,6 +42,67 @@ const reasons = [
 
 const audiences = ['Débutants', 'Investisseurs intermédiaires', 'Experts', 'Diaspora africaine']
 
+const howItWorks = [
+  {
+    step: 'Étape 1',
+    title: 'Diagnostic',
+    text: 'Identifier le profil de départ, l’horizon, la tolérance au risque et les produits adaptés.',
+    icon: ClipboardCheck,
+  },
+  {
+    step: 'Étape 2',
+    title: 'Formation',
+    text: 'Suivre les modules prioritaires pour comprendre les actions, obligations, OPCVM et risques.',
+    icon: BookOpenCheck,
+  },
+  {
+    step: 'Étape 3',
+    title: 'Portefeuille modèle',
+    text: 'Comparer une allocation indicative selon le profil prudent, équilibré ou dynamique.',
+    icon: PieChart,
+  },
+  {
+    step: 'Étape 4',
+    title: 'Suivi hebdomadaire',
+    text: 'Lire les analyses, les zones de vigilance et les signaux de marché BRVM/UEMOA.',
+    icon: RefreshCw,
+  },
+  {
+    step: 'Étape 5',
+    title: 'Progression',
+    text: 'Avancer vers des contenus plus techniques et une meilleure discipline de décision.',
+    icon: TrendingUp,
+  },
+]
+
+const trustSignals = [
+  {
+    title: 'Pédagogie',
+    text: 'Des explications progressives pour comprendre avant d’agir.',
+    icon: GraduationCap,
+  },
+  {
+    title: 'Transparence',
+    text: 'Des limites, disclaimers et hypothèses explicitement affichés.',
+    icon: Eye,
+  },
+  {
+    title: 'Méthodologie',
+    text: 'Un cadre d’analyse commun pour comparer rendement, risque et liquidité.',
+    icon: Scale,
+  },
+  {
+    title: 'Indépendance',
+    text: 'Une approche orientée éducation financière, pas vente de produits.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Focus Afrique de l’Ouest',
+    text: 'Une lecture dédiée à la BRVM, à l’UEMOA et aux besoins de la diaspora.',
+    icon: Handshake,
+  },
+]
+
 export function HomePage() {
   return (
     <>
@@ -53,12 +122,41 @@ export function HomePage() {
             </div>
             <div className="rounded-lg border border-mist bg-white p-5">
               <p className="text-3xl font-semibold text-ink">3</p>
-              <p className="mt-2 text-sm text-graphite">niveaux pédagogiques pour avancer sans brûler les étapes</p>
+              <p className="mt-2 text-sm text-graphite">
+                niveaux pédagogiques pour avancer sans brûler les étapes
+              </p>
             </div>
             <div className="rounded-lg border border-mist bg-white p-5">
               <p className="text-3xl font-semibold text-ink">V1</p>
-              <p className="mt-2 text-sm text-graphite">base prête pour abonnement, IA, dashboard et espace membre</p>
+              <p className="mt-2 text-sm text-graphite">
+                base prête pour abonnement, IA, dashboard et espace membre
+              </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <SectionHeader
+            eyebrow="Comment ça marche ?"
+            title="Un parcours de conversion simple, de la découverte au suivi."
+            description="La V2 met le diagnostic au centre pour guider l’utilisateur vers les contenus, portefeuilles et analyses les plus pertinents."
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+            {howItWorks.map((item) => {
+              const Icon = item.icon
+              return (
+                <article key={item.title} className="rounded-lg border border-mist bg-paper p-5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <p className="mt-5 text-sm font-semibold text-gold-deep">{item.step}</p>
+                  <h3 className="mt-2 text-xl font-semibold text-ink">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-graphite">{item.text}</p>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -117,7 +215,8 @@ export function HomePage() {
               <article key={audience} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
                 <h3 className="text-xl font-semibold text-ink">{audience}</h3>
                 <p className="mt-3 text-sm leading-6 text-graphite">
-                  Un parcours clair pour avancer avec le bon vocabulaire, les bons outils et une gestion du risque explicite.
+                  Un parcours clair pour avancer avec le bon vocabulaire, les bons outils et une gestion du
+                  risque explicite.
                 </p>
               </article>
             ))}
@@ -125,24 +224,50 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <SectionHeader
+            eyebrow="Pourquoi faire confiance à NAFA Invest ?"
+            title="Une plateforme pensée pour apprendre avec rigueur, pas pour promettre des rendements."
+            description="La crédibilité de NAFA Invest repose sur la pédagogie, la transparence, une méthodologie explicite et un focus assumé sur l’Afrique de l’Ouest."
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+            {trustSignals.map((signal) => {
+              const Icon = signal.icon
+              return (
+                <article key={signal.title} className="rounded-lg border border-mist bg-paper p-5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-gold/15 text-gold-deep">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 text-xl font-semibold text-ink">{signal.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-graphite">{signal.text}</p>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
-            <p className="text-sm font-semibold text-gold">Liste d’attente</p>
-            <h2 className="mt-3 text-3xl font-semibold">Construisons une communauté d’investisseurs mieux préparés.</h2>
+            <p className="text-sm font-semibold text-gold">Diagnostic investisseur</p>
+            <h2 className="mt-3 text-3xl font-semibold">
+              Commencez par clarifier votre profil et votre parcours.
+            </h2>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              to="/contact"
+              to="/diagnostic-investisseur"
               className="focus-ring inline-flex h-12 items-center justify-center rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
             >
-              Rejoindre la liste d’attente
+              Faire mon diagnostic investisseur
             </Link>
             <Link
-              to="/academie"
+              to="/contact"
               className="focus-ring inline-flex h-12 items-center justify-center rounded-md border border-white/25 px-6 font-semibold text-white transition hover:border-gold"
             >
-              Découvrir l’académie
+              Rejoindre la liste d’attente
             </Link>
           </div>
         </div>

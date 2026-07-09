@@ -31,23 +31,40 @@ export function ContactPage() {
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-semibold text-ink">
                 Nom
-                <input className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink" name="name" />
+                <input
+                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
+                  name="name"
+                />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-ink">
                 Email
-                <input className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink" name="email" type="email" />
+                <input
+                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
+                  name="email"
+                  type="email"
+                />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-ink">
                 Téléphone
-                <input className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink" name="phone" />
+                <input
+                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
+                  name="phone"
+                />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-ink">
                 Pays
-                <input className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink" name="country" />
+                <input
+                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
+                  name="country"
+                />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
                 Profil
-                <select className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink" name="profile" defaultValue="débutant">
+                <select
+                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
+                  name="profile"
+                  defaultValue="débutant"
+                >
                   <option value="débutant">Débutant</option>
                   <option value="investisseur">Investisseur</option>
                   <option value="expert">Expert</option>

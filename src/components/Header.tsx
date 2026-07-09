@@ -1,19 +1,25 @@
-import { Menu, ShieldCheck, X } from 'lucide-react'
+import { BarChart3, ChevronDown, ClipboardCheck, Menu, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { BrandLogo } from './BrandLogo'
+import { useAuth } from '../context/AuthContext'
 
 const navItems = [
   { label: 'Accueil', href: '/' },
   { label: 'Académie', href: '/academie' },
-  { label: 'Club', href: '/club' },
   { label: 'Analyses', href: '/analyses' },
   { label: 'Portefeuilles', href: '/portefeuilles' },
+  { label: 'Club', href: '/club' },
+  { label: 'Tarifs', href: '/abonnements' },
+  { label: 'Contact', href: '/contact' },
+]
+
+const resourceItems = [
   { label: 'Assistant IA', href: '/assistant-ia' },
-  { label: 'Abonnements', href: '/abonnements' },
   { label: 'Conférences', href: '/conferences' },
   { label: 'Médias', href: '/medias' },
+  { label: 'Méthodologie', href: '/methodologie' },
   { label: 'À propos', href: '/a-propos' },
-  { label: 'Contact', href: '/contact' },
 ]
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -24,24 +30,25 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const [resourcesOpen, setResourcesOpen] = useState(false)
   const location = useLocation()
+  const { profile, signOut } = useAuth()
 
   useEffect(() => {
     setOpen(false)
+    setResourcesOpen(false)
   }, [location.pathname])
 
   return (
     <header className="sticky top-0 z-50 border-b border-mist bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="focus-ring flex min-w-0 shrink-0 items-center gap-3 rounded-md">
-          <img
-            src="/nafa-logo.png"
-            alt="Logo NAFA Invest"
-            className="h-11 w-11 rounded-md border border-mist bg-white object-contain"
-          />
+          <BrandLogo size="md" />
           <span className="min-w-0">
             <span className="block whitespace-nowrap text-lg font-bold text-ink">NAFA Invest</span>
-            <span className="block whitespace-nowrap text-xs font-medium text-graphite">Marchés financiers UEMOA</span>
+            <span className="block whitespace-nowrap text-xs font-medium text-graphite">
+              Marchés financiers UEMOA
+            </span>
           </span>
         </Link>
 
@@ -51,23 +58,72 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setResourcesOpen((value) => !value)}
+              className="focus-ring inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium text-graphite transition hover:bg-cloud hover:text-ink"
+              aria-expanded={resourcesOpen}
+              aria-haspopup="menu"
+            >
+              Ressources
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+            {resourcesOpen ? (
+              <div
+                className="absolute right-0 top-11 w-56 rounded-lg border border-mist bg-white p-2 shadow-soft"
+                role="menu"
+              >
+                {resourceItems.map((item) => (
+                  <NavLink key={item.href} to={item.href} className={navClass} role="menuitem">
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
           <Link
-            to="/espace-membre"
+            to="/diagnostic-investisseur"
+            className="focus-ring inline-flex h-10 items-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-gold-deep hover:text-white"
+          >
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+            Faire mon diagnostic investisseur
+          </Link>
+          <Link
+            to={profile ? '/dashboard' : '/login'}
             className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink transition hover:border-gold"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Connexion
+            {profile ? 'Dashboard' : 'Connexion'}
           </Link>
-          <Link
-            to="/contact"
-            className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
-          >
-            Inscription
-          </Link>
+          {profile ? (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+            >
+              Déconnexion
+            </button>
+          ) : (
+            <Link
+              to="/register"
+              className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+            >
+              Inscription
+            </Link>
+          )}
         </div>
+
+        <Link
+          to="/diagnostic-investisseur"
+          className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-md bg-gold text-ink transition hover:bg-gold-deep hover:text-white md:hidden"
+          aria-label="Faire mon diagnostic investisseur"
+        >
+          <BarChart3 className="h-5 w-5" aria-hidden="true" />
+        </Link>
 
         <button
           type="button"
@@ -76,7 +132,11 @@ export function Header() {
           aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
           aria-expanded={open}
         >
-          {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          {open ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
       </div>
 
@@ -88,20 +148,47 @@ export function Header() {
                 {item.label}
               </NavLink>
             ))}
+            <div className="rounded-lg border border-mist bg-paper p-2 sm:col-span-2">
+              <p className="px-2 pb-2 text-xs font-semibold uppercase text-gold-deep">Ressources</p>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {resourceItems.map((item) => (
+                  <NavLink key={item.href} to={item.href} className={navClass}>
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           </nav>
           <div className="mx-auto mt-4 grid max-w-7xl gap-2 sm:grid-cols-2 md:hidden">
             <Link
-              to="/espace-membre"
-              className="focus-ring inline-flex h-11 items-center justify-center rounded-md border border-mist px-4 text-sm font-semibold text-ink"
+              to="/diagnostic-investisseur"
+              className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink"
             >
-              Connexion
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              Faire mon diagnostic investisseur
             </Link>
             <Link
-              to="/contact"
-              className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
+              to={profile ? '/dashboard' : '/login'}
+              className="focus-ring inline-flex h-11 items-center justify-center rounded-md border border-mist px-4 text-sm font-semibold text-ink"
             >
-              Inscription
+              {profile ? 'Dashboard' : 'Connexion'}
             </Link>
+            {profile ? (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
+              >
+                Déconnexion
+              </button>
+            ) : (
+              <Link
+                to="/register"
+                className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
+              >
+                Inscription
+              </Link>
+            )}
           </div>
         </div>
       ) : null}

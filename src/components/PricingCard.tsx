@@ -14,7 +14,11 @@ export function PricingCard({ plan }: PricingCardProps) {
       ].join(' ')}
     >
       <div>
-        <p className={plan.highlighted ? 'text-sm font-semibold text-gold' : 'text-sm font-semibold text-gold-deep'}>
+        <p
+          className={
+            plan.highlighted ? 'text-sm font-semibold text-gold' : 'text-sm font-semibold text-gold-deep'
+          }
+        >
           {plan.name}
         </p>
         <h3 className="mt-3 text-3xl font-semibold">{plan.price}</h3>
@@ -26,7 +30,10 @@ export function PricingCard({ plan }: PricingCardProps) {
       <ul className="mt-6 flex-1 space-y-3">
         {plan.features.map((feature) => (
           <li key={feature} className="flex gap-3 text-sm">
-            <Check className={['mt-0.5 h-4 w-4 flex-none', plan.highlighted ? 'text-gold' : 'text-sage'].join(' ')} aria-hidden="true" />
+            <Check
+              className={['mt-0.5 h-4 w-4 flex-none', plan.highlighted ? 'text-gold' : 'text-sage'].join(' ')}
+              aria-hidden="true"
+            />
             <span className={plan.highlighted ? 'text-white' : 'text-graphite'}>{feature}</span>
           </li>
         ))}

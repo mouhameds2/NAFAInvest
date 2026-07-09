@@ -15,11 +15,39 @@ const statusClass: Record<ProductStatus, string> = {
   Sortir: 'bg-red-50 text-red-700',
 }
 
+const zoneStyles = [
+  {
+    label: 'Zone d’entrée',
+    key: 'entry',
+    className: 'border-sage bg-sage/10',
+    labelClass: 'text-sage',
+  },
+  {
+    label: 'Zone de vigilance',
+    key: 'vigilance',
+    className: 'border-gold bg-gold/15',
+    labelClass: 'text-gold-deep',
+  },
+  {
+    label: 'Zone critique',
+    key: 'critical',
+    className: 'border-orange-300 bg-orange-50',
+    labelClass: 'text-orange-700',
+  },
+  {
+    label: 'Zone de sortie',
+    key: 'exit',
+    className: 'border-red-200 bg-red-50',
+    labelClass: 'text-red-700',
+  },
+] as const
+
 type PortfolioCardProps = {
   portfolio: Portfolio
+  showZones?: boolean
 }
 
-export function PortfolioCard({ portfolio }: PortfolioCardProps) {
+export function PortfolioCard({ portfolio, showZones = true }: PortfolioCardProps) {
   return (
     <article className="flex h-full flex-col rounded-lg border border-mist bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -63,9 +91,16 @@ export function PortfolioCard({ portfolio }: PortfolioCardProps) {
         <p className="text-sm font-semibold text-ink">Produits inclus</p>
         <ul className="mt-3 space-y-2">
           {portfolio.products.map((product) => (
-            <li key={product.name} className="flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 text-sm">
+            <li
+              key={product.name}
+              className="flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 text-sm"
+            >
               <span className="text-graphite">{product.name}</span>
-              <span className={['rounded-md px-2 py-1 text-xs font-semibold', statusClass[product.status]].join(' ')}>
+              <span
+                className={['rounded-md px-2 py-1 text-xs font-semibold', statusClass[product.status]].join(
+                  ' ',
+                )}
+              >
                 {product.status}
               </span>
             </li>
@@ -73,30 +108,26 @@ export function PortfolioCard({ portfolio }: PortfolioCardProps) {
         </ul>
       </div>
 
-      <div className="mt-5 flex-1 rounded-md border border-gold/40 bg-gold/10 p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <AlertTriangle className="h-4 w-4 text-gold-deep" aria-hidden="true" />
-          Zones de décision
-        </p>
-        <dl className="mt-3 grid gap-2 text-sm">
-          <div>
-            <dt className="font-semibold text-ink">Zone d’entrée</dt>
-            <dd className="text-graphite">{portfolio.zones.entry}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-ink">Zone de vigilance</dt>
-            <dd className="text-graphite">{portfolio.zones.vigilance}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-ink">Zone critique</dt>
-            <dd className="text-graphite">{portfolio.zones.critical}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-ink">Zone de sortie</dt>
-            <dd className="text-graphite">{portfolio.zones.exit}</dd>
-          </div>
-        </dl>
-      </div>
+      {showZones ? (
+        <div className="mt-5 flex-1 rounded-lg border border-ink/10 bg-paper p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <AlertTriangle className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+            Zones de décision
+          </p>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+            {zoneStyles.map((zone) => (
+              <div key={zone.key} className={['rounded-lg border p-3', zone.className].join(' ')}>
+                <dt className={['text-sm font-semibold', zone.labelClass].join(' ')}>{zone.label}</dt>
+                <dd className="mt-2 text-sm leading-5 text-graphite">{portfolio.zones[zone.key]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : (
+        <div className="mt-5 rounded-lg border border-gold/40 bg-gold/10 p-4 text-sm leading-6 text-ink">
+          Les zones détaillées sont réservées aux plans Investisseur et Premium.
+        </div>
+      )}
 
       <button
         type="button"

@@ -25,7 +25,9 @@ export function MediaCard({ item }: MediaCardProps) {
       </div>
       <div className="p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-cloud px-3 py-1 text-xs font-semibold text-ink">{item.category}</span>
+          <span className="rounded-md bg-cloud px-3 py-1 text-xs font-semibold text-ink">
+            {item.category}
+          </span>
           <span className="rounded-md bg-gold/15 px-3 py-1 text-xs font-semibold text-gold-deep">
             {item.duration}
           </span>

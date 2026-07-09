@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { BrandLogo } from './BrandLogo'
 
 const footerLinks = [
   {
@@ -8,6 +9,7 @@ const footerLinks = [
       { label: 'Club privé', href: '/club' },
       { label: 'Analyses', href: '/analyses' },
       { label: 'Portefeuilles', href: '/portefeuilles' },
+      { label: 'Diagnostic investisseur', href: '/diagnostic-investisseur' },
     ],
   },
   {
@@ -16,7 +18,8 @@ const footerLinks = [
       { label: 'Assistant IA', href: '/assistant-ia' },
       { label: 'Conférences', href: '/conferences' },
       { label: 'Podcasts et vidéos', href: '/medias' },
-      { label: 'Abonnements', href: '/abonnements' },
+      { label: 'Méthodologie', href: '/methodologie' },
+      { label: 'Tarifs', href: '/abonnements' },
     ],
   },
   {
@@ -31,7 +34,7 @@ const footerLinks = [
 ]
 
 const disclaimer =
-  "NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital."
+  'NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital.'
 
 export function Footer() {
   return (
@@ -40,11 +43,7 @@ export function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1.3fr_2fr]">
           <div>
             <Link to="/" className="focus-ring inline-flex items-center gap-3 rounded-md">
-              <img
-                src="/nafa-logo.png"
-                alt="Logo NAFA Invest"
-                className="h-14 w-14 rounded-md border border-mist bg-white object-contain"
-              />
+              <BrandLogo size="lg" />
               <span>
                 <span className="block text-xl font-bold text-ink">NAFA Invest</span>
                 <span className="block text-sm text-graphite">Comprendre. Investir. Grandir.</span>

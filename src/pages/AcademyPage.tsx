@@ -30,7 +30,9 @@ export function AcademyPage() {
                     <p className="text-sm font-semibold text-gold-deep">Niveau</p>
                     <h2 className="text-2xl font-semibold text-ink">{level}</h2>
                   </div>
-                  <p className="text-sm text-graphite">{courses.filter((course) => course.level === level).length} cours</p>
+                  <p className="text-sm text-graphite">
+                    {courses.filter((course) => course.level === level).length} cours
+                  </p>
                 </div>
                 <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {courses
