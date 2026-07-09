@@ -19,6 +19,7 @@ const resourceItems = [
   { label: 'Conférences', href: '/conferences' },
   { label: 'Médias', href: '/medias' },
   { label: 'Méthodologie', href: '/methodologie' },
+  { label: 'Sécurité & conformité', href: '/securite-conformite' },
   { label: 'À propos', href: '/a-propos' },
 ]
 

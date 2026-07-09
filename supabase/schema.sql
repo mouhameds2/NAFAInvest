@@ -1,3 +1,8 @@
+-- Supabase CLI copy of the table definitions.
+-- Full production schema with RLS policies: ../supabase-schema.sql.
+
+create extension if not exists pgcrypto;
+
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
@@ -73,10 +78,4 @@ create table if not exists public.ai_messages (
   created_at timestamptz not null default now()
 );
 
-alter table public.profiles enable row level security;
-alter table public.subscriptions enable row level security;
-alter table public.investor_diagnostics enable row level security;
-alter table public.user_portfolios enable row level security;
-alter table public.user_portfolio_lines enable row level security;
-alter table public.ai_conversations enable row level security;
-alter table public.ai_messages enable row level security;
+-- RLS policies are maintained in ../supabase-schema.sql to keep this CLI copy concise.

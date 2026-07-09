@@ -19,6 +19,7 @@ const footerLinks = [
       { label: 'Conférences', href: '/conferences' },
       { label: 'Podcasts et vidéos', href: '/medias' },
       { label: 'Méthodologie', href: '/methodologie' },
+      { label: 'Sécurité & conformité', href: '/securite-conformite' },
       { label: 'Tarifs', href: '/abonnements' },
     ],
   },

@@ -32,6 +32,7 @@ import { PaymentCancelPage } from './pages/payment/PaymentCancelPage'
 import { PaymentSuccessPage } from './pages/payment/PaymentSuccessPage'
 import { PortfoliosPage } from './pages/PortfoliosPage'
 import { PricingPage } from './pages/PricingPage'
+import { SecurityCompliancePage } from './pages/SecurityCompliancePage'
 
 function App() {
   return (
@@ -55,6 +56,7 @@ function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/diagnostic-investisseur" element={<DiagnosticInvestorPage />} />
               <Route path="/methodologie" element={<MethodologyPage />} />
+              <Route path="/securite-conformite" element={<SecurityCompliancePage />} />
               <Route path="/espace-membre" element={<MemberPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />

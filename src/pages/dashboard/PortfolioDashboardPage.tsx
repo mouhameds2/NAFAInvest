@@ -41,9 +41,17 @@ export function PortfolioDashboardPage() {
           ) : (
             <PremiumGate
               key={portfolio.name}
-              requiredPlan="investor"
-              title={`${portfolio.name} est réservé aux plans Investisseur et Premium`}
-              description="Passez à un plan supérieur pour accéder à tous les portefeuilles modèles et à leurs zones détaillées."
+              requiredPlan={index === 0 ? 'starter' : 'investor'}
+              title={
+                index === 0
+                  ? `${portfolio.name} est réservé au plan Starter`
+                  : `${portfolio.name} est réservé aux plans Investisseur et Premium`
+              }
+              description={
+                index === 0
+                  ? 'Passez Starter pour accéder au premier portefeuille modèle. Les zones détaillées restent réservées au plan Investisseur.'
+                  : 'Passez à un plan supérieur pour accéder à tous les portefeuilles modèles et à leurs zones détaillées.'
+              }
             >
               <PortfolioCard portfolio={portfolio} />
             </PremiumGate>

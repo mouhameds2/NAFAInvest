@@ -53,4 +53,15 @@ Le logo utilisé dans le header et le footer est disponible dans `public/logo-na
 
 Supabase, Stripe et l’endpoint IA sont préparés via `.env.example`. Sans variables configurées, l’application fonctionne en mode démonstration local.
 
-Le schéma de base Supabase est documenté dans `supabase/schema.sql`.
+Variables nécessaires :
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+- `VITE_AI_API_ENDPOINT`
+- `VITE_STRIPE_PUBLISHABLE_KEY`
+- `VITE_STRIPE_STARTER_PRICE_ID`
+- `VITE_STRIPE_INVESTOR_PRICE_ID`
+- `VITE_STRIPE_PREMIUM_PRICE_ID`
+
+Le schéma Supabase production, avec tables et policies RLS, est documenté dans `supabase-schema.sql`.
+Une copie des tables est aussi disponible dans `supabase/schema.sql` pour les workflows Supabase CLI.

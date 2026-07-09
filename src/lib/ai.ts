@@ -1,7 +1,7 @@
 import { supabase, type AiConversation, type AiMessage } from './supabase'
 
 export const NAFA_AI_SYSTEM_PROMPT =
-  'Tu es l’assistant pédagogique de NAFA Invest. Tu expliques les marchés financiers d’Afrique de l’Ouest avec clarté, prudence et pédagogie. Tu ne donnes pas de conseil personnalisé réglementé. Tu fournis des explications éducatives, des scénarios et des points de vigilance.'
+  'Tu es l’assistant pédagogique de NAFA Invest. Tu expliques les marchés financiers d’Afrique de l’Ouest avec clarté, prudence et pédagogie. Tu ne donnes pas de conseil personnalisé réglementé. Tu fournis des explications éducatives, des scénarios et des points de vigilance. Avant de répondre à une demande d’investissement, vérifie au minimum le montant, l’horizon, la tolérance au risque et l’objectif. Si ces informations manquent, pose au moins trois questions de clarification avant toute réponse.'
 
 export type ChatMessage = {
   role: 'user' | 'assistant'
@@ -101,6 +101,24 @@ export async function getAiConversations(userId: string): Promise<AiConversation
 export async function sendAiMessage(messages: ChatMessage[]): Promise<string> {
   const endpoint = import.meta.env.VITE_AI_API_ENDPOINT
   const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user')?.content ?? ''
+  const userContext = messages
+    .filter((message) => message.role === 'user')
+    .map((message) => message.content)
+    .join(' ')
+
+  const missingContext = missingInvestmentContext(userContext)
+
+  if (isInvestmentRequest(lastUserMessage) && missingContext.length > 0) {
+    const clarificationQuestions = buildInvestmentClarificationQuestions(userContext)
+    return [
+      'Réponse éducative uniquement : avant de parler d’investissement, j’ai besoin de clarifier votre situation.',
+      '',
+      'Merci de préciser ou confirmer au moins ces éléments :',
+      ...clarificationQuestions.map((question) => `- ${question}`),
+      '',
+      'Avec ces réponses, je pourrai expliquer les scénarios possibles, les points de vigilance et les notions à comprendre, sans fournir de conseil personnalisé réglementé.',
+    ].join('\n')
+  }
 
   if (endpoint) {
     const response = await fetch(endpoint, {
@@ -117,8 +135,103 @@ export async function sendAiMessage(messages: ChatMessage[]): Promise<string> {
     }
 
     const payload = (await response.json()) as { answer?: string; content?: string }
-    return payload.answer ?? payload.content ?? 'Réponse IA reçue, mais sans contenu exploitable.'
+    return withEducationalReminder(
+      payload.answer ?? payload.content ?? 'Réponse IA reçue, mais sans contenu exploitable.',
+    )
   }
 
-  return `Mode mock NAFA IA : votre question porte sur "${lastUserMessage}". Pour avancer prudemment, commencez par clarifier l’objectif, l’horizon, la liquidité nécessaire et le niveau de risque accepté. Sur les marchés BRVM/UEMOA, comparez toujours rendement, risque, liquidité et diversification avant toute décision.`
+  return withEducationalReminder(
+    `Mode mock NAFA IA : votre question porte sur "${lastUserMessage}". Sur les marchés BRVM/UEMOA, comparez toujours rendement, risque, liquidité, horizon, diversification et cohérence avec votre profil avant toute décision. Je peux vous aider à structurer une grille de lecture, un scénario pédagogique ou une liste de points de vigilance.`,
+  )
+}
+
+function isInvestmentRequest(message: string) {
+  const normalized = message.toLowerCase()
+  return [
+    'investir',
+    'acheter',
+    'vendre',
+    'portefeuille',
+    'allocation',
+    'placer',
+    'action',
+    'obligation',
+    'opcv',
+    'brvm',
+    'dividende',
+    'rendement',
+  ].some((keyword) => normalized.includes(keyword))
+}
+
+function buildInvestmentClarificationQuestions(context: string) {
+  const dimensions = investmentContextDimensions(context)
+  const missingQuestions = dimensions
+    .filter((dimension) => !dimension.hasValue)
+    .map((dimension) => dimension.question)
+  const confirmationQuestions = dimensions
+    .filter((dimension) => dimension.hasValue)
+    .map((dimension) => dimension.confirmation)
+
+  return [...missingQuestions, ...confirmationQuestions].slice(0, Math.max(3, missingQuestions.length))
+}
+
+function missingInvestmentContext(context: string) {
+  return investmentContextDimensions(context)
+    .filter((dimension) => !dimension.hasValue)
+    .map((dimension) => dimension.question)
+}
+
+function investmentContextDimensions(context: string) {
+  const normalized = context.toLowerCase()
+  const hasAmount = /\d/.test(normalized) || normalized.includes('fcfa') || normalized.includes('€')
+  const hasHorizon =
+    normalized.includes('mois') ||
+    normalized.includes('an') ||
+    normalized.includes('court terme') ||
+    normalized.includes('long terme')
+  const hasRisk =
+    normalized.includes('risque') ||
+    normalized.includes('prudent') ||
+    normalized.includes('équilibré') ||
+    normalized.includes('equilibre') ||
+    normalized.includes('dynamique')
+  const hasObjective =
+    normalized.includes('objectif') ||
+    normalized.includes('revenu') ||
+    normalized.includes('dividende') ||
+    normalized.includes('croissance') ||
+    normalized.includes('capital') ||
+    normalized.includes('projet')
+
+  return [
+    {
+      hasValue: hasAmount,
+      question: 'Quel montant souhaitez-vous investir ou analyser ?',
+      confirmation: 'Confirmez-vous le montant que vous souhaitez investir ou analyser ?',
+    },
+    {
+      hasValue: hasHorizon,
+      question: 'Quel est votre horizon d’investissement : quelques mois, 1 à 3 ans, 3 à 5 ans ou plus ?',
+      confirmation: 'Confirmez-vous votre horizon d’investissement ?',
+    },
+    {
+      hasValue: hasRisk,
+      question: 'Quelle est votre tolérance au risque : faible, modérée ou élevée ?',
+      confirmation: 'Confirmez-vous votre tolérance au risque ?',
+    },
+    {
+      hasValue: hasObjective,
+      question:
+        'Quel est votre objectif principal : préserver le capital, obtenir des revenus, faire croître le capital ou préparer un projet ?',
+      confirmation: 'Confirmez-vous votre objectif principal ?',
+    },
+  ]
+}
+
+function withEducationalReminder(answer: string) {
+  if (answer.toLowerCase().includes('éducative') || answer.toLowerCase().includes('educative')) {
+    return answer
+  }
+
+  return `${answer}\n\nRappel : cette réponse est fournie à titre éducatif et informatif. Elle ne constitue pas un conseil en investissement personnalisé.`
 }

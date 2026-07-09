@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, ClipboardCheck, PieChart, ShieldCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
 
@@ -268,6 +269,19 @@ export function DiagnosticInvestorPage() {
                       </li>
                     ))}
                   </ul>
+                </div>
+                <div className="mt-6 rounded-lg border border-gold/40 bg-white/10 p-4">
+                  <p className="text-sm leading-6 text-mist">
+                    Prochaine étape : créez un compte pour sauvegarder votre diagnostic, retrouver vos modules
+                    recommandés et accéder au dashboard investisseur.
+                  </p>
+                  <Link
+                    to="/register"
+                    className="focus-ring mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-white"
+                  >
+                    Créer mon compte pour sauvegarder mon diagnostic
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             ) : null}

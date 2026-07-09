@@ -60,9 +60,13 @@ export function PortfoliosPage() {
               ) : (
                 <PremiumGate
                   key={portfolio.name}
-                  requiredPlan="investor"
+                  requiredPlan={index === 0 ? 'starter' : 'investor'}
                   title={`${portfolio.name} est un contenu premium`}
-                  description="Connectez-vous et passez au plan Investisseur ou Premium pour débloquer tous les portefeuilles modèles."
+                  description={
+                    index === 0
+                      ? 'Le plan gratuit donne accès au diagnostic simple et à quelques cours. Passez Starter pour débloquer le premier portefeuille modèle.'
+                      : 'Passez au plan Investisseur ou Premium pour débloquer tous les portefeuilles modèles et leurs zones détaillées.'
+                  }
                 >
                   <PortfolioCard portfolio={portfolio} />
                 </PremiumGate>

@@ -3,6 +3,7 @@ import {
   Bot,
   BookOpenCheck,
   BriefcaseBusiness,
+  CheckCircle2,
   ClipboardCheck,
   CreditCard,
   Eye,
@@ -41,6 +42,12 @@ const reasons = [
 ]
 
 const audiences = ['Débutants', 'Investisseurs intermédiaires', 'Experts', 'Diaspora africaine']
+
+const quickStartSteps = [
+  'Répondez au diagnostic investisseur',
+  'Découvrez votre profil et vos modules prioritaires',
+  'Créez un compte pour sauvegarder et accéder au dashboard',
+]
 
 const howItWorks = [
   {
@@ -107,6 +114,38 @@ export function HomePage() {
   return (
     <>
       <Hero />
+
+      <section className="border-y border-gold/30 bg-ink text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
+          <div>
+            <p className="text-sm font-semibold uppercase text-gold">Commencez en 3 minutes</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
+              Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
+            </h2>
+            <p className="mt-4 text-sm leading-6 text-mist">
+              Tunnel recommandé : Accueil → Diagnostic investisseur → Création de compte → Dashboard → Offre
+              premium.
+            </p>
+          </div>
+          <div className="rounded-lg border border-white/10 bg-white/5 p-5">
+            <ul className="grid gap-3">
+              {quickStartSteps.map((step) => (
+                <li key={step} className="flex items-center gap-3 text-sm font-semibold text-white">
+                  <CheckCircle2 className="h-5 w-5 flex-none text-gold" aria-hidden="true" />
+                  {step}
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/diagnostic-investisseur"
+              className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+            >
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              Faire mon diagnostic investisseur
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="border-y border-mist bg-paper">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">

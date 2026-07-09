@@ -27,12 +27,13 @@ export const subscriptionPlans: PlanDefinition[] = [
     id: 'free',
     label: 'Gratuit',
     price: '0 FCFA',
-    description: 'Découvrir les bases et accéder aux contenus publics.',
+    description: 'Diagnostic simple et quelques cours pour découvrir les bases.',
     features: [
-      { label: 'Contenus débutants publics', included: true },
-      { label: 'Portefeuille débutant limité', included: true },
+      { label: 'Diagnostic investisseur simple', included: true },
+      { label: 'Quelques cours publics', included: true },
+      { label: 'Portefeuilles modèles détaillés', included: false },
       { label: 'Zones détaillées', included: false },
-      { label: 'Alertes premium', included: false },
+      { label: 'Analyses premium et IA avancée', included: false },
     ],
   },
   {
@@ -93,7 +94,7 @@ export function canAccessPortfolio(plan: SubscriptionPlan, portfolioIndex: numbe
     return portfolioIndex === 0
   }
 
-  return portfolioIndex === 0
+  return false
 }
 
 export function canSeePortfolioZones(plan: SubscriptionPlan) {
