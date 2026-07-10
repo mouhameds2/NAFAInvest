@@ -4,6 +4,10 @@ export type PricingPlan = {
   description: string
   features: string[]
   highlighted?: boolean
+  elite?: boolean
+  ctaLabel?: string
+  secondaryLabel?: string
+  href?: string
 }
 
 export const pricingPlans: PricingPlan[] = [
@@ -37,6 +41,39 @@ export const pricingPlans: PricingPlan[] = [
       'Webinaires',
       'Contenus experts',
       'Accès prioritaire',
+    ],
+  },
+  {
+    name: 'NAFA Elite',
+    price: '50 000 FCFA/mois ou 500 000 FCFA/an',
+    description: "Le cercle privé des investisseurs, dirigeants et entrepreneurs d'Afrique de l'Ouest.",
+    elite: true,
+    href: '/elite',
+    ctaLabel: 'Demander une invitation',
+    secondaryLabel: 'Découvrir NAFA Elite',
+    features: [
+      'NAFA Circle',
+      'Événements trimestriels à Dakar',
+      'Webinaires privés',
+      'Annuaire privé des membres',
+      'Accès sur candidature',
+      'Mise en relation sélective',
+    ],
+  },
+  {
+    name: 'Elite Founders Club',
+    price: '1 000 000 FCFA/an',
+    description: 'Accès limité aux 100 premiers membres avec reconnaissance de membre fondateur.',
+    elite: true,
+    href: '/elite',
+    ctaLabel: 'Demander une invitation',
+    secondaryLabel: 'Voir les avantages fondateurs',
+    features: [
+      'Événements privés exclusifs',
+      'Accès prioritaire',
+      'Rencontres restreintes',
+      'Accès direct à certains experts',
+      'Reconnaissance fondateur',
     ],
   },
 ]

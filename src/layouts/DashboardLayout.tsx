@@ -3,7 +3,9 @@ import {
   Bell,
   BookOpen,
   Bot,
+  BriefcaseBusiness,
   CreditCard,
+  Crown,
   LayoutDashboard,
   LogOut,
   PieChart,
@@ -12,15 +14,20 @@ import {
 } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { ELITE_COMPLIANCE_DISCLAIMER, GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 import { getPlanDefinition } from '../lib/subscription'
 
 const sidebarItems = [
   { label: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Diagnostic investisseur', href: '/dashboard/diagnostic', icon: ShieldCheck },
   { label: 'Académie', href: '/academie', icon: BookOpen },
+  { label: 'Private Equity Academy', href: '/private-equity-academy', icon: BriefcaseBusiness },
+  { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy', icon: CreditCard },
+  { label: 'Cas pédagogiques', href: '/cas-pedagogiques', icon: BookOpen },
   { label: 'Portefeuilles modèles', href: '/dashboard/portefeuilles', icon: PieChart },
   { label: 'Analyses premium', href: '/analyses', icon: BarChart3 },
   { label: 'Assistant IA', href: '/dashboard/assistant-ia', icon: Bot },
+  { label: 'Dashboard Elite', href: '/dashboard/elite', icon: Crown },
   { label: 'Abonnement', href: '/dashboard/abonnement', icon: CreditCard },
   { label: 'Paramètres', href: '/dashboard', icon: Settings },
 ]
@@ -89,9 +96,7 @@ export function DashboardLayout() {
             <div className="flex items-start gap-3">
               <Bell className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
               <p>
-                NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne
-                constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un
-                produit financier. Tout investissement comporte des risques de perte en capital.
+                {GLOBAL_EDUCATIONAL_DISCLAIMER} {ELITE_COMPLIANCE_DISCLAIMER}
               </p>
             </div>
           </div>

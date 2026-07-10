@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, PieChart } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../../lib/disclaimers'
 import { saveInvestorDiagnostic, type InvestorDiagnosticRecord } from '../../lib/supabase'
 
 const startingAmounts = [
@@ -140,10 +141,7 @@ export function DiagnosticPage() {
       <form onSubmit={handleSubmit} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase text-gold-deep">Diagnostic connecté</p>
         <h1 className="mt-3 text-3xl font-semibold text-ink">Mettre à jour mon profil investisseur.</h1>
-        <p className="mt-4 text-sm leading-6 text-graphite">
-          Cette proposition est fournie à titre éducatif. Elle ne constitue pas un conseil en investissement
-          personnalisé.
-        </p>
+        <p className="mt-4 text-sm leading-6 text-graphite">{GLOBAL_EDUCATIONAL_DISCLAIMER}</p>
 
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {[

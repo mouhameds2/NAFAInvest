@@ -5,10 +5,8 @@ import { PortfolioCard } from '../components/PortfolioCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { portfolios } from '../data/portfolios'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
-
-const portfolioDisclaimer =
-  'Les informations présentées sont fournies à titre éducatif et informatif. Elles ne constituent pas un conseil en investissement personnalisé.'
 
 const lastUpdated = '7 juillet 2026'
 
@@ -40,7 +38,7 @@ export function PortfoliosPage() {
           <div className="mb-10 rounded-lg border border-gold bg-gold/10 p-5 shadow-sm">
             <p className="flex gap-3 text-sm leading-6 text-ink">
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
-              <span>{portfolioDisclaimer}</span>
+              <span>{GLOBAL_EDUCATIONAL_DISCLAIMER}</span>
             </p>
           </div>
 

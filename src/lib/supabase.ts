@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-export type SubscriptionPlan = 'free' | 'starter' | 'investor' | 'premium' | 'admin'
+export type SubscriptionPlan = 'free' | 'starter' | 'investor' | 'premium' | 'elite' | 'founder' | 'admin'
 export type SubscriptionStatus = 'active' | 'trialing' | 'past_due' | 'canceled' | 'demo'
 
 export type UserProfile = {

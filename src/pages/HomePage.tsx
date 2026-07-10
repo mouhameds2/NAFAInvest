@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   CheckCircle2,
   ClipboardCheck,
+  Crown,
   CreditCard,
   Eye,
   GraduationCap,
@@ -24,7 +25,17 @@ import { ModuleCard } from '../components/ModuleCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { platformModules } from '../data/modules'
 
-const moduleIcons = [GraduationCap, Users, Activity, PieChart, Bot, CreditCard, BriefcaseBusiness, Video]
+const moduleIcons = [
+  GraduationCap,
+  Users,
+  Activity,
+  PieChart,
+  Bot,
+  CreditCard,
+  Crown,
+  BriefcaseBusiness,
+  Video,
+]
 
 const reasons = [
   {
@@ -156,7 +167,7 @@ export function HomePage() {
           />
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">8</p>
+              <p className="text-3xl font-semibold text-ink">9</p>
               <p className="mt-2 text-sm text-graphite">modules pensés comme une plateforme évolutive</p>
             </div>
             <div className="rounded-lg border border-mist bg-white p-5">

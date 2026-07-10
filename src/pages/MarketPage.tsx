@@ -3,9 +3,7 @@ import { MarketAnalysisCard } from '../components/MarketAnalysisCard'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
 import { marketAnalyses } from '../data/marketAnalyses'
-
-const disclaimer =
-  'NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital.'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 
 export function MarketPage() {
   return (
@@ -21,7 +19,7 @@ export function MarketPage() {
           <div className="mb-10 rounded-lg border border-gold/40 bg-gold/10 p-5">
             <p className="flex gap-3 text-sm leading-6 text-ink">
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
-              <span>{disclaimer}</span>
+              <span>{GLOBAL_EDUCATIONAL_DISCLAIMER}</span>
             </p>
           </div>
 

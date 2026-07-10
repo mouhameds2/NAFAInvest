@@ -15,12 +15,15 @@ import { RegisterPage } from './pages/auth/RegisterPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { ClubPage } from './pages/ClubPage'
 import { ContactPage } from './pages/ContactPage'
+import { CreditLombardAcademyPage } from './pages/CreditLombardAcademyPage'
 import { AssistantAIPage } from './pages/dashboard/AssistantAIPage'
 import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { DiagnosticPage } from './pages/dashboard/DiagnosticPage'
+import { EliteDashboardPage } from './pages/dashboard/EliteDashboardPage'
 import { PortfolioDashboardPage } from './pages/dashboard/PortfolioDashboardPage'
 import { SubscriptionPage } from './pages/dashboard/SubscriptionPage'
 import { DiagnosticInvestorPage } from './pages/DiagnosticInvestorPage'
+import { ElitePage } from './pages/ElitePage'
 import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
 import { MarketPage } from './pages/MarketPage'
@@ -31,7 +34,9 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PaymentCancelPage } from './pages/payment/PaymentCancelPage'
 import { PaymentSuccessPage } from './pages/payment/PaymentSuccessPage'
 import { PortfoliosPage } from './pages/PortfoliosPage'
+import { PremiumCaseLibraryPage } from './pages/PremiumCaseLibraryPage'
 import { PricingPage } from './pages/PricingPage'
+import { PrivateEquityAcademyPage } from './pages/PrivateEquityAcademyPage'
 import { SecurityCompliancePage } from './pages/SecurityCompliancePage'
 
 function App() {
@@ -49,6 +54,10 @@ function App() {
               <Route path="/analyses" element={<MarketPage />} />
               <Route path="/portefeuilles" element={<PortfoliosPage />} />
               <Route path="/assistant-ia" element={<AiToolsPage />} />
+              <Route path="/private-equity-academy" element={<PrivateEquityAcademyPage />} />
+              <Route path="/credit-lombard-academy" element={<CreditLombardAcademyPage />} />
+              <Route path="/cas-pedagogiques" element={<PremiumCaseLibraryPage />} />
+              <Route path="/elite" element={<ElitePage />} />
               <Route path="/abonnements" element={<PricingPage />} />
               <Route path="/conferences" element={<EventsPage />} />
               <Route path="/medias" element={<MediaPage />} />
@@ -78,6 +87,7 @@ function App() {
                 <Route path="assistant-ia" element={<AssistantAIPage />} />
                 <Route path="abonnement" element={<SubscriptionPage />} />
                 <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
+                <Route path="elite" element={<EliteDashboardPage />} />
               </Route>
 
               <Route

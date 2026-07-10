@@ -1,6 +1,7 @@
 import { Database, FileText, LockKeyhole, Scale, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 
 const complianceItems = [
   {
@@ -72,11 +73,7 @@ export function SecurityCompliancePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="rounded-lg border border-gold/40 bg-gold/10 p-6">
             <h2 className="text-2xl font-semibold text-ink">Disclaimer permanent</h2>
-            <p className="mt-4 text-sm leading-6 text-graphite">
-              NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne
-              constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un
-              produit financier. Tout investissement comporte des risques de perte en capital.
-            </p>
+            <p className="mt-4 text-sm leading-6 text-graphite">{GLOBAL_EDUCATIONAL_DISCLAIMER}</p>
           </div>
         </div>
       </section>

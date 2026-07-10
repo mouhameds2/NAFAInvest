@@ -2,32 +2,31 @@ import { Bot, Send, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
+import { AI_EDUCATIONAL_REMINDER } from '../lib/disclaimers'
 
 const features = [
   'Profil investisseur',
-  'Simulation d’investissement',
+  'Scénarios éducatifs',
   'Analyse de portefeuille existant',
-  'Proposition de diversification',
+  'Comparaison de mécanismes financiers',
+  'Explication du Private Equity',
+  'Explication du Crédit Lombard',
   'Explication pédagogique des produits financiers',
   'Questionnaire débutant',
 ]
 
 const questions = [
-  'Je veux commencer avec 50 000 FCFA, que dois-je comprendre d’abord ?',
-  'Quelle est la différence entre action et obligation ?',
-  'Comment diversifier un portefeuille BRVM ?',
-  'J’ai Sonatel, Orange CI et Total Sénégal, comment analyser mon portefeuille ?',
+  'Comment fonctionne le Private Equity ?',
+  'Comment fonctionne un Crédit Lombard ?',
+  'Quelle est la différence entre action cotée et entreprise non cotée ?',
+  'Quels risques comparer entre OPCVM, obligation et Private Equity ?',
 ]
 
 const answers: Record<string, string> = {
-  [questions[0]]:
-    'Commencez par distinguer objectif, horizon, liquidité et risque. Avec 50 000 FCFA, l’apprentissage, la diversification progressive et les frais comptent plus que la recherche du rendement immédiat.',
-  [questions[1]]:
-    'Une action représente une part de propriété dans une entreprise. Une obligation représente une dette : l’émetteur emprunte et verse un coupon selon des conditions définies.',
-  [questions[2]]:
-    'Diversifier un portefeuille BRVM consiste à répartir les lignes par secteur, liquidité, profil de rendement, horizon et sensibilité aux cycles économiques.',
-  [questions[3]]:
-    'L’analyse commence par la pondération de chaque ligne, la corrélation sectorielle, le rendement dividende, la liquidité, la valorisation et le risque spécifique de chaque entreprise.',
+  [questions[0]]: `Le Private Equity consiste à étudier des entreprises non cotées, leur valorisation, leur gouvernance, la dilution possible et les scénarios de liquidité. ${AI_EDUCATIONAL_REMINDER}`,
+  [questions[1]]: `Un Crédit Lombard utilise des actifs financiers comme garantie auprès d’une banque. Les notions clés sont le collatéral, le Loan To Value, le taux, l’appel de marge et le risque de levier. ${AI_EDUCATIONAL_REMINDER}`,
+  [questions[2]]: `Une action cotée se négocie sur un marché organisé, alors qu’une entreprise non cotée dépend de transactions privées, de pactes, de valorisations moins fréquentes et d’un horizon de liquidité souvent plus long. ${AI_EDUCATIONAL_REMINDER}`,
+  [questions[3]]: `La comparaison peut porter sur liquidité, volatilité, horizon, transparence, gouvernance, valorisation et risque de perte. ${AI_EDUCATIONAL_REMINDER}`,
 }
 
 export function AiToolsPage() {
@@ -37,8 +36,8 @@ export function AiToolsPage() {
     <>
       <PageHero
         eyebrow="Assistant IA NAFA"
-        title="Un assistant pédagogique pour clarifier les décisions avant d’investir."
-        description="La V1 propose une interface de chat factice avec exemples de questions, prête à être connectée à un assistant IA, un profil investisseur et des données de portefeuille."
+        title="Un assistant pédagogique pour comprendre les mécanismes financiers."
+        description="La V2 présente un assistant IA premium encadré : explications, risques, scénarios éducatifs et comparaisons de mécanismes, sans décision individualisée."
       />
 
       <section className="bg-white">
@@ -47,7 +46,7 @@ export function AiToolsPage() {
             <SectionHeader
               eyebrow="Fonctionnalités prévues"
               title="Un futur copilote financier encadré par la pédagogie."
-              description="L’assistant doit expliquer, simuler et aider à structurer les questions, sans se substituer à un conseil personnalisé."
+              description="L’assistant explique le Private Equity, le Crédit Lombard, les risques et les comparaisons utiles, sans décision individualisée."
             />
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {features.map((feature) => (
@@ -74,8 +73,8 @@ export function AiToolsPage() {
 
             <div className="space-y-4 bg-white p-4">
               <div className="max-w-[85%] rounded-lg bg-cloud p-4 text-sm leading-6 text-ink">
-                Bonjour, je peux vous aider à comprendre un produit, comparer des options ou préparer votre
-                profil investisseur.
+                Bonjour, je peux vous aider à comprendre un mécanisme, comparer des risques ou préparer une
+                grille de questions pédagogiques. {AI_EDUCATIONAL_REMINDER}
               </div>
               <div className="ml-auto max-w-[85%] rounded-lg bg-ink p-4 text-sm leading-6 text-white">
                 {selectedQuestion}

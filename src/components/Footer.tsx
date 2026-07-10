@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
+import { ELITE_COMPLIANCE_DISCLAIMER, GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 
 const footerLinks = [
   {
@@ -10,6 +11,9 @@ const footerLinks = [
       { label: 'Analyses', href: '/analyses' },
       { label: 'Portefeuilles', href: '/portefeuilles' },
       { label: 'Diagnostic investisseur', href: '/diagnostic-investisseur' },
+      { label: 'NAFA Elite', href: '/elite' },
+      { label: 'Private Equity Academy', href: '/private-equity-academy' },
+      { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy' },
     ],
   },
   {
@@ -20,6 +24,7 @@ const footerLinks = [
       { label: 'Podcasts et vidéos', href: '/medias' },
       { label: 'Méthodologie', href: '/methodologie' },
       { label: 'Sécurité & conformité', href: '/securite-conformite' },
+      { label: 'Cas pédagogiques', href: '/cas-pedagogiques' },
       { label: 'Tarifs', href: '/abonnements' },
     ],
   },
@@ -34,9 +39,6 @@ const footerLinks = [
   },
 ]
 
-const disclaimer =
-  'NAFA Invest fournit des contenus éducatifs et informatifs. Les informations publiées ne constituent pas une recommandation personnalisée, ni une sollicitation à acheter ou vendre un produit financier. Tout investissement comporte des risques de perte en capital.'
-
 export function Footer() {
   return (
     <footer className="border-t border-mist bg-white">
@@ -50,7 +52,8 @@ export function Footer() {
                 <span className="block text-sm text-graphite">Comprendre. Investir. Grandir.</span>
               </span>
             </Link>
-            <p className="mt-6 max-w-xl text-sm leading-6 text-graphite">{disclaimer}</p>
+            <p className="mt-6 max-w-xl text-sm leading-6 text-graphite">{GLOBAL_EDUCATIONAL_DISCLAIMER}</p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-graphite">{ELITE_COMPLIANCE_DISCLAIMER}</p>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3">
@@ -72,7 +75,7 @@ export function Footer() {
         </div>
         <div className="mt-10 flex flex-col gap-3 border-t border-mist pt-6 text-sm text-graphite sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 NAFA Invest. Tous droits réservés.</p>
-          <p>Plateforme privée dédiée aux marchés financiers d’Afrique de l’Ouest.</p>
+          <p>Plateforme privée et cercle d’affaires dédiés à l’Afrique de l’Ouest.</p>
         </div>
       </div>
     </footer>

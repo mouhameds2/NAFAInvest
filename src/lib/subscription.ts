@@ -5,7 +5,9 @@ export const planOrder: Record<SubscriptionPlan, number> = {
   starter: 1,
   investor: 2,
   premium: 3,
-  admin: 4,
+  elite: 4,
+  founder: 5,
+  admin: 6,
 }
 
 export type PlanFeature = {
@@ -69,10 +71,40 @@ export const subscriptionPlans: PlanDefinition[] = [
     description: 'Accès complet, IA avancée, alertes et analyse de portefeuille.',
     stripePriceId: import.meta.env.VITE_STRIPE_PREMIUM_PRICE_ID,
     features: [
-      { label: 'Tous les modules', included: true },
-      { label: 'Assistant IA avancé', included: true },
+      { label: 'Private Equity Academy', included: true },
+      { label: 'Crédit Lombard Academy', included: true },
+      { label: 'Bibliothèque de cas pédagogiques', included: true },
+      { label: 'Assistant IA pédagogique avancé', included: true },
       { label: 'Analyse de portefeuille existant', included: true },
       { label: 'Accès prioritaire', included: true },
+    ],
+  },
+  {
+    id: 'elite',
+    label: 'Elite',
+    price: '50 000 FCFA/mois ou 500 000 FCFA/an',
+    description: 'NAFA Circle, le cercle privé des investisseurs, dirigeants et entrepreneurs.',
+    stripePriceId: import.meta.env.VITE_STRIPE_ELITE_PRICE_ID,
+    features: [
+      { label: 'NAFA Circle', included: true },
+      { label: 'Événements trimestriels à Dakar', included: true },
+      { label: 'Webinaires privés et replays réservés', included: true },
+      { label: 'Annuaire privé et mise en relation', included: true },
+      { label: 'Accès sur candidature ou invitation', included: true },
+    ],
+  },
+  {
+    id: 'founder',
+    label: 'Elite Founders Club',
+    price: '1 000 000 FCFA/an',
+    description: 'Accès limité aux 100 premiers membres fondateurs de NAFA Circle.',
+    stripePriceId: import.meta.env.VITE_STRIPE_ELITE_FOUNDERS_PRICE_ID,
+    features: [
+      { label: 'Événements privés exclusifs', included: true },
+      { label: 'Accès prioritaire aux rencontres restreintes', included: true },
+      { label: 'Accès direct à certains experts', included: true },
+      { label: 'Reconnaissance de membre fondateur', included: true },
+      { label: 'Candidature validée manuellement', included: true },
     ],
   },
 ]
@@ -108,6 +140,13 @@ export function getStripeCheckoutStatus(plan: SubscriptionPlan) {
     return {
       configured: true,
       message: 'Le plan gratuit ne nécessite pas de paiement.',
+    }
+  }
+
+  if (plan === 'elite' || plan === 'founder') {
+    return {
+      configured: false,
+      message: 'Accès sur candidature ou invitation uniquement. Aucun paiement direct n’est activé.',
     }
   }
 

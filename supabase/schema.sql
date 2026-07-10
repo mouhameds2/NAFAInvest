@@ -78,4 +78,53 @@ create table if not exists public.ai_messages (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.circle_members (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'Invité',
+  member_since timestamptz not null default now(),
+  country text,
+  specialty text,
+  bio text,
+  visibility text not null default 'private',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.circle_events (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  event_date timestamptz not null,
+  location text not null,
+  seats integer,
+  format text,
+  required_access text not null default 'Membre Elite',
+  description text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.circle_registrations (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.circle_events(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'pending',
+  created_at timestamptz not null default now(),
+  unique (event_id, user_id)
+);
+
+create table if not exists public.circle_groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  topic text,
+  access_level text not null default 'Membre Elite',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.circle_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.circle_groups(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null,
+  created_at timestamptz not null default now()
+);
+
 -- RLS policies are maintained in ../supabase-schema.sql to keep this CLI copy concise.

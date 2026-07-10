@@ -36,6 +36,11 @@ export const platformModules: PlatformModule[] = [
     href: '/abonnements',
   },
   {
+    title: 'NAFA Elite',
+    description: 'Un cercle privé pour connecter investisseurs, dirigeants, entrepreneurs et experts.',
+    href: '/elite',
+  },
+  {
     title: 'Conférences',
     description: 'Webinaires, masterclass et formations pour particuliers ou entreprises.',
     href: '/conferences',

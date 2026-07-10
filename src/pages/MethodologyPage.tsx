@@ -24,7 +24,7 @@ const analysisCriteria = [
   },
   {
     title: 'Liquidité',
-    text: 'Mesurer la facilité d’achat ou de vente, les volumes échangés et les délais réalistes d’exécution.',
+    text: 'Mesurer la facilité de transaction, les volumes échangés et les délais réalistes d’exécution.',
     icon: Droplets,
   },
   {
@@ -120,8 +120,8 @@ export function MethodologyPage() {
           <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-semibold text-ink">Une décision se prépare en quatre zones.</h2>
             <p className="mt-3 text-sm leading-6 text-graphite">
-              Chaque zone sert à clarifier la discipline d’investissement : entrer, surveiller, renforcer la
-              prudence ou sortir d’une thèse devenue défavorable.
+              Chaque zone sert à clarifier la discipline d’investissement : entrée pédagogique, vigilance,
+              prudence accrue ou sortie d’une thèse devenue défavorable.
             </p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {zones.map((zone) => (

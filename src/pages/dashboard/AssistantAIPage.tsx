@@ -9,12 +9,13 @@ import {
   sendAiMessage,
   type ChatMessage,
 } from '../../lib/ai'
+import { AI_EDUCATIONAL_REMINDER } from '../../lib/disclaimers'
 import type { AiConversation } from '../../lib/supabase'
 
 const examples = [
-  'Comment diversifier un portefeuille BRVM ?',
-  'Quelle différence entre obligation UEMOA et action BRVM ?',
-  'Quels points de vigilance avant d’acheter une valeur à dividende ?',
+  'Comment fonctionne le Private Equity en Afrique de l’Ouest ?',
+  'Comment fonctionne un Crédit Lombard ?',
+  'Quels risques comparer entre Private Equity et Bourse ?',
   'Comment lire le risque d’un OPCVM ?',
 ]
 
@@ -23,8 +24,7 @@ export function AssistantAIPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      content:
-        'Bonjour, je suis l’assistant pédagogique NAFA. Posez une question sur la BRVM, les obligations UEMOA, les OPCVM, les dividendes ou la construction de portefeuille.',
+      content: `Bonjour, je suis l’assistant pédagogique premium NAFA. Je peux expliquer la BRVM, les obligations UEMOA, les OPCVM, le Private Equity, le Crédit Lombard et les risques associés. ${AI_EDUCATIONAL_REMINDER}`,
     },
   ])
   const [input, setInput] = useState('')
@@ -78,9 +78,9 @@ export function AssistantAIPage() {
 
   return (
     <PremiumGate
-      requiredPlan="investor"
-      title="Assistant IA réservé aux plans Investisseur et Premium"
-      description="Passez à un plan supérieur pour sauvegarder vos conversations et utiliser l’assistant pédagogique."
+      requiredPlan="premium"
+      title="Assistant IA pédagogique réservé au plan Premium"
+      description="Le plan Premium donne accès aux scénarios éducatifs avancés, aux comparaisons de mécanismes et aux conversations sauvegardées."
     >
       <div className="grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
         <aside className="rounded-lg border border-mist bg-white p-5 shadow-sm">
@@ -116,7 +116,7 @@ export function AssistantAIPage() {
             </div>
             <div>
               <h2 className="font-semibold text-ink">Assistant IA NAFA</h2>
-              <p className="text-sm text-graphite">Mode pédagogique, périmètre Afrique de l’Ouest.</p>
+              <p className="text-sm text-graphite">Mode pédagogique premium, périmètre Afrique de l’Ouest.</p>
             </div>
           </div>
 
@@ -125,7 +125,7 @@ export function AssistantAIPage() {
               <div
                 key={`${message.role}-${index}`}
                 className={[
-                  'max-w-[88%] rounded-lg p-4 text-sm leading-6',
+                  'max-w-[88%] whitespace-pre-line rounded-lg p-4 text-sm leading-6',
                   message.role === 'user' ? 'ml-auto bg-ink text-white' : 'bg-white text-ink shadow-sm',
                 ].join(' ')}
               >

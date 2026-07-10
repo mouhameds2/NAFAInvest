@@ -1,7 +1,8 @@
 import { supabase, type AiConversation, type AiMessage } from './supabase'
+import { AI_EDUCATIONAL_REMINDER } from './disclaimers'
 
 export const NAFA_AI_SYSTEM_PROMPT =
-  'Tu es l’assistant pédagogique de NAFA Invest. Tu expliques les marchés financiers d’Afrique de l’Ouest avec clarté, prudence et pédagogie. Tu ne donnes pas de conseil personnalisé réglementé. Tu fournis des explications éducatives, des scénarios et des points de vigilance. Avant de répondre à une demande d’investissement, vérifie au minimum le montant, l’horizon, la tolérance au risque et l’objectif. Si ces informations manquent, pose au moins trois questions de clarification avant toute réponse.'
+  'Tu es l’assistant pédagogique premium de NAFA Invest. Tu expliques les marchés financiers d’Afrique de l’Ouest avec clarté, prudence et pédagogie. Tu peux expliquer le Private Equity, le Crédit Lombard, les risques, les scénarios éducatifs et les comparaisons entre mécanismes financiers. Tu ne recommandes jamais un produit précis, un montant à investir ou une stratégie patrimoniale individualisée. Tu fournis des explications éducatives, des scénarios et des points de vigilance. Avant de répondre à une demande d’investissement, vérifie au minimum le montant, l’horizon, la tolérance au risque et l’objectif. Si ces informations manquent, pose au moins trois questions de clarification avant toute réponse. Ajoute systématiquement : "Cette réponse est fournie à des fins éducatives et informatives uniquement."'
 
 export type ChatMessage = {
   role: 'user' | 'assistant'
@@ -110,14 +111,16 @@ export async function sendAiMessage(messages: ChatMessage[]): Promise<string> {
 
   if (isInvestmentRequest(lastUserMessage) && missingContext.length > 0) {
     const clarificationQuestions = buildInvestmentClarificationQuestions(userContext)
-    return [
-      'Réponse éducative uniquement : avant de parler d’investissement, j’ai besoin de clarifier votre situation.',
-      '',
-      'Merci de préciser ou confirmer au moins ces éléments :',
-      ...clarificationQuestions.map((question) => `- ${question}`),
-      '',
-      'Avec ces réponses, je pourrai expliquer les scénarios possibles, les points de vigilance et les notions à comprendre, sans fournir de conseil personnalisé réglementé.',
-    ].join('\n')
+    return withEducationalReminder(
+      [
+        'Avant de parler d’investissement, j’ai besoin de clarifier votre situation.',
+        '',
+        'Merci de préciser ou confirmer au moins ces éléments :',
+        ...clarificationQuestions.map((question) => `- ${question}`),
+        '',
+        'Avec ces réponses, je pourrai expliquer les scénarios possibles, les points de vigilance et les notions à comprendre.',
+      ].join('\n'),
+    )
   }
 
   if (endpoint) {
@@ -136,13 +139,13 @@ export async function sendAiMessage(messages: ChatMessage[]): Promise<string> {
 
     const payload = (await response.json()) as { answer?: string; content?: string }
     return withEducationalReminder(
-      payload.answer ?? payload.content ?? 'Réponse IA reçue, mais sans contenu exploitable.',
+      enforceAiBoundaries(
+        payload.answer ?? payload.content ?? 'Réponse IA reçue, mais sans contenu exploitable.',
+      ),
     )
   }
 
-  return withEducationalReminder(
-    `Mode mock NAFA IA : votre question porte sur "${lastUserMessage}". Sur les marchés BRVM/UEMOA, comparez toujours rendement, risque, liquidité, horizon, diversification et cohérence avec votre profil avant toute décision. Je peux vous aider à structurer une grille de lecture, un scénario pédagogique ou une liste de points de vigilance.`,
-  )
+  return withEducationalReminder(buildMockAiResponse(lastUserMessage))
 }
 
 function isInvestmentRequest(message: string) {
@@ -161,6 +164,41 @@ function isInvestmentRequest(message: string) {
     'dividende',
     'rendement',
   ].some((keyword) => normalized.includes(keyword))
+}
+
+function buildMockAiResponse(message: string) {
+  const normalized = message.toLowerCase()
+
+  if (normalized.includes('private equity') || normalized.includes('non cot')) {
+    return 'Mode mock NAFA IA : le Private Equity consiste à financer ou accompagner des entreprises non cotées. L’analyse pédagogique porte sur la valorisation, la dilution, la gouvernance, la due diligence, l’horizon de liquidité et les scénarios de sortie.'
+  }
+
+  if (
+    normalized.includes('lombard') ||
+    normalized.includes('collatéral') ||
+    normalized.includes('nantissement')
+  ) {
+    return 'Mode mock NAFA IA : le Crédit Lombard repose sur l’utilisation d’actifs financiers comme garantie auprès d’une banque. Les notions clés sont le collatéral, le Loan To Value, l’appel de marge, le coût du financement et le risque de levier.'
+  }
+
+  return `Mode mock NAFA IA : votre question porte sur "${message}". Sur les marchés BRVM/UEMOA, comparez toujours rendement, risque, liquidité, horizon, diversification et cohérence avec votre profil avant toute décision. Je peux vous aider à structurer une grille de lecture, un scénario pédagogique ou une liste de points de vigilance.`
+}
+
+function enforceAiBoundaries(answer: string) {
+  const normalized = answer.toLowerCase()
+  const forbiddenSignals = [
+    'je vous recommande d’investir',
+    "je recommande d'investir",
+    'vous devriez investir',
+    'montant à investir',
+    'conseil patrimonial personnalisé',
+  ]
+
+  if (forbiddenSignals.some((signal) => normalized.includes(signal))) {
+    return 'Je ne peux pas formuler une instruction individualisée. Je peux en revanche expliquer le mécanisme, les risques, les critères d’analyse et plusieurs scénarios éducatifs à comparer.'
+  }
+
+  return answer
 }
 
 function buildInvestmentClarificationQuestions(context: string) {
@@ -229,9 +267,11 @@ function investmentContextDimensions(context: string) {
 }
 
 function withEducationalReminder(answer: string) {
-  if (answer.toLowerCase().includes('éducative') || answer.toLowerCase().includes('educative')) {
-    return answer
+  const trimmedAnswer = answer.trim()
+
+  if (trimmedAnswer.includes(AI_EDUCATIONAL_REMINDER)) {
+    return trimmedAnswer
   }
 
-  return `${answer}\n\nRappel : cette réponse est fournie à titre éducatif et informatif. Elle ne constitue pas un conseil en investissement personnalisé.`
+  return `${trimmedAnswer}\n\n${AI_EDUCATIONAL_REMINDER}`
 }

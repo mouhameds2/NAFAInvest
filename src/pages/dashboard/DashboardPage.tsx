@@ -2,8 +2,10 @@ import {
   Bell,
   BookOpen,
   Bot,
+  BriefcaseBusiness,
   CalendarDays,
   CreditCard,
+  Crown,
   PieChart,
   ShieldCheck,
   TrendingUp,
@@ -38,6 +40,24 @@ const dashboardCards = [
     icon: BookOpen,
   },
   {
+    title: 'Private Equity Academy',
+    text: 'PME non cotées, dilution, valorisation et pacte.',
+    href: '/private-equity-academy',
+    icon: BriefcaseBusiness,
+  },
+  {
+    title: 'Crédit Lombard Academy',
+    text: 'Collatéral, LTV, marge et risque de levier.',
+    href: '/credit-lombard-academy',
+    icon: CreditCard,
+  },
+  {
+    title: 'Cas pédagogiques Premium',
+    text: 'Études de cas, illustrations et simulations éducatives.',
+    href: '/cas-pedagogiques',
+    icon: BookOpen,
+  },
+  {
     title: 'Mes analyses premium',
     text: 'Synthèses, signaux et points de vigilance.',
     href: '/analyses',
@@ -48,6 +68,12 @@ const dashboardCards = [
     text: 'Questions pédagogiques sur BRVM, obligations et OPCVM.',
     href: '/dashboard/assistant-ia',
     icon: Bot,
+  },
+  {
+    title: 'Dashboard Elite',
+    text: 'NAFA Circle, invitations, événements privés et annuaire.',
+    href: '/dashboard/elite',
+    icon: Crown,
   },
   {
     title: 'Mes alertes',

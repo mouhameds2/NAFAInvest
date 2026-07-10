@@ -36,7 +36,7 @@ export function PremiumGate({ requiredPlan, children, title, description }: Prem
         to="/dashboard/abonnement"
         className="focus-ring mt-5 inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
       >
-        Passer Premium
+        Voir les accès {plan.label}
       </Link>
     </div>
   )

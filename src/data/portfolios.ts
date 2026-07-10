@@ -1,5 +1,6 @@
 export type PortfolioRisk = 'Faible' | 'Modéré' | 'Élevé'
-export type ProductStatus = 'Acheter' | 'Conserver' | 'Surveiller' | 'Alléger' | 'Sortir'
+export type ProductStatus =
+  "Zone d'entrée" | 'Maintien éducatif' | 'Surveillance' | 'Réduction pédagogique' | 'Sortie pédagogique'
 
 export type PortfolioProduct = {
   name: string
@@ -33,9 +34,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '4 % à 7 % annuel indicatif',
     allocation: ['35 % actions BRVM liquides', '45 % obligations', '20 % OPCVM monétaire'],
     products: [
-      { name: 'OPCVM monétaire UEMOA', status: 'Acheter' },
-      { name: 'Obligation souveraine courte', status: 'Conserver' },
-      { name: 'Grande capitalisation BRVM', status: 'Surveiller' },
+      { name: 'OPCVM monétaire UEMOA', status: "Zone d'entrée" },
+      { name: 'Obligation souveraine courte', status: 'Maintien éducatif' },
+      { name: 'Grande capitalisation BRVM', status: 'Surveillance' },
     ],
     zones: {
       entry: 'Entrées fractionnées sur 3 à 6 mois.',
@@ -53,9 +54,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '5 % à 8 % annuel indicatif',
     allocation: ['20 % actions défensives', '60 % obligations', '20 % liquidités rémunérées'],
     products: [
-      { name: 'Obligations État UEMOA', status: 'Acheter' },
-      { name: 'OPCVM obligataire', status: 'Conserver' },
-      { name: 'Actions rendement stable', status: 'Surveiller' },
+      { name: 'Obligations État UEMOA', status: "Zone d'entrée" },
+      { name: 'OPCVM obligataire', status: 'Maintien éducatif' },
+      { name: 'Actions rendement stable', status: 'Surveillance' },
     ],
     zones: {
       entry: 'Rendements obligataires attractifs et volatilité BRVM contenue.',
@@ -73,9 +74,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '7 % à 11 % annuel indicatif',
     allocation: ['55 % actions dividendes', '30 % obligations', '15 % OPCVM'],
     products: [
-      { name: 'Valeurs télécoms', status: 'Conserver' },
-      { name: 'Banques régionales', status: 'Surveiller' },
-      { name: 'Obligations corporate', status: 'Alléger' },
+      { name: 'Valeurs télécoms', status: 'Maintien éducatif' },
+      { name: 'Banques régionales', status: 'Surveillance' },
+      { name: 'Obligations corporate', status: 'Réduction pédagogique' },
     ],
     zones: {
       entry: 'Rendement dividende supérieur à la moyenne historique.',
@@ -93,9 +94,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '10 % à 16 % annuel indicatif',
     allocation: ['75 % actions croissance', '15 % obligations', '10 % liquidités'],
     products: [
-      { name: 'Banques à forte croissance', status: 'Acheter' },
-      { name: 'Consommation régionale', status: 'Surveiller' },
-      { name: 'Petites capitalisations', status: 'Alléger' },
+      { name: 'Banques à forte croissance', status: "Zone d'entrée" },
+      { name: 'Consommation régionale', status: 'Surveillance' },
+      { name: 'Petites capitalisations', status: 'Réduction pédagogique' },
     ],
     zones: {
       entry: 'Correction de marché avec fondamentaux solides.',
@@ -113,9 +114,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '7 % à 12 % annuel indicatif',
     allocation: ['45 % actions', '40 % obligations', '15 % OPCVM diversifiés'],
     products: [
-      { name: 'Actions leaders BRVM', status: 'Conserver' },
-      { name: 'Obligations moyen terme', status: 'Acheter' },
-      { name: 'OPCVM diversifié', status: 'Surveiller' },
+      { name: 'Actions leaders BRVM', status: 'Maintien éducatif' },
+      { name: 'Obligations moyen terme', status: "Zone d'entrée" },
+      { name: 'OPCVM diversifié', status: 'Surveillance' },
     ],
     zones: {
       entry: 'Répartition cible disponible sans surpondération sectorielle.',
@@ -133,9 +134,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '6 % à 12 % annuel indicatif',
     allocation: ['40 % actions BRVM', '35 % obligations', '25 % fonds et liquidités'],
     products: [
-      { name: 'OPCVM diversifié', status: 'Acheter' },
-      { name: 'Obligations souveraines', status: 'Conserver' },
-      { name: 'Actions exportatrices', status: 'Surveiller' },
+      { name: 'OPCVM diversifié', status: "Zone d'entrée" },
+      { name: 'Obligations souveraines', status: 'Maintien éducatif' },
+      { name: 'Actions exportatrices', status: 'Surveillance' },
     ],
     zones: {
       entry: 'Plan d’investissement mensuel ou trimestriel.',
@@ -153,9 +154,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '5 % à 10 % annuel indicatif',
     allocation: ['35 % actions filtrées', '25 % sukuk ou assimilés', '40 % liquidités et fonds'],
     products: [
-      { name: 'Actions filtrées endettement faible', status: 'Surveiller' },
-      { name: 'Liquidités sécurisées', status: 'Conserver' },
-      { name: 'Sukuk disponibles', status: 'Acheter' },
+      { name: 'Actions filtrées endettement faible', status: 'Surveillance' },
+      { name: 'Liquidités sécurisées', status: 'Maintien éducatif' },
+      { name: 'Sukuk disponibles', status: "Zone d'entrée" },
     ],
     zones: {
       entry: 'Filtrage validé et liquidité suffisante.',
@@ -173,9 +174,9 @@ export const portfolios: Portfolio[] = [
     performanceTarget: '12 % à 20 % annuel indicatif',
     allocation: ['65 % actions ciblées', '20 % obligations tactiques', '15 % cash opportuniste'],
     products: [
-      { name: 'Valeurs décotées', status: 'Acheter' },
-      { name: 'Cycliques régionales', status: 'Surveiller' },
-      { name: 'Lignes sous-performantes', status: 'Sortir' },
+      { name: 'Valeurs décotées', status: "Zone d'entrée" },
+      { name: 'Cycliques régionales', status: 'Surveillance' },
+      { name: 'Lignes sous-performantes', status: 'Sortie pédagogique' },
     ],
     zones: {
       entry: 'Décote importante avec catalyseur identifié.',

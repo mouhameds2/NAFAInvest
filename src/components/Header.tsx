@@ -15,7 +15,11 @@ const navItems = [
 ]
 
 const resourceItems = [
+  { label: 'NAFA Elite', href: '/elite' },
   { label: 'Assistant IA', href: '/assistant-ia' },
+  { label: 'Private Equity Academy', href: '/private-equity-academy' },
+  { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy' },
+  { label: 'Cas pédagogiques', href: '/cas-pedagogiques' },
   { label: 'Conférences', href: '/conferences' },
   { label: 'Médias', href: '/medias' },
   { label: 'Méthodologie', href: '/methodologie' },
@@ -72,7 +76,7 @@ export function Header() {
             </button>
             {resourcesOpen ? (
               <div
-                className="absolute right-0 top-11 w-56 rounded-lg border border-mist bg-white p-2 shadow-soft"
+                className="absolute right-0 top-11 w-72 rounded-lg border border-mist bg-white p-2 shadow-soft"
                 role="menu"
               >
                 {resourceItems.map((item) => (

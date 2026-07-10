@@ -8,11 +8,11 @@ const riskClass = {
 }
 
 const statusClass: Record<ProductStatus, string> = {
-  Acheter: 'bg-sage/10 text-sage',
-  Conserver: 'bg-cloud text-ink',
-  Surveiller: 'bg-gold/15 text-gold-deep',
-  Alléger: 'bg-orange-50 text-orange-700',
-  Sortir: 'bg-red-50 text-red-700',
+  "Zone d'entrée": 'bg-sage/10 text-sage',
+  'Maintien éducatif': 'bg-cloud text-ink',
+  Surveillance: 'bg-gold/15 text-gold-deep',
+  'Réduction pédagogique': 'bg-orange-50 text-orange-700',
+  'Sortie pédagogique': 'bg-red-50 text-red-700',
 }
 
 const zoneStyles = [
