@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--navy:#0e1f3f;--navy2:#16305e;--gold:#c99a3b;--gold2:#e6c277;--cream:#fdfdfd;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1080px;height:1350px;background:var(--cream);font-family:"DejaVu Sans","Liberation Sans",Arial,sans-serif;color:var(--navy);overflow:hidden}
+  .top{height:430px;display:flex;align-items:center;justify-content:space-between;padding:0 70px}
+  .top img{height:400px}
+  .tag{text-align:right}
+  .tag .k{font-size:30px;letter-spacing:6px;color:var(--gold);font-weight:700}
+  .tag .d{font-size:40px;font-weight:800;margin-top:12px;line-height:1.2}
+  .panel{position:absolute;top:430px;left:0;right:0;bottom:0;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);padding:56px 80px;color:#fff}
+  .panel:before{content:"";position:absolute;top:0;left:80px;right:80px;height:6px;background:var(--gold)}
+  .lbl{font-size:36px;letter-spacing:3px;color:var(--gold2);font-weight:700}
+  .big{font-size:190px;font-weight:800;line-height:1;margin-top:20px;color:#fff}
+  .big span{color:var(--gold2)}
+  .sub{font-size:40px;margin-top:22px;color:#dbe3f2}
+  .rows{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .card{border:2px solid rgba(230,194,119,.45);border-radius:22px;padding:28px 32px}
+  .card .t{font-size:28px;color:var(--gold2);font-weight:700;letter-spacing:1px}
+  .card .v{font-size:46px;font-weight:800;margin-top:10px}
+  .foot{position:absolute;bottom:40px;left:80px;right:80px;display:flex;justify-content:space-between;font-size:24px;color:#aebbd6;white-space:nowrap}
+  .foot b{color:var(--gold2)}
+</style></head>
+<body>
+  <div class="top">
+    <img src="../public/nafa-logo.png" alt="">
+    <div class="tag"><div class="k">LA SEMAINE BRVM</div><div class="d">{{DATES}}</div></div>
+  </div>
+  <div class="panel">
+    <div class="lbl">BRVM COMPOSITE</div>
+    <div class="big">{{VARIATION}} <span>%</span></div>
+    <div class="sub">sur la semaine · clôture à {{CLOTURE}} points</div>
+    <div class="rows">
+      <div class="card"><div class="t">{{CARTE1_TITRE}}</div><div class="v">{{CARTE1_VALEUR}}</div></div>
+      <div class="card"><div class="t">{{CARTE2_TITRE}}</div><div class="v">{{CARTE2_VALEUR}}</div></div>
+      <div class="card"><div class="t">FAIT MARQUANT</div><div class="v" style="font-size:34px">{{FAIT_MARQUANT}}</div></div>
+      <div class="card"><div class="t">{{CARTE4_TITRE}}</div><div class="v" style="font-size:34px">{{CARTE4_VALEUR}}</div></div>
+    </div>
+    <div class="foot"><span>Suis <b>@nafa_invest1</b></span><span>Contenu éducatif · pas un conseil en investissement</span></div>
+  </div>
+</body></html>
