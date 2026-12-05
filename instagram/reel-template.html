@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--navy:#0e1f3f;--navy2:#1a3668;--gold:#c99a3b;--gold2:#e6c277;--cream:#fdfdfd}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1080px;height:1920px;overflow:hidden;font-family:"DejaVu Sans",Arial,sans-serif;background:var(--navy)}
+  #bg{position:absolute;inset:0;background:linear-gradient(165deg,var(--navy) 0%,var(--navy2) 100%)}
+  #cream{position:absolute;inset:0;background:var(--cream)}
+  .scene{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px;color:#fff}
+  .gold{color:var(--gold2)}
+  .k{font-size:44px;letter-spacing:8px;font-weight:700;color:var(--gold2)}
+  .h{font-size:84px;font-weight:800;line-height:1.15}
+  .p{font-size:52px;line-height:1.35;color:#dbe3f2}
+  .bar{height:8px;background:var(--gold);border-radius:4px}
+  .card{border:3px solid rgba(230,194,119,.55);border-radius:30px;padding:44px 50px;background:rgba(255,255,255,.04)}
+  .card .t{font-size:38px;letter-spacing:3px;color:var(--gold2);font-weight:700}
+  .card .v{font-size:88px;font-weight:800;margin-top:14px}
+  .card .s{font-size:42px;color:#dbe3f2;margin-top:10px}
+  #s0{align-items:center;text-align:center;color:var(--navy)}
+  #s0 img{width:820px}
+  #s0 .k{color:var(--gold);margin-top:30px}
+  #s0 .d{font-size:72px;font-weight:800;margin-top:20px;color:var(--navy)}
+  #big{font-size:230px;white-space:nowrap;font-weight:800;line-height:1;margin:30px 0}
+  #prog{position:absolute;left:90px;right:90px;bottom:120px;height:10px;background:rgba(255,255,255,.15);border-radius:5px}
+  #prog div{height:100%;width:0;background:var(--gold2);border-radius:5px}
+  #handle{position:absolute;bottom:170px;left:0;right:0;text-align:center;font-size:40px;color:#aebbd6}
+  #handle b{color:var(--gold2)}
+  #s5 img{width:520px;align-self:center;border-radius:40px;background:#fff;padding:20px}
+</style></head>
+<body>
+<div id="bg"></div>
+<div id="cream"></div>
+
+<div class="scene" id="s0">
+  <img src="../public/nafa-logo.png" alt="">
+  <div class="k">{{TITRE}}</div>
+  <div class="d">{{DATES}}</div>
+</div>
+
+<div class="scene" id="s1">
+  <div class="k">BRVM COMPOSITE</div>
+  <div id="big">+0,0<span class="gold"> %</span></div>
+  <div class="p">{{PERIODE}}<br>Clôture {{JOUR_CLOTURE}} : <b class="gold">{{CLOTURE}} points</b></div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="k">{{NOTION_QUESTION}}</div>
+  <div class="bar" style="width:160px;margin:40px 0"></div>
+  <div class="h">{{NOTION_PHRASE}}</div>
+  <div class="p" style="margin-top:40px">{{NOTION_DETAIL}}</div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="k" style="margin-bottom:50px">EXEMPLE CONCRET</div>
+  <div class="card" id="c1"><div class="t">TU PLACES</div><div class="v">100 000 FCFA</div><div class="s">« comme l'indice » {{DEBUT_PERIODE}}</div></div>
+  <div class="card" id="c2" style="margin-top:40px"><div class="t">{{FIN_PERIODE}}</div><div class="v gold" id="money">100 000 FCFA</div></div>
+  <div class="p" id="warn" style="margin-top:50px">{{AVERTISSEMENT}}</div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="k" style="margin-bottom:50px">{{TITRE_CHIFFRES}}</div>
+  <div class="card" id="c3"><div class="t">BRVM 30</div><div class="v">{{BRVM30}}</div></div>
+  <div class="card" id="c4" style="margin-top:36px"><div class="t">{{CARTE2_TITRE}}</div><div class="v gold">{{CARTE2_VALEUR}}</div></div>
+  <div class="card" id="c5" style="margin-top:36px"><div class="t">FAIT MARQUANT</div><div class="s" style="color:#fff;font-size:50px;font-weight:700">{{FAIT_MARQUANT}}</div></div>
+</div>
+
+<div class="scene" id="s5">
+  <img src="../public/nafa-logo.png" alt="">
+  <div class="k" style="margin-top:60px">À RETENIR</div>
+  <div class="p" style="margin-top:24px;color:#fff">{{A_RETENIR}}</div>
+  <div class="h" style="font-size:64px;margin-top:60px">Suis <span class="gold">@nafa_invest1</span></div>
+  <div class="p" style="font-size:34px;margin-top:30px;color:#aebbd6">Contenu éducatif, pas un conseil en investissement.</div>
+</div>
+
+<div id="handle">NAFA INVEST · <b>@nafa_invest1</b></div>
+<div id="prog"><div></div></div>
+
+<script>
+const S=[[0,3.2],[3.2,8.2],[8.2,12.6],[12.6,18.4],[18.4,23.4],[23.4,29]];
+const T=29;
+const VAR={{VARIATION_NOMBRE}};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const $=id=>document.getElementById(id);
+function inOut(t,a,b,f=0.45){return cl((t-a)/f)*cl((b-t)/f)}
+function pop(el,t,start,d=0.6){const e=ease((t-start)/d);el.style.opacity=e;el.style.transform=`translateY(${(1-e)*60}px) scale(${0.96+0.04*e})`}
+window.setTime=function(t){
+  S.forEach(([a,b],i)=>{const o=inOut(t,a,b,i==0?0.01:0.45);const el=$('s'+i);el.style.opacity=i==0&&t<a+0.5?Math.max(o,0):o;
+    const e=ease((t-a)/0.8);el.style.transform=`translateY(${(1-e)*40}px)`});
+  // cream background only for scene 0
+  $('cream').style.opacity=cl((S[0][1]-t)/0.45);
+  const logo=$('s0').querySelector('img');const e0=ease(t/1.2);logo.style.transform=`scale(${0.85+0.15*e0})`;logo.style.opacity=e0;
+  // counter
+  const c=ease((t-3.6)/2.2)*VAR;$('big').innerHTML=(VAR>=0?'+':'−')+Math.abs(c).toFixed(1).replace('.',',')+'<span class="gold"> %</span>';
+  // money
+  pop($('c1'),t,12.9);pop($('c2'),t,13.8);pop($('warn'),t,15.9);
+  const m=Math.round(100000+1000*VAR*ease((t-14.1)/1.6));$('money').textContent=String(m).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' FCFA';
+  pop($('c3'),t,18.7);pop($('c4'),t,19.4);pop($('c5'),t,20.1);
+  $('handle').style.opacity=cl((t-S[0][1])/0.5)*cl((S[5][0]-t)/0.4);
+  $('prog').style.opacity=$('handle').style.opacity>0?1:cl((t-S[0][1])/0.5);
+  $('prog').firstElementChild.style.width=(t/T*100)+'%';
+};
+setTime(0);
+</script>
+</body></html>
