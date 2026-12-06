@@ -72,7 +72,13 @@ Variables nécessaires :
 - `VITE_STRIPE_ELITE_PRICE_ID`
 - `VITE_STRIPE_ELITE_FOUNDERS_PRICE_ID`
 
-Le schéma Supabase production, avec tables et policies RLS, est documenté dans `supabase-schema.sql`.
-Une copie des tables est aussi disponible dans `supabase/schema.sql` pour les workflows Supabase CLI.
+Le schéma Supabase (tables, règles RLS, droits par colonne) vit uniquement dans `supabase/migrations/`, à appliquer dans l'ordre (`supabase db push` avec la CLI).
+
+Règles de sécurité à respecter :
+
+- Le profil est créé automatiquement à l'inscription par le trigger `on_auth_user_created` ; le navigateur ne l'insère pas.
+- Le navigateur ne peut modifier que `full_name`, `phone`, `country`, `investor_level` et `risk_profile` dans `profiles`.
+- `subscription_plan` et la table `subscriptions` ne changent que côté serveur (webhook de paiement avec la clé `service_role`).
+- Le statut d'un membre NAFA Circle ou d'une inscription à un événement ne change que par un admin.
 
 Tables NAFA Circle préparées : `circle_members`, `circle_events`, `circle_registrations`, `circle_messages`, `circle_groups`.

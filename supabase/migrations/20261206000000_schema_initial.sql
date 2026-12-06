@@ -1,5 +1,5 @@
--- Supabase CLI copy of the table definitions.
--- Full production schema with RLS policies: ../supabase-schema.sql.
+-- NAFA Invest : schéma initial (tables).
+-- Source unique du schéma : appliquer les fichiers de supabase/migrations dans l'ordre.
 
 create extension if not exists pgcrypto;
 
@@ -126,5 +126,3 @@ create table if not exists public.circle_messages (
   content text not null,
   created_at timestamptz not null default now()
 );
-
--- RLS policies are maintained in ../supabase-schema.sql to keep this CLI copy concise.
