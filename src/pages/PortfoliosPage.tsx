@@ -6,6 +6,8 @@ import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { portfolios } from '../data/portfolios'
 import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
+import { getPortfolioContent } from '../lib/portfolioContent'
+import { usePremiumContentGroup } from '../lib/premiumContent'
 import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
 
 const lastUpdated = '7 juillet 2026'
@@ -13,6 +15,7 @@ const lastUpdated = '7 juillet 2026'
 export function PortfoliosPage() {
   const { profile } = useAuth()
   const plan = profile?.subscription_plan ?? 'free'
+  const premium = usePremiumContentGroup<unknown>('portfolio-')
 
   return (
     <>
@@ -53,6 +56,7 @@ export function PortfoliosPage() {
                 <PortfolioCard
                   key={portfolio.name}
                   portfolio={portfolio}
+                  {...getPortfolioContent(premium, index)}
                   showZones={canSeePortfolioZones(plan)}
                 />
               ) : (

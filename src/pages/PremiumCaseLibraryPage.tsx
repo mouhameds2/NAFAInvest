@@ -2,8 +2,10 @@ import { AlertTriangle, BookOpenCheck, Library, Lock, Tags } from 'lucide-react'
 import { PageHero } from '../components/PageHero'
 import { PremiumGate } from '../components/PremiumGate'
 import { SectionHeader } from '../components/SectionHeader'
-import { premiumCaseLibrary } from '../data/premiumAcademies'
+import { PremiumContentStatus } from '../components/PremiumContentStatus'
+import { PREMIUM_CASE_LIBRARY_SLUG, type CaseLibraryItem } from '../data/premiumAcademies'
 import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
+import { usePremiumContent } from '../lib/premiumContent'
 
 const wordingRules = [
   'Exemple pédagogique',
@@ -65,29 +67,41 @@ export function PremiumCaseLibraryPage() {
                 </div>
               </div>
 
-              <div className="grid gap-5">
-                {premiumCaseLibrary.map((item) => (
-                  <article key={item.title} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-                    <span className="inline-flex items-center gap-2 rounded-md bg-gold/15 px-3 py-1 text-xs font-semibold text-gold-deep">
-                      <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      {item.formulation}
-                    </span>
-                    <h2 className="mt-5 text-2xl font-semibold text-ink">{item.title}</h2>
-                    <p className="mt-3 text-sm leading-6 text-graphite">{item.objective}</p>
-                    <ul className="mt-5 grid gap-2 md:grid-cols-3">
-                      {item.mechanics.map((mechanic) => (
-                        <li key={mechanic} className="rounded-md bg-paper px-3 py-2 text-sm text-ink">
-                          {mechanic}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
+              <CaseLibraryList />
             </div>
           </PremiumGate>
         </div>
       </section>
     </>
+  )
+}
+
+function CaseLibraryList() {
+  const state = usePremiumContent<CaseLibraryItem[]>(PREMIUM_CASE_LIBRARY_SLUG)
+
+  if (state.status !== 'ready') {
+    return <PremiumContentStatus state={state} />
+  }
+
+  return (
+    <div className="grid gap-5">
+      {state.data.map((item) => (
+        <article key={item.title} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+          <span className="inline-flex items-center gap-2 rounded-md bg-gold/15 px-3 py-1 text-xs font-semibold text-gold-deep">
+            <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            {item.formulation}
+          </span>
+          <h2 className="mt-5 text-2xl font-semibold text-ink">{item.title}</h2>
+          <p className="mt-3 text-sm leading-6 text-graphite">{item.objective}</p>
+          <ul className="mt-5 grid gap-2 md:grid-cols-3">
+            {item.mechanics.map((mechanic) => (
+              <li key={mechanic} className="rounded-md bg-paper px-3 py-2 text-sm text-ink">
+                {mechanic}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
   )
 }

@@ -50,3 +50,29 @@ reset role;
 set role anon;
 select count(*) from profiles;
 reset role;
+
+-- Contenu premium
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 16. membre gratuit lit le contenu premium (doit voir 0)'
+select count(*) from premium_content;
+reset role;
+set role service_role;
+update profiles set subscription_plan='starter' where id='22222222-2222-2222-2222-222222222222';
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 17. membre Starter (doit voir seulement portfolio-0-details)'
+select string_agg(slug, ',') from premium_content;
+\echo '--- 18. membre Starter modifie un contenu (doit échouer)'
+update premium_content set content = '{}' where slug = 'portfolio-0-details';
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+\echo '--- 19. membre Elite (doit voir les 19 contenus)'
+select count(*) from premium_content;
+reset role;
+set role anon;
+\echo '--- 20. visiteur non connecté (doit échouer)'
+select count(*) from premium_content;
+reset role;

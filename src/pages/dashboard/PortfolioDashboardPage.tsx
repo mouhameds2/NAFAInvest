@@ -3,11 +3,14 @@ import { PremiumGate } from '../../components/PremiumGate'
 import { PortfolioCard } from '../../components/PortfolioCard'
 import { useAuth } from '../../context/AuthContext'
 import { portfolios } from '../../data/portfolios'
+import { getPortfolioContent } from '../../lib/portfolioContent'
+import { usePremiumContentGroup } from '../../lib/premiumContent'
 import { canAccessPortfolio, canSeePortfolioZones } from '../../lib/subscription'
 
 export function PortfolioDashboardPage() {
   const { profile } = useAuth()
   const plan = profile?.subscription_plan ?? 'free'
+  const premium = usePremiumContentGroup<unknown>('portfolio-')
 
   return (
     <div>
@@ -36,6 +39,7 @@ export function PortfolioDashboardPage() {
             <PortfolioCard
               key={portfolio.name}
               portfolio={portfolio}
+              {...getPortfolioContent(premium, index)}
               showZones={canSeePortfolioZones(plan)}
             />
           ) : (
