@@ -27,8 +27,8 @@ export function MemberPage() {
             </div>
             <h2 className="mt-6 text-2xl font-semibold text-ink">Connexion bientôt disponible</h2>
             <p className="mt-4 text-sm leading-6 text-graphite">
-              La V1 garde un point d’entrée clair pour les pages protégées à venir : compte membre,
-              abonnement, contenus premium et tableau de bord.
+              L’espace membre ouvre bientôt : compte personnel, abonnement, contenus premium et tableau de
+              bord. Laissez-nous vos coordonnées pour être prévenu de l’ouverture.
             </p>
             <Link
               to="/contact"

@@ -63,7 +63,7 @@ export function AboutPage() {
           <SectionHeader
             eyebrow="Principes"
             title="La confiance se construit par la méthode."
-            description="La V1 pose les fondations éditoriales et fonctionnelles avant les futures briques : compte membre, abonnement, assistant IA connecté et dashboard."
+            description="Expliquer avant de proposer, afficher les risques, citer ses sources et ne jamais promettre de rendement : ce sont les règles qui guident chaque contenu NAFA Invest."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {principles.map((principle) => {

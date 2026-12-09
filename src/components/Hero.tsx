@@ -14,15 +14,15 @@ export function Hero() {
         <div className="max-w-3xl">
           <p className="mb-4 inline-flex items-center gap-2 rounded-md border border-gold/40 bg-gold/10 px-3 py-2 text-sm font-semibold text-gold-deep">
             <Landmark className="h-4 w-4" aria-hidden="true" />
-            Plateforme privée pour investir en Afrique de l’Ouest
+            Plateforme d’éducation financière · Afrique de l’Ouest
           </p>
           <h1 className="text-5xl font-semibold leading-tight text-ink md:text-7xl">NAFA Invest</h1>
           <p className="mt-5 text-2xl font-semibold text-midnight md:text-3xl">
             Comprendre. Investir. Grandir.
           </p>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-graphite">
-            Une base professionnelle pour apprendre les marchés financiers UEMOA, suivre la BRVM, structurer
-            un portefeuille et progresser avec méthode.
+            Apprenez les marchés financiers de l’UEMOA, suivez la BRVM chaque semaine et comprenez comment
+            se construit un portefeuille, à votre rythme et avec méthode.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

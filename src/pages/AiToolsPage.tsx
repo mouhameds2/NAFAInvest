@@ -37,7 +37,7 @@ export function AiToolsPage() {
       <PageHero
         eyebrow="Assistant IA NAFA"
         title="Un assistant pédagogique pour comprendre les mécanismes financiers."
-        description="La V2 présente un assistant IA premium encadré : explications, risques, scénarios éducatifs et comparaisons de mécanismes, sans décision individualisée."
+        description="Un assistant IA encadré pour expliquer les produits, les risques et les mécanismes, avec des scénarios éducatifs. Il ne prend aucune décision à votre place."
       />
 
       <section className="bg-white">
@@ -67,7 +67,7 @@ export function AiToolsPage() {
               </div>
               <div>
                 <h2 className="font-semibold text-ink">Assistant IA NAFA</h2>
-                <p className="text-sm text-graphite">Prototype V1</p>
+                <p className="text-sm text-graphite">Version bêta</p>
               </div>
             </div>
 

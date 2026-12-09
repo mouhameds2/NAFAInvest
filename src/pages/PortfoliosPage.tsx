@@ -5,7 +5,7 @@ import { PortfolioCard } from '../components/PortfolioCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { portfolios } from '../data/portfolios'
-import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER, REGULATORY_NOTICE } from '../lib/disclaimers'
 import { getPortfolioContent } from '../lib/portfolioContent'
 import { usePremiumContentGroup } from '../lib/premiumContent'
 import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
@@ -22,7 +22,7 @@ export function PortfoliosPage() {
       <PageHero
         eyebrow="Portefeuilles modèles"
         title="Des allocations indicatives pour comparer les profils, horizons et risques."
-        description="La V2 renforce la lecture des portefeuilles avec mise à jour hebdomadaire, zones de décision plus visibles et rappel clair du cadre éducatif."
+        description="Huit portefeuilles pédagogiques, mis à jour chaque semaine, pour comprendre comment une allocation se construit selon le profil, l’horizon et le risque. Ce ne sont pas des recommandations d’achat ou de vente."
       >
         <div className="flex flex-wrap gap-3">
           <span className="inline-flex items-center gap-2 rounded-md bg-gold px-3 py-2 text-sm font-semibold text-ink">
@@ -41,7 +41,9 @@ export function PortfoliosPage() {
           <div className="mb-10 rounded-lg border border-gold bg-gold/10 p-5 shadow-sm">
             <p className="flex gap-3 text-sm leading-6 text-ink">
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
-              <span>{GLOBAL_EDUCATIONAL_DISCLAIMER}</span>
+              <span>
+                {GLOBAL_EDUCATIONAL_DISCLAIMER} {REGULATORY_NOTICE}
+              </span>
             </p>
           </div>
 

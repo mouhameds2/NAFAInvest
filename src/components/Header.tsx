@@ -1,4 +1,4 @@
-import { BarChart3, ChevronDown, ClipboardCheck, Menu, ShieldCheck, X } from 'lucide-react'
+import { ChevronDown, ClipboardCheck, Menu, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
@@ -121,14 +121,6 @@ export function Header() {
             </Link>
           )}
         </div>
-
-        <Link
-          to="/diagnostic-investisseur"
-          className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-md bg-gold text-ink transition hover:bg-gold-deep hover:text-white md:hidden"
-          aria-label="Faire mon diagnostic investisseur"
-        >
-          <BarChart3 className="h-5 w-5" aria-hidden="true" />
-        </Link>
 
         <button
           type="button"
