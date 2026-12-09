@@ -6,6 +6,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { AdminPage } from './pages/admin/AdminPage'
+import { STAFF_ROLES } from './lib/roles'
 import { AboutPage } from './pages/AboutPage'
 import { AcademyPage } from './pages/AcademyPage'
 import { AiToolsPage } from './pages/AiToolsPage'
@@ -93,7 +94,7 @@ function App() {
               <Route
                 path="/admin"
                 element={
-                  <ProtectedRoute requiredRole="admin">
+                  <ProtectedRoute requiredRole={STAFF_ROLES}>
                     <AdminPage />
                   </ProtectedRoute>
                 }

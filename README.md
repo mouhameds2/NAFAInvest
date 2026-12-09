@@ -79,7 +79,8 @@ Règles de sécurité à respecter :
 - Le profil est créé automatiquement à l'inscription par le trigger `on_auth_user_created` ; le navigateur ne l'insère pas.
 - Le navigateur ne peut modifier que `full_name`, `phone`, `country`, `investor_level` et `risk_profile` dans `profiles`.
 - `subscription_plan` et la table `subscriptions` ne changent que côté serveur (webhook de paiement avec la clé `service_role`).
-- Le statut d'un membre NAFA Circle ou d'une inscription à un événement ne change que par un admin.
+- Le statut d’un membre NAFA Circle ou d’une inscription à un événement ne change que par un modérateur ou un admin.
+- Rôles de l’équipe (table `user_roles`, séparée de l’abonnement) : `admin`, `editor` (contenu premium), `moderator` (NAFA Circle), `support` (lecture des comptes et abonnements). Seul un admin attribue un rôle, depuis l’Espace équipe (`/admin`) ; chaque changement est inscrit dans `role_audit_log` et le dernier admin ne peut pas être retiré.
 - Le contenu premium (académies Private Equity et Crédit Lombard, bibliothèque de cas, détail et zones des portefeuilles modèles) est dans la table `premium_content`, jamais dans `src/`. Une ligne n'est renvoyée qu'aux membres dont le plan est au moins `required_plan`. Pour ajouter ou modifier un contenu : nouvelle migration, ou éditeur de table Supabase.
 
 Tables NAFA Circle préparées : `circle_members`, `circle_events`, `circle_registrations`, `circle_messages`, `circle_groups`.

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { isStaff } from '../../lib/roles'
 import { getPlanDefinition } from '../../lib/subscription'
 
 const dashboardCards = [
@@ -104,6 +105,15 @@ export function DashboardPage() {
           Votre espace regroupe le diagnostic, les contenus premium, les portefeuilles modèles, l’assistant IA
           et les prochaines briques d’abonnement.
         </p>
+        {isStaff(profile) ? (
+          <Link
+            to="/admin"
+            className="focus-ring mt-5 inline-flex h-11 items-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-gold transition hover:bg-midnight"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Ouvrir l’espace équipe
+          </Link>
+        ) : null}
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-lg bg-paper p-4">
             <p className="text-sm font-semibold text-ink">Plan actuel</p>
