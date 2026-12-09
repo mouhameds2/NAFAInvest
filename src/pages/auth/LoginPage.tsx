@@ -1,17 +1,29 @@
 import { LogIn } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { toFrenchError } from '../../lib/errors'
 
 export function LoginPage() {
-  const { signIn, isDemoMode } = useAuth()
+  const { signIn, isDemoMode, profile } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [email, setEmail] = useState('demo@nafainvest.com')
-  const [password, setPassword] = useState('demo-nafa')
-  const [error, setError] = useState('')
+  const [email, setEmail] = useState(isDemoMode ? 'demo@nafainvest.com' : '')
+  const [password, setPassword] = useState(isDemoMode ? 'demo-nafa' : '')
+  // Lien de confirmation déjà utilisé ou expiré : Supabase renvoie l'erreur dans l'adresse.
+  const linkError = new URLSearchParams(location.hash.replace(/^#/, '')).get('error_code')
+  const [error, setError] = useState(
+    linkError
+      ? 'Ce lien a déjà été utilisé ou a expiré. Si vous avez déjà activé votre compte, connectez-vous ci-dessous.'
+      : '',
+  )
   const [loading, setLoading] = useState(false)
   const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+
+  // Déjà connecté (par exemple après le clic sur le lien d'activation) : direction l'espace membre.
+  useEffect(() => {
+    if (profile) navigate(from, { replace: true })
+  }, [profile, from, navigate])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -22,7 +34,7 @@ export function LoginPage() {
       await signIn({ email, password })
       navigate(from)
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Connexion impossible.')
+      setError(toFrenchError(caughtError, 'Connexion impossible. Réessayez dans un instant.'))
     } finally {
       setLoading(false)
     }

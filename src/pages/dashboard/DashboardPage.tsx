@@ -121,7 +121,16 @@ export function DashboardPage() {
           </div>
           <div className="rounded-lg bg-paper p-4">
             <p className="text-sm font-semibold text-ink">Profil risque</p>
-            <p className="mt-2 text-2xl font-semibold text-ink">{profile?.risk_profile ?? 'À compléter'}</p>
+            {profile?.risk_profile ? (
+              <p className="mt-2 text-2xl font-semibold text-ink">{profile.risk_profile}</p>
+            ) : (
+              <Link
+                to="/dashboard/diagnostic"
+                className="focus-ring mt-2 inline-block rounded text-base font-semibold text-gold-deep hover:text-ink"
+              >
+                Faire mon diagnostic →
+              </Link>
+            )}
           </div>
           <div className="rounded-lg bg-paper p-4">
             <p className="text-sm font-semibold text-ink">Pays</p>

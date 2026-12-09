@@ -98,7 +98,7 @@ export function TeamRolesManager() {
     setAudit(
       entries.map((entry) => ({
         id: entry.id,
-        actor: entry.actor_id ? names.get(entry.actor_id) ?? 'Inconnu' : 'Système',
+        actor: entry.actor_id ? (names.get(entry.actor_id) ?? 'Inconnu') : 'Système',
         target: names.get(entry.target_user_id) ?? 'Compte supprimé',
         role: entry.role,
         action: entry.action,
@@ -145,7 +145,10 @@ export function TeamRolesManager() {
             : 'Le rôle n’a pas pu être attribué. Vérifiez que vous êtes bien administrateur.',
       })
     } else {
-      setMessage({ type: 'success', text: `${person.full_name || cleanEmail} est maintenant ${roleLabels[role].toLowerCase()}.` })
+      setMessage({
+        type: 'success',
+        text: `${person.full_name || cleanEmail} est maintenant ${roleLabels[role].toLowerCase()}.`,
+      })
       setEmail('')
       await load()
     }
@@ -158,7 +161,11 @@ export function TeamRolesManager() {
     if (!confirmed) return
 
     setMessage(null)
-    const { error } = await supabase.from('user_roles').delete().eq('user_id', member.userId).eq('role', revoked)
+    const { error } = await supabase
+      .from('user_roles')
+      .delete()
+      .eq('user_id', member.userId)
+      .eq('role', revoked)
 
     if (error) {
       setMessage({
@@ -177,8 +184,8 @@ export function TeamRolesManager() {
       <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
         <h2 className="text-2xl font-semibold text-ink">Rôles de l’équipe</h2>
         <p className="mt-2 text-sm leading-6 text-graphite">
-          La personne doit d’abord créer son compte sur le site. Un rôle donne accès aux outils de gestion, pas au
-          contenu payant : l’abonnement reste séparé.
+          La personne doit d’abord créer son compte sur le site. Un rôle donne accès aux outils de gestion,
+          pas au contenu payant : l’abonnement reste séparé.
         </p>
 
         <form onSubmit={grantRole} className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
@@ -214,7 +221,11 @@ export function TeamRolesManager() {
             disabled={busy}
             className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight disabled:opacity-60"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+            )}
             Attribuer
           </button>
         </form>
@@ -240,11 +251,16 @@ export function TeamRolesManager() {
           ) : (
             <ul className="divide-y divide-mist">
               {members.map((member) => (
-                <li key={member.userId} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <li
+                  key={member.userId}
+                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <div>
                     <p className="font-semibold text-ink">
                       {member.name}
-                      {member.userId === profile?.id ? <span className="ml-2 text-xs text-graphite">(vous)</span> : null}
+                      {member.userId === profile?.id ? (
+                        <span className="ml-2 text-xs text-graphite">(vous)</span>
+                      ) : null}
                     </p>
                     <p className="text-sm text-graphite">{member.email}</p>
                   </div>
@@ -286,8 +302,7 @@ export function TeamRolesManager() {
               <li key={entry.id} className="text-sm leading-6 text-graphite">
                 <span className="font-semibold text-ink">{entry.actor}</span>{' '}
                 {entry.action === 'grant' ? 'a donné' : 'a retiré'} le rôle{' '}
-                <span className="font-semibold text-ink">{roleLabels[entry.role]}</span>{' '}
-                à {entry.target}
+                <span className="font-semibold text-ink">{roleLabels[entry.role]}</span> à {entry.target}
                 <span className="block text-xs">{dateFormat.format(new Date(entry.createdAt))}</span>
               </li>
             ))}

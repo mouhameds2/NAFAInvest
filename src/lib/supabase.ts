@@ -42,7 +42,7 @@ export type InvestorDiagnosticPayload = {
   country: string
   preferred_products: string[]
   islamic_portfolio: boolean
-  result_profile: 'prudent' | 'équilibré' | 'dynamique'
+  result_profile: 'horizon court' | 'prudent' | 'équilibré' | 'dynamique'
 }
 
 export type InvestorDiagnosticRecord = InvestorDiagnosticPayload & {
