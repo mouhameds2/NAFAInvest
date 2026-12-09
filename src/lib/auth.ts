@@ -124,6 +124,9 @@ export async function registerWithEmail(payload: RegisterPayload): Promise<UserP
     email: payload.email,
     password: payload.password,
     options: {
+      // Le lien de confirmation ramène sur le site d'où l'inscription a été faite
+      // (production ou aperçu Vercel), et non sur l'adresse par défaut de Supabase.
+      emailRedirectTo: `${window.location.origin}/login`,
       data: {
         full_name: payload.fullName,
         phone: payload.phone,
