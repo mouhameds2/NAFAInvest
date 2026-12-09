@@ -48,7 +48,7 @@ export function ClubPage() {
           <SectionHeader
             eyebrow="Accès membre"
             title="Ce que le club apporte."
-            description="La V1 présente le positionnement du club et prépare les futures zones protégées : groupe privé, alertes, analyses réservées et portefeuilles."
+            description="Un groupe privé, des alertes de marché, des analyses réservées et le suivi des portefeuilles modèles, dans un cadre pédagogique."
           />
           <div className="grid gap-3 sm:grid-cols-2">
             {benefits.map((benefit) => (

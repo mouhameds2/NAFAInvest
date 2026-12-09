@@ -1,5 +1,6 @@
 import {
   Activity,
+  ArrowRight,
   Bot,
   BookOpenCheck,
   BriefcaseBusiness,
@@ -20,10 +21,14 @@ import {
   Video,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { FounderSection } from '../components/FounderSection'
 import { Hero } from '../components/Hero'
 import { ModuleCard } from '../components/ModuleCard'
 import { SectionHeader } from '../components/SectionHeader'
+import { WeeklyMarketSnapshot } from '../components/WeeklyMarketSnapshot'
 import { platformModules } from '../data/modules'
+import { portfolios } from '../data/portfolios'
+import { REGULATORY_NOTICE } from '../lib/disclaimers'
 
 const moduleIcons = [
   GraduationCap,
@@ -52,7 +57,32 @@ const reasons = [
   },
 ]
 
-const audiences = ['Débutants', 'Investisseurs intermédiaires', 'Experts', 'Diaspora africaine']
+const audiences = [
+  {
+    title: 'Débutants',
+    text: 'Comprendre ce qu’est une action, une obligation ou un OPCVM, faire son diagnostic et découvrir comment on investit à la BRVM, pas à pas.',
+    href: '/academie',
+    linkLabel: 'Commencer par l’académie',
+  },
+  {
+    title: 'Investisseurs intermédiaires',
+    text: 'Lire les résultats des sociétés, comparer les dividendes, suivre l’analyse hebdomadaire et comprendre comment se construit un portefeuille.',
+    href: '/analyses',
+    linkLabel: 'Voir les analyses',
+  },
+  {
+    title: 'Experts',
+    text: 'Aller plus loin avec le Private Equity, le crédit Lombard, des études de cas détaillées et les échanges du cercle NAFA Circle.',
+    href: '/elite',
+    linkLabel: 'Découvrir NAFA Elite',
+  },
+  {
+    title: 'Diaspora africaine',
+    text: 'Comprendre comment investir sur la BRVM depuis l’étranger : passer par une SGI, gérer les transferts et le change, suivre ses placements à distance.',
+    href: '/diagnostic-investisseur',
+    linkLabel: 'Faire mon diagnostic',
+  },
+]
 
 const quickStartSteps = [
   'Répondez au diagnostic investisseur',
@@ -82,7 +112,7 @@ const howItWorks = [
   {
     step: 'Étape 4',
     title: 'Suivi hebdomadaire',
-    text: 'Lire les analyses, les zones de vigilance et les signaux de marché BRVM/UEMOA.',
+    text: 'Lire l’analyse de la semaine et les points de vigilance du marché BRVM/UEMOA.',
     icon: RefreshCw,
   },
   {
@@ -134,8 +164,8 @@ export function HomePage() {
               Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
             </h2>
             <p className="mt-4 text-sm leading-6 text-mist">
-              Tunnel recommandé : Accueil → Diagnostic investisseur → Création de compte → Dashboard → Offre
-              premium.
+              Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez un
+              profil et les contenus à lire en priorité.
             </p>
           </div>
           <div className="rounded-lg border border-white/10 bg-white/5 p-5">
@@ -158,6 +188,8 @@ export function HomePage() {
         </div>
       </section>
 
+      <WeeklyMarketSnapshot />
+
       <section className="border-y border-mist bg-paper">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <SectionHeader
@@ -167,8 +199,8 @@ export function HomePage() {
           />
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">9</p>
-              <p className="mt-2 text-sm text-graphite">modules pensés comme une plateforme évolutive</p>
+              <p className="text-3xl font-semibold text-ink">{platformModules.length}</p>
+              <p className="mt-2 text-sm text-graphite">modules, de l’académie aux analyses de marché</p>
             </div>
             <div className="rounded-lg border border-mist bg-white p-5">
               <p className="text-3xl font-semibold text-ink">3</p>
@@ -177,9 +209,9 @@ export function HomePage() {
               </p>
             </div>
             <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">V1</p>
+              <p className="text-3xl font-semibold text-ink">{portfolios.length}</p>
               <p className="mt-2 text-sm text-graphite">
-                base prête pour abonnement, IA, dashboard et espace membre
+                portefeuilles modèles pédagogiques, mis à jour chaque semaine
               </p>
             </div>
           </div>
@@ -190,8 +222,8 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Comment ça marche ?"
-            title="Un parcours de conversion simple, de la découverte au suivi."
-            description="La V2 met le diagnostic au centre pour guider l’utilisateur vers les contenus, portefeuilles et analyses les plus pertinents."
+            title="Un parcours simple, de la découverte au suivi."
+            description="Tout commence par le diagnostic : il vous oriente vers les contenus, les portefeuilles modèles et les analyses adaptés à votre profil."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
             {howItWorks.map((item) => {
@@ -233,8 +265,8 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Modules"
-            title="Les huit piliers de la plateforme NAFA Invest."
-            description="Chaque module est pensé pour devenir une brique indépendante : contenu, communauté, analyse, outils, événements et médias."
+            title={`Les ${platformModules.length} modules de NAFA Invest.`}
+            description="Apprendre, échanger, suivre le marché, s’outiller, se former en direct et réviser en vidéo : chaque module répond à un besoin précis."
           />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {platformModules.map((module, index) => {
@@ -257,17 +289,24 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Pour qui"
-            title="Une même plateforme, plusieurs niveaux de maturité."
-            description="La V1 couvre les profils qui veulent apprendre, structurer leurs décisions ou suivre l’évolution du marché financier régional."
+            title="Une même plateforme, un parcours adapté à chaque profil."
+            description="Que vous découvriez la Bourse ou que vous ayez déjà un portefeuille, vous savez par où commencer."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {audiences.map((audience) => (
-              <article key={audience} className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-                <h3 className="text-xl font-semibold text-ink">{audience}</h3>
-                <p className="mt-3 text-sm leading-6 text-graphite">
-                  Un parcours clair pour avancer avec le bon vocabulaire, les bons outils et une gestion du
-                  risque explicite.
-                </p>
+              <article
+                key={audience.title}
+                className="flex flex-col rounded-lg border border-mist bg-white p-6 shadow-sm"
+              >
+                <h3 className="text-xl font-semibold text-ink">{audience.title}</h3>
+                <p className="mt-3 flex-1 text-sm leading-6 text-graphite">{audience.text}</p>
+                <Link
+                  to={audience.href}
+                  className="focus-ring mt-5 inline-flex items-center gap-2 rounded-md text-sm font-semibold text-gold-deep hover:text-ink"
+                >
+                  {audience.linkLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </article>
             ))}
           </div>
@@ -295,8 +334,14 @@ export function HomePage() {
               )
             })}
           </div>
+          <p className="mt-8 flex gap-3 rounded-lg border border-gold/40 bg-gold/10 p-5 text-sm leading-6 text-ink">
+            <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-gold-deep" aria-hidden="true" />
+            <span>{REGULATORY_NOTICE}</span>
+          </p>
         </div>
       </section>
+
+      <FounderSection />
 
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
