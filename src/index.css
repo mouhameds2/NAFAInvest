@@ -53,3 +53,28 @@
     @apply outline-none ring-offset-2 ring-offset-white focus-visible:ring-2 focus-visible:ring-gold;
   }
 }
+
+/* Bande défilante des cours (MarketTicker) */
+@keyframes nafa-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.nafa-ticker-track {
+  animation: nafa-ticker var(--ticker-duration, 40s) linear infinite;
+}
+
+.nafa-ticker:hover .nafa-ticker-track,
+.nafa-ticker:focus-within .nafa-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nafa-ticker-track {
+    animation: none;
+  }
+}

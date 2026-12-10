@@ -168,3 +168,28 @@ update contact_requests set status = 'traité';
 \echo '--- 47. support modifie le message (doit échouer)'
 update contact_requests set message = 'x';
 reset role;
+
+-- Clôtures de séance (bande défilante)
+set role anon;
+\echo '--- 48. visiteur lit les clôtures (1)'
+select count(*) from market_closings;
+\echo '--- 49. visiteur publie une clôture (doit échouer)'
+insert into market_closings (session_date, composite) values ('2026-12-09', 490);
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 50. membre Starter publie une clôture (doit échouer)'
+insert into market_closings (session_date, composite) values ('2026-12-09', 490);
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+\echo '--- 51. éditrice publie une clôture (INSERT 1)'
+insert into market_closings (session_date, composite, composite_change, movers) values ('2026-12-09', 488.10, 0.39, '[{"symbol":"SNTS","price":25000,"change":1.2}]');
+\echo '--- 52. éditrice publie 21 titres (doit échouer)'
+insert into market_closings (session_date, movers) select '2026-12-10', jsonb_agg(jsonb_build_object('symbol','X'||g)) from generate_series(1,21) g;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+\echo '--- 53. support modifie une clôture (UPDATE 0)'
+update market_closings set composite = 1 where session_date = '2026-12-09';
+reset role;
