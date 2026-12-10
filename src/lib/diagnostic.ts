@@ -62,6 +62,8 @@ export type DiagnosticResult = {
   label: string
   /** Niveau enregistré dans le profil membre. */
   investorLevel: string
+  /** Rappel personnalisé de la situation décrite par la personne. */
+  intro: string
   summary: string
   /** Portefeuille modèle à étudier en priorité (null si la Bourse n'est pas adaptée). */
   portfolio: string | null
@@ -91,6 +93,34 @@ export function isDiaspora(country: string): boolean {
 const RANK: Record<Exclude<ProfileKey, 'horizon court'>, number> = { prudent: 0, équilibré: 1, dynamique: 2 }
 const BY_RANK: Exclude<ProfileKey, 'horizon court'>[] = ['prudent', 'équilibré', 'dynamique']
 
+const HORIZON_PHRASES: Record<string, string> = {
+  'Moins de 12 mois': 'moins d’un an devant vous',
+  '1 à 3 ans': '1 à 3 ans devant vous',
+  '3 à 5 ans': '3 à 5 ans devant vous',
+  'Plus de 5 ans': 'plus de 5 ans devant vous',
+}
+const RISK_PHRASES: Record<string, string> = {
+  Faible: 'une faible tolérance aux baisses',
+  Modérée: 'une tolérance modérée aux baisses',
+  Élevée: 'une forte tolérance aux baisses',
+}
+const OBJECTIVE_PHRASES: Record<string, string> = {
+  'Préserver mon capital': 'préserver votre capital',
+  'Recevoir des revenus': 'recevoir des revenus réguliers',
+  'Faire croître mon capital': 'faire croître votre capital',
+  'Préparer un projet long terme': 'préparer un projet à long terme',
+}
+
+/** « Avec 1 à 3 ans devant vous, une faible tolérance aux baisses et l’objectif de… » */
+export function describeSituation(answers: DiagnosticAnswers): string {
+  const horizon = HORIZON_PHRASES[answers.horizon] ?? answers.horizon
+  const risk = RISK_PHRASES[answers.riskTolerance] ?? answers.riskTolerance
+  const objective = OBJECTIVE_PHRASES[answers.objective] ?? answers.objective
+  const startingAmount = answers.startingAmount.replace(/^Plus/, 'plus')
+  const amount = startingAmount ? `, un capital de départ de ${startingAmount}` : ''
+  return `Avec ${horizon}${amount}, ${risk} et l’objectif de ${objective}.`
+}
+
 export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult {
   const warnings: string[] = []
   const wantsIslamic = answers.products.includes('Portefeuille islamique')
@@ -108,6 +138,7 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
       profile: 'horizon court',
       label: 'Horizon court',
       investorLevel: answers.knowledgeLevel || 'Débutant',
+      intro: describeSituation(answers),
       summary:
         'Avec moins de 12 mois devant vous, les actions sont déconseillées : leur valeur peut baisser au moment où vous aurez besoin de l’argent. Commencez par comprendre l’épargne de précaution et les placements peu volatils (OPCVM monétaires, dépôts), puis revenez au diagnostic quand votre horizon sera plus long.',
       portfolio: null,
@@ -125,33 +156,56 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
     (answers.objective === 'Faire croître mon capital' ? 1 : 0)
   let rank = score <= 2 ? 0 : score <= 5 ? 1 : 2
 
-  // 3. Règles de cohérence : on ne dépasse jamais ce que la personne a dit accepter.
-  const cap = (max: number, reason?: string) => {
+  // 3. Règles de cohérence : on ne dépasse jamais ce que la personne a dit accepter,
+  // et chaque limitation est expliquée (sinon le résultat paraît incohérent).
+  const lower = (max: number, reason: string) => {
     if (rank > max) {
       rank = max
-      if (reason) warnings.push(reason)
+      warnings.push(reason)
     }
   }
+  const wantsGrowth = answers.objective === 'Faire croître mon capital'
 
   if (answers.riskTolerance === 'Faible') {
-    cap(RANK.prudent)
+    if (wantsGrowth) {
+      warnings.push(
+        'Vous visez la croissance, mais vous ne supportez que de faibles baisses. Or la croissance passe surtout par les actions, qui peuvent perdre 20 % ou plus sur une période. Le profil retenu respecte votre tolérance au risque : pour viser davantage, il faudrait accepter plus de variations ou allonger votre horizon.',
+      )
+      rank = RANK.prudent
+    } else {
+      lower(
+        RANK.prudent,
+        'Vous indiquez ne supporter que de faibles baisses : le profil reste prudent, même si votre horizon ou vos connaissances permettraient davantage.',
+      )
+    }
   }
   if (answers.objective === 'Préserver mon capital') {
     if (answers.riskTolerance === 'Élevée') {
       warnings.push(
         'Vous voulez préserver votre capital tout en acceptant un risque élevé : ces deux réponses se contredisent. Le profil retenu privilégie la préservation.',
       )
+      rank = RANK.prudent
+    } else {
+      lower(
+        RANK.prudent,
+        'Votre objectif est de préserver votre capital : le profil reste prudent, avec une faible part d’actions.',
+      )
     }
-    cap(RANK.prudent)
   }
   if (answers.horizon === '1 à 3 ans') {
-    cap(
-      RANK.équilibré,
-      'Sur 1 à 3 ans, une part importante d’actions reste risquée : le profil est limité à « équilibré ».',
-    )
+    if (rank > RANK.équilibré) {
+      lower(
+        RANK.équilibré,
+        'Vous acceptez davantage de risque, mais sur 1 à 3 ans une forte part d’actions reste exposée à une baisse au mauvais moment : le profil est limité à « équilibré ».',
+      )
+    } else if (answers.riskTolerance === 'Élevée' && rank === RANK.équilibré) {
+      warnings.push(
+        'Vous acceptez un risque élevé, mais 1 à 3 ans reste court pour une forte part d’actions : le profil ne dépasse pas « équilibré ».',
+      )
+    }
   }
   if (beginner) {
-    cap(
+    lower(
       RANK.équilibré,
       'En tant que débutant, commencez par les bases avant une stratégie dynamique : le profil est limité à « équilibré ».',
     )
@@ -188,7 +242,13 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
   // 5. Modules prioritaires (titres existants de l'académie).
   const modules =
     profile === 'prudent'
-      ? ['Comprendre le risque', 'Comment commencer avec 50 000 FCFA', 'Obligations et courbe des taux']
+      ? [
+          'Comprendre le risque',
+          answers.startingAmount === '50 000 FCFA'
+            ? 'Comment commencer avec 50 000 FCFA'
+            : 'Investissement progressif',
+          'Obligations et courbe des taux',
+        ]
       : profile === 'équilibré'
         ? ['Construire un portefeuille', 'Diversification', 'Lire une fiche valeur']
         : ['Analyse fondamentale', "Valorisation d'entreprise", 'Allocation stratégique']
@@ -216,6 +276,7 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
     profile,
     label: labels[profile],
     investorLevel: answers.knowledgeLevel,
+    intro: describeSituation(answers),
     summary: diaspora
       ? `${summaries[profile]} Depuis l’étranger, l’accès à la BRVM passe par une SGI agréée : pensez aussi aux frais de transfert et au change.`
       : summaries[profile],
