@@ -31,13 +31,11 @@ export function CourseCard({ course }: CourseCardProps) {
         <Clock className="h-4 w-4 text-sage" aria-hidden="true" />
         Durée estimée : {course.duration}
       </p>
-      <button
-        type="button"
-        className="focus-ring mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-mist bg-white px-4 text-sm font-semibold text-ink transition hover:border-gold"
-      >
+      {/* Les cours ne sont pas encore en ligne : pas de bouton qui ne mène nulle part. */}
+      <p className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-dashed border-mist bg-paper px-4 text-sm font-semibold text-graphite">
         <PlayCircle className="h-4 w-4" aria-hidden="true" />
-        Commencer
-      </button>
+        Bientôt disponible
+      </p>
     </article>
   )
 }

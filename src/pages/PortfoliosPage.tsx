@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarDays, RefreshCw } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { PremiumGate } from '../components/PremiumGate'
 import { PageHero } from '../components/PageHero'
 import { PortfolioCard } from '../components/PortfolioCard'
@@ -10,8 +10,6 @@ import { getPortfolioContent } from '../lib/portfolioContent'
 import { usePremiumContentGroup } from '../lib/premiumContent'
 import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
 
-const lastUpdated = '7 juillet 2026'
-
 export function PortfoliosPage() {
   const { profile } = useAuth()
   const plan = profile?.subscription_plan ?? 'free'
@@ -22,19 +20,8 @@ export function PortfoliosPage() {
       <PageHero
         eyebrow="Portefeuilles modèles"
         title="Des allocations indicatives pour comparer les profils, horizons et risques."
-        description="Huit portefeuilles pédagogiques, mis à jour chaque semaine, pour comprendre comment une allocation se construit selon le profil, l’horizon et le risque. Ce ne sont pas des recommandations d’achat ou de vente."
-      >
-        <div className="flex flex-wrap gap-3">
-          <span className="inline-flex items-center gap-2 rounded-md bg-gold px-3 py-2 text-sm font-semibold text-ink">
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Mise à jour hebdomadaire
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-md border border-white/20 px-3 py-2 text-sm font-semibold text-white">
-            <CalendarDays className="h-4 w-4 text-gold" aria-hidden="true" />
-            Dernière mise à jour : {lastUpdated}
-          </span>
-        </div>
-      </PageHero>
+        description="Huit portefeuilles pédagogiques pour comprendre comment une allocation se construit selon le profil, l’horizon et le risque. Ce ne sont pas des recommandations d’achat ou de vente."
+      />
 
       <section className="bg-paper">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -49,8 +36,8 @@ export function PortfoliosPage() {
 
           <SectionHeader
             eyebrow="Modèles"
-            title="Huit portefeuilles pour préparer les futurs profils investisseurs."
-            description="Chaque carte peut ensuite être reliée à une base de données, à une grille d’éligibilité et à un tableau de suivi personnalisé."
+            title="Huit portefeuilles, du plus prudent au plus dynamique."
+            description="Chaque portefeuille indique son objectif, son horizon et son niveau de risque. Le détail (allocation, produits, zones de vigilance) est réservé aux membres abonnés."
           />
           <div className="mt-10 grid gap-5 xl:grid-cols-2">
             {portfolios.map((portfolio, index) =>

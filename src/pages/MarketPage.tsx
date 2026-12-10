@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 import { MarketAnalysisCard } from '../components/MarketAnalysisCard'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
+import { WeeklyMarketSnapshot } from '../components/WeeklyMarketSnapshot'
 import { marketAnalyses } from '../data/marketAnalyses'
 import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 
@@ -11,8 +12,10 @@ export function MarketPage() {
       <PageHero
         eyebrow="Analyse de marché"
         title="Une veille structurée sur la BRVM, les taux et les événements financiers."
-        description="La page prépare une future base dynamique avec cartes d’analyse, catégories, dates, niveau de risque et résumés exploitables."
+        description="Chaque semaine, un point chiffré sur la BRVM, une notion expliquée simplement et les points de vigilance du moment."
       />
+
+      <WeeklyMarketSnapshot />
 
       <section className="bg-paper">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -24,9 +27,9 @@ export function MarketPage() {
           </div>
 
           <SectionHeader
-            eyebrow="Veille"
-            title="Le format de nos analyses."
-            description="Les cartes ci-dessous illustrent les rubriques suivies : résumé hebdomadaire, tendances BRVM, taux obligataires, valeurs à surveiller, dividendes, émissions, introductions en Bourse et actualités."
+            eyebrow="Rubriques"
+            title="Les sujets que nous suivons."
+            description="Exemples de rubriques traitées au fil des semaines : tendances BRVM, taux obligataires, valeurs à surveiller, dividendes, émissions, introductions en Bourse et actualités."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {marketAnalyses.map((analysis) => (

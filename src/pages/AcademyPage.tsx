@@ -42,7 +42,7 @@ export function AcademyPage() {
           <SectionHeader
             eyebrow="Parcours"
             title="Trois niveaux pour construire une vraie culture d’investisseur."
-            description="Chaque carte de cours présente le niveau, la durée estimée, le statut d’accès et un bouton de démarrage prêt à connecter plus tard."
+            description="Chaque cours indique son niveau, sa durée et son accès (gratuit ou abonnés). Les premiers cours seront mis en ligne progressivement."
           />
 
           <div className="mt-12 space-y-14">

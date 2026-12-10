@@ -9,7 +9,7 @@ export function MediaPage() {
       <PageHero
         eyebrow="Podcasts et vidéos"
         title="Des formats courts pour apprendre et suivre le marché avec régularité."
-        description="La médiathèque prépare les vidéos pédagogiques, analyses hebdomadaires, interviews, podcasts courts et capsules pour débutants."
+        description="Vidéos pédagogiques, analyses hebdomadaires, interviews, podcasts courts et capsules pour débutants."
       />
 
       <section className="bg-paper">
@@ -17,7 +17,7 @@ export function MediaPage() {
           <SectionHeader
             eyebrow="Médias"
             title="Miniatures, catégories, durées et actions."
-            description="La structure est prête pour connecter plus tard un CMS, une chaîne vidéo ou un flux podcast."
+            description="En attendant la médiathèque complète, nos analyses en vidéo sont publiées chaque semaine sur Instagram @nafa_invest1."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {mediaItems.map((item) => (

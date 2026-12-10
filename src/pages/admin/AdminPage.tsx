@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
+import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
 import { TeamRolesManager } from '../../components/admin/TeamRolesManager'
 import { useAuth } from '../../context/AuthContext'
 import { hasRole, roleDescriptions, roleLabels, STAFF_ROLES } from '../../lib/roles'
@@ -16,6 +17,7 @@ const roleTools: Record<AppRole, { label: string; ready: boolean }[]> = {
   admin: [
     { label: 'Attribuer et retirer les rôles de l’équipe', ready: true },
     { label: 'Journal des changements de rôles', ready: true },
+    { label: 'Lire et traiter les demandes de contact', ready: true },
     { label: 'Offrir ou ajuster un abonnement', ready: false },
   ],
   editor: [
@@ -29,6 +31,7 @@ const roleTools: Record<AppRole, { label: string; ready: boolean }[]> = {
     { label: 'Modérer les messages des groupes', ready: false },
   ],
   support: [
+    { label: 'Lire et traiter les demandes de contact', ready: true },
     { label: 'Rechercher un membre et voir son abonnement', ready: false },
   ],
 }
@@ -86,6 +89,8 @@ export function AdminPage() {
             )
           })}
         </div>
+
+        {hasRole(profile, 'support') && isSupabaseConfigured ? <ContactRequestsPanel /> : null}
 
         {hasRole(profile, 'admin') ? (
           isSupabaseConfigured ? (

@@ -26,7 +26,7 @@ const complianceItems = [
   },
   {
     title: 'Données utilisateur protégées',
-    text: 'L’architecture prépare Supabase Auth, des policies RLS et une séparation claire entre données publiques et données membre.',
+    text: 'Les comptes sont protégés par une authentification sécurisée, et chaque membre n’accède qu’à ses propres données : diagnostic, profil, abonnement.',
     icon: LockKeyhole,
   },
   {
@@ -42,7 +42,7 @@ export function SecurityCompliancePage() {
       <PageHero
         eyebrow="Sécurité & conformité"
         title="Un cadre clair pour apprendre sans confondre pédagogie et conseil personnalisé."
-        description="NAFA Invest prépare une plateforme membre avec données protégées, disclaimers explicites, méthodologie transparente et accès premium contrôlés."
+        description="Données protégées, avertissements explicites, méthodologie transparente et accès premium contrôlés."
       />
 
       <section className="bg-paper">

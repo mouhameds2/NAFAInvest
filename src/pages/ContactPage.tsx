@@ -1,103 +1,207 @@
-import { Mail, MapPin, MessageCircle } from 'lucide-react'
+import { CheckCircle2, Loader2, Mail, MessageCircle } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
+import { useAuth } from '../context/AuthContext'
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_URL,
+  CONTACT_WHATSAPP_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from '../data/contact'
+import { sendContactRequest, type ContactProfile } from '../lib/contactRequests'
+import { OTHER_COUNTRIES, UEMOA_COUNTRIES } from '../lib/diagnostic'
+import { toFrenchError } from '../lib/errors'
 
 const contactItems = [
-  { label: 'WhatsApp', value: '+221 77 000 00 00', icon: MessageCircle },
-  { label: 'Email', value: 'contact@nafainvest.com', icon: Mail },
-  { label: 'Localisation', value: 'Dakar, Sénégal', icon: MapPin },
+  {
+    label: 'WhatsApp',
+    value: CONTACT_WHATSAPP_DISPLAY,
+    href: CONTACT_WHATSAPP_URL,
+    icon: MessageCircle,
+  },
+  { label: 'E-mail', value: CONTACT_EMAIL, href: CONTACT_EMAIL_URL, icon: Mail },
 ]
 
+const profiles: { value: ContactProfile; label: string }[] = [
+  { value: 'débutant', label: 'Je débute' },
+  { value: 'investisseur', label: 'J’investis déjà' },
+  { value: 'expert', label: 'Investisseur expérimenté' },
+  { value: 'diaspora', label: 'Je vis hors de la zone UEMOA (diaspora)' },
+  { value: 'entreprise', label: 'Entreprise ou organisation' },
+]
+
+const inputClass = 'focus-ring h-11 rounded-md border border-mist bg-white px-3 font-normal text-ink'
+
 export function ContactPage() {
+  const { profile } = useAuth()
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    // Champ piège invisible : rempli seulement par les robots.
+    if (form.get('website')) {
+      setSent(true)
+      return
+    }
+    setError('')
+    setBusy(true)
+    try {
+      await sendContactRequest({
+        full_name: String(form.get('name') ?? ''),
+        email: String(form.get('email') ?? ''),
+        phone: String(form.get('phone') ?? ''),
+        country: String(form.get('country') ?? ''),
+        profile: String(form.get('profile') ?? 'débutant') as ContactProfile,
+        message: String(form.get('message') ?? ''),
+      })
+      setSent(true)
+    } catch (caughtError) {
+      setError(
+        toFrenchError(
+          caughtError,
+          'Votre message n’a pas pu être envoyé. Réessayez ou écrivez-nous par e-mail.',
+        ),
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
       <PageHero
         eyebrow="Contact"
-        title="Rejoindre la liste d’attente ou discuter d’un besoin financier."
-        description="Le formulaire prépare la qualification des profils : débutant, investisseur, expert, diaspora ou entreprise."
+        title="Rejoindre la liste d’attente ou nous poser une question."
+        description="Laissez vos coordonnées pour être prévenu des nouveautés (club, analyses, abonnements) ou écrivez-nous directement."
       />
 
       <section className="bg-paper">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.75fr] lg:px-8">
-          <form
-            className="rounded-lg border border-mist bg-white p-6 shadow-sm"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <SectionHeader
-              eyebrow="Formulaire"
-              title="Votre profil"
-              description="Ces champs permettront de préparer la future liste d’attente, la newsletter et les accès membre."
-            />
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-semibold text-ink">
-                Nom
-                <input
-                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
-                  name="name"
-                />
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-ink">
-                Email
-                <input
-                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
-                  name="email"
-                  type="email"
-                />
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-ink">
-                Téléphone
-                <input
-                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
-                  name="phone"
-                />
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-ink">
-                Pays
-                <input
-                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
-                  name="country"
-                />
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
-                Profil
-                <select
-                  className="focus-ring h-11 rounded-md border border-mist px-3 font-normal text-ink"
-                  name="profile"
-                  defaultValue="débutant"
-                >
-                  <option value="débutant">Débutant</option>
-                  <option value="investisseur">Investisseur</option>
-                  <option value="expert">Expert</option>
-                  <option value="entreprise">Entreprise</option>
-                </select>
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
-                Message
-                <textarea
-                  className="focus-ring min-h-36 rounded-md border border-mist px-3 py-3 font-normal text-ink"
-                  name="message"
-                />
-              </label>
+          {sent ? (
+            <div className="rounded-lg border border-mist bg-white p-6 shadow-sm" role="status">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gold/15 text-gold-deep">
+                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h2 className="mt-5 text-2xl font-semibold text-ink">Message bien reçu, merci !</h2>
+              <p className="mt-3 text-sm leading-6 text-graphite">
+                Vous êtes inscrit sur la liste d’attente. Nous vous répondrons par e-mail. Pour une question
+                urgente, écrivez-nous sur WhatsApp.
+              </p>
             </div>
-            <button
-              type="submit"
-              className="focus-ring mt-6 inline-flex h-12 items-center justify-center rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight"
+          ) : (
+            <form
+              className="rounded-lg border border-mist bg-white p-6 shadow-sm"
+              onSubmit={(event) => void handleSubmit(event)}
             >
-              Envoyer
-            </button>
-          </form>
+              <SectionHeader
+                eyebrow="Formulaire"
+                title="Votre profil"
+                description="Ces informations servent uniquement à vous répondre et à vous prévenir des nouveautés. Elles ne sont ni vendues ni partagées."
+              />
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                <label className="grid gap-2 text-sm font-semibold text-ink">
+                  Nom
+                  <input
+                    className={inputClass}
+                    name="name"
+                    required
+                    maxLength={120}
+                    autoComplete="name"
+                    defaultValue={profile?.full_name ?? ''}
+                  />
+                </label>
+                <label className="grid gap-2 text-sm font-semibold text-ink">
+                  E-mail
+                  <input
+                    className={inputClass}
+                    name="email"
+                    type="email"
+                    required
+                    maxLength={200}
+                    autoComplete="email"
+                    defaultValue={profile?.email ?? ''}
+                  />
+                </label>
+                <label className="grid gap-2 text-sm font-semibold text-ink">
+                  Téléphone ou WhatsApp (facultatif)
+                  <input className={inputClass} name="phone" type="tel" maxLength={40} autoComplete="tel" />
+                </label>
+                <label className="grid gap-2 text-sm font-semibold text-ink">
+                  Pays
+                  <select className={inputClass} name="country" defaultValue={profile?.country ?? ''}>
+                    <option value="">Choisir…</option>
+                    <optgroup label="Zone UEMOA">
+                      {UEMOA_COUNTRIES.map((country) => (
+                        <option key={country}>{country}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Diaspora">
+                      {OTHER_COUNTRIES.map((country) => (
+                        <option key={country}>{country}</option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </label>
+                <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
+                  Vous êtes
+                  <select className={inputClass} name="profile" defaultValue="débutant" required>
+                    {profiles.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
+                  Message (facultatif)
+                  <textarea
+                    className="focus-ring min-h-36 rounded-md border border-mist px-3 py-3 font-normal text-ink"
+                    name="message"
+                    maxLength={3000}
+                  />
+                </label>
+                <label className="hidden" aria-hidden="true">
+                  Site web
+                  <input name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+              {error ? (
+                <p role="alert" className="mt-5 rounded-md bg-red-50 p-3 text-sm text-red-700">
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={busy}
+                className="focus-ring mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight disabled:opacity-60"
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                Envoyer
+              </button>
+            </form>
+          )}
 
           <aside className="space-y-5">
             <SectionHeader
               eyebrow="Coordonnées"
-              title="NAFA Invest à Dakar."
-              description="Les canaux sont prêts à être branchés à WhatsApp, email transactionnel et CRM."
+              title="Nous écrire directement."
+              description="Pour une question rapide, WhatsApp est le plus simple. Nous ne donnons pas de conseil personnalisé en investissement."
             />
             <div className="grid gap-4">
               {contactItems.map((item) => {
                 const Icon = item.icon
                 return (
-                  <article key={item.label} className="rounded-lg border border-mist bg-white p-5 shadow-sm">
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target={item.href.startsWith('http') ? '_blank' : undefined}
+                    rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="focus-ring block rounded-lg border border-mist bg-white p-5 shadow-sm transition hover:border-gold"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
                         <Icon className="h-5 w-5" aria-hidden="true" />
@@ -107,7 +211,7 @@ export function ContactPage() {
                         <p className="text-sm text-graphite">{item.value}</p>
                       </div>
                     </div>
-                  </article>
+                  </a>
                 )
               })}
             </div>
