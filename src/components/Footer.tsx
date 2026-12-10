@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
-import { ELITE_COMPLIANCE_DISCLAIMER, GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
+import { ELITE_COMPLIANCE_DISCLAIMER, GLOBAL_EDUCATIONAL_DISCLAIMER, REGULATORY_NOTICE } from '../lib/disclaimers'
 
 const footerLinks = [
   {
@@ -54,6 +54,7 @@ export function Footer() {
             </Link>
             <p className="mt-6 max-w-xl text-sm leading-6 text-graphite">{GLOBAL_EDUCATIONAL_DISCLAIMER}</p>
             <p className="mt-3 max-w-xl text-sm leading-6 text-graphite">{ELITE_COMPLIANCE_DISCLAIMER}</p>
+            <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-ink">{REGULATORY_NOTICE}</p>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3">
@@ -75,7 +76,7 @@ export function Footer() {
         </div>
         <div className="mt-10 flex flex-col gap-3 border-t border-mist pt-6 text-sm text-graphite sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 NAFA Invest. Tous droits réservés.</p>
-          <p>Plateforme privée et cercle d’affaires dédiés à l’Afrique de l’Ouest.</p>
+          <p>Plateforme d’éducation financière dédiée à l’Afrique de l’Ouest.</p>
         </div>
       </div>
     </footer>

@@ -17,7 +17,7 @@ export const mediaItems: MediaItem[] = [
     accent: 'gold',
   },
   {
-    title: 'Analyse hebdomadaire : les signaux à suivre',
+    title: 'Analyse hebdomadaire : les points à surveiller',
     duration: '18 min',
     category: 'Analyse marché',
     type: 'Vidéo',

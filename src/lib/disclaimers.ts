@@ -12,3 +12,7 @@ export const AI_EDUCATIONAL_REMINDER =
 
 export const ELITE_COMPLIANCE_DISCLAIMER =
   "NAFA Invest fournit des contenus éducatifs et informatifs. Les contenus diffusés au sein de NAFA Circle ne constituent ni un conseil personnalisé ni une recommandation d'investissement."
+
+/** Statut réglementaire de NAFA Invest, affiché sur toutes les pages (pied de page). */
+export const REGULATORY_NOTICE =
+  "NAFA Invest est une plateforme d'éducation financière. Elle n'est ni une Société de Gestion et d'Intermédiation (SGI), ni une société de gestion, ni un conseiller en investissement agréé par l'AMF-UMOA : elle ne reçoit pas de fonds, n'exécute pas d'ordres et ne donne pas de conseil personnalisé. Pour investir, adressez-vous à une SGI agréée."

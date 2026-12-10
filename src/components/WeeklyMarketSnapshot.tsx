@@ -1,0 +1,113 @@
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Instagram, Minus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, weeklySnapshot } from '../data/weeklySnapshot'
+import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
+import { SectionHeader } from './SectionHeader'
+
+// Couleurs lisibles sur le fond bleu nuit du bloc principal.
+const directionStyle = {
+  up: { icon: ArrowUpRight, className: 'text-emerald-300' },
+  down: { icon: ArrowDownRight, className: 'text-red-300' },
+  flat: { icon: Minus, className: 'text-mist' },
+}
+
+/** Point marché de la semaine + extrait de l'analyse hebdo publiée sur Instagram. */
+export function WeeklyMarketSnapshot() {
+  const snapshot = weeklySnapshot
+  const direction = directionStyle[snapshot.composite.direction]
+  const DirectionIcon = direction.icon
+
+  return (
+    <section className="bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="Le point marché"
+          title="Ce que nous publions chaque semaine sur la BRVM."
+          description="Un résumé chiffré du marché, une notion expliquée simplement et le même contenu sur Instagram."
+        />
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="flex flex-col rounded-lg border border-mist bg-paper p-6 shadow-sm">
+            <p className="text-sm font-semibold uppercase text-gold-deep">{snapshot.period}</p>
+
+            <div className="mt-5 rounded-lg bg-ink p-5 text-white">
+              <p className="text-sm font-semibold text-gold">BRVM Composite</p>
+              <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-1">
+                <p className="text-4xl font-semibold">{snapshot.composite.close}</p>
+                <p className={['flex items-center gap-1 text-lg font-semibold', direction.className].join(' ')}>
+                  <DirectionIcon className="h-5 w-5" aria-hidden="true" />
+                  {snapshot.composite.change}
+                </p>
+                <p className="text-sm text-mist">{snapshot.composite.changeLabel}</p>
+              </div>
+            </div>
+
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-md border border-mist bg-white p-4">
+                <dt className="text-xs font-semibold uppercase text-gold-deep">BRVM 30</dt>
+                <dd className="mt-1 text-xl font-semibold text-ink">{snapshot.brvm30}</dd>
+              </div>
+              <div className="rounded-md border border-mist bg-white p-4">
+                <dt className="text-xs font-semibold uppercase text-gold-deep">Depuis janvier</dt>
+                <dd className="mt-1 text-xl font-semibold text-ink">{snapshot.ytd}</dd>
+              </div>
+              <div className="rounded-md border border-mist bg-white p-4">
+                <dt className="text-xs font-semibold uppercase text-gold-deep">{snapshot.highlight.label}</dt>
+                <dd className="mt-1 text-sm font-semibold text-ink">{snapshot.highlight.value}</dd>
+              </div>
+              <div className="rounded-md border border-mist bg-white p-4">
+                <dt className="text-xs font-semibold uppercase text-gold-deep">{snapshot.topStock.label}</dt>
+                <dd className="mt-1 text-sm font-semibold text-ink">{snapshot.topStock.value}</dd>
+              </div>
+            </dl>
+
+            <blockquote className="mt-5 border-l-4 border-gold pl-4 text-sm leading-6 text-graphite">
+              <p className="font-semibold text-ink">Extrait de l’analyse</p>
+              <p className="mt-1">{snapshot.takeaway}</p>
+            </blockquote>
+
+            <p className="mt-5 text-xs leading-5 text-graphite">
+              {snapshot.asOf}. Source : cotations BRVM. {GLOBAL_EDUCATIONAL_DISCLAIMER}
+            </p>
+
+            <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
+              <Link
+                to="/analyses"
+                className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-5 text-sm font-semibold text-white transition hover:bg-midnight"
+              >
+                Voir les analyses
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md border border-mist bg-white px-5 text-sm font-semibold text-ink transition hover:border-gold"
+              >
+                <Instagram className="h-4 w-4" aria-hidden="true" />
+                Suivre {INSTAGRAM_HANDLE}
+              </a>
+            </div>
+          </div>
+
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring group block overflow-hidden rounded-lg border border-mist bg-paper p-3 shadow-sm"
+            aria-label={`Voir cette analyse sur Instagram (${INSTAGRAM_HANDLE})`}
+          >
+            <img
+              src={snapshot.visual}
+              alt={`Visuel Instagram NAFA Invest : ${snapshot.period}, BRVM Composite ${snapshot.composite.close} (${snapshot.composite.change})`}
+              loading="lazy"
+              width={1080}
+              height={1350}
+              className="h-auto w-full rounded-md transition group-hover:opacity-90"
+            />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}

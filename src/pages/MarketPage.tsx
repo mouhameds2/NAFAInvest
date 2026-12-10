@@ -25,8 +25,8 @@ export function MarketPage() {
 
           <SectionHeader
             eyebrow="Veille"
-            title="Cartes d’analyse pour la V1."
-            description="Les contenus ci-dessous sont des exemples de structure : résumé hebdomadaire, tendances BRVM, taux obligataires, valeurs à surveiller, dividendes, émissions, IPO et actualités."
+            title="Le format de nos analyses."
+            description="Les cartes ci-dessous illustrent les rubriques suivies : résumé hebdomadaire, tendances BRVM, taux obligataires, valeurs à surveiller, dividendes, émissions, introductions en Bourse et actualités."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {marketAnalyses.map((analysis) => (

@@ -59,7 +59,7 @@ const dashboardCards = [
   },
   {
     title: 'Mes analyses premium',
-    text: 'Synthèses, signaux et points de vigilance.',
+    text: 'Synthèses et points de vigilance.',
     href: '/analyses',
     icon: TrendingUp,
   },

@@ -120,7 +120,7 @@ export function DiagnosticInvestorPage() {
             <SectionHeader
               eyebrow="Questionnaire"
               title="Votre situation d’investissement"
-              description="Les réponses servent uniquement à afficher une recommandation fictive pour la V2."
+              description="Vos réponses servent uniquement à vous orienter vers un profil et des contenus pédagogiques. Ce n’est pas un conseil en investissement."
             />
 
             <div className="mt-8 grid gap-5 md:grid-cols-2">

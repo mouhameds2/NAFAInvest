@@ -182,8 +182,8 @@ export function ElitePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Nos Experts"
-            title="Des profils fictifs pour préparer l’architecture intervenants."
-            description="La V1 prévoit photo, biographie, spécialité et pays afin d’accueillir plus tard des intervenants vérifiés."
+            title="Des intervenants aux parcours variés."
+            description="Chaque expert est présenté avec sa photo, sa biographie, sa spécialité et son pays. Les profils ci-dessous sont des exemples : les intervenants réels sont vérifiés avant d’être publiés."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {circleExperts.map((expert) => (
@@ -329,8 +329,8 @@ export function ElitePage() {
               Accès sélectif, expérience confidentielle.
             </h2>
             <p className="mt-4 text-sm leading-6 text-graphite">
-              La V1 prépare le parcours d’attente et d’invitation. La validation reste manuelle afin de
-              préserver la qualité du réseau et la confidentialité des échanges.
+              L’entrée se fait sur liste d’attente puis sur invitation. Chaque demande est étudiée
+              manuellement afin de préserver la qualité du réseau et la confidentialité des échanges.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-3">

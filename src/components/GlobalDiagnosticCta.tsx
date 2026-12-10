@@ -1,15 +1,37 @@
 import { ClipboardCheck } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
+/**
+ * Bouton flottant « Faire mon diagnostic » (mobile uniquement).
+ * Sur l'accueil, il n'apparaît qu'une fois le bouton principal du haut de page
+ * sorti de l'écran, pour ne jamais afficher deux fois le même appel à l'action.
+ */
 export function GlobalDiagnosticCta() {
   const location = useLocation()
-  const hiddenOnPrivateArea =
+  const isHome = location.pathname === '/'
+  const [pastHero, setPastHero] = useState(false)
+
+  useEffect(() => {
+    if (!isHome) {
+      return
+    }
+
+    const update = () => setPastHero(window.scrollY > window.innerHeight * 0.9)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [isHome])
+
+  const hidden =
     location.pathname.startsWith('/dashboard') ||
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/login') ||
-    location.pathname.startsWith('/register')
+    location.pathname.startsWith('/register') ||
+    location.pathname.startsWith('/diagnostic-investisseur') ||
+    (isHome && !pastHero)
 
-  if (hiddenOnPrivateArea) {
+  if (hidden) {
     return null
   }
 
