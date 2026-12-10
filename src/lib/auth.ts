@@ -1,4 +1,10 @@
-import { isSupabaseConfigured, supabase, type AppRole, type SubscriptionPlan, type UserProfile } from './supabase'
+import {
+  isSupabaseConfigured,
+  supabase,
+  type AppRole,
+  type SubscriptionPlan,
+  type UserProfile,
+} from './supabase'
 
 type AuthCredentials = {
   email: string
@@ -113,11 +119,17 @@ export async function signInWithEmail({ email, password }: AuthCredentials): Pro
   return getProfileFromSupabase(data.user.id, data.user.email)
 }
 
-export async function registerWithEmail(payload: RegisterPayload): Promise<UserProfile> {
+export type RegisterResult = {
+  /** Profil connecté, ou null si l'adresse e-mail doit d'abord être confirmée. */
+  profile: UserProfile | null
+  needsEmailConfirmation: boolean
+}
+
+export async function registerWithEmail(payload: RegisterPayload): Promise<RegisterResult> {
   if (!isSupabaseConfigured || !supabase) {
     const profile = createMockProfile(payload)
     writeMockProfile(profile)
-    return profile
+    return { profile, needsEmailConfirmation: false }
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -139,26 +151,40 @@ export async function registerWithEmail(payload: RegisterPayload): Promise<UserP
     throw new Error(error.message)
   }
 
-  if (!data.user?.email) {
-    throw new Error('Inscription créée. Vérifiez votre email pour confirmer le compte.')
+  // Supabase ne signale pas qu'une adresse est déjà inscrite (pour ne pas le révéler) :
+  // il renvoie un utilisateur sans identité.
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    throw new Error('User already registered')
   }
 
   // Le trigger on_auth_user_created a déjà créé le profil à partir des
   // métadonnées envoyées ci-dessus (nom, téléphone, pays).
-  if (data.session) {
-    return getProfileFromSupabase(data.user.id, data.user.email)
+  if (data.session && data.user?.email) {
+    return {
+      profile: await getProfileFromSupabase(data.user.id, data.user.email),
+      needsEmailConfirmation: false,
+    }
   }
 
-  return {
-    id: data.user.id,
-    email: data.user.email,
-    full_name: payload.fullName,
-    phone: payload.phone,
-    country: payload.country,
-    investor_level: 'Débutant',
-    risk_profile: 'Prudent',
-    subscription_plan: 'free',
-    created_at: new Date().toISOString(),
+  // Pas de session : la personne doit confirmer son adresse avant de se connecter.
+  // On ne simule surtout pas une connexion (rien ne pourrait être enregistré).
+  return { profile: null, needsEmailConfirmation: true }
+}
+
+/** Met à jour le niveau et le profil de risque du membre après un diagnostic. */
+export async function updateProfileFromDiagnostic(
+  userId: string,
+  fields: { investor_level: string; risk_profile: string },
+): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const profile = readMockProfile()
+    if (profile) writeMockProfile({ ...profile, ...fields })
+    return
+  }
+
+  const { error } = await supabase.from('profiles').update(fields).eq('id', userId)
+  if (error) {
+    throw new Error(error.message)
   }
 }
 

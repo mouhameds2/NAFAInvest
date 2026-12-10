@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { GlobalDiagnosticCta } from './components/GlobalDiagnosticCta'
+import { ScrollToTop } from './components/ScrollToTop'
 import { Header } from './components/Header'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
@@ -46,6 +47,7 @@ function App() {
       <AuthProvider>
         <div className="flex min-h-screen flex-col bg-paper">
           <Header />
+          <ScrollToTop />
           <GlobalDiagnosticCta />
           <main className="flex-1">
             <Routes>
