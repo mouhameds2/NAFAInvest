@@ -76,3 +76,67 @@ set role anon;
 \echo '--- 20. visiteur non connecté (doit échouer)'
 select count(*) from premium_content;
 reset role;
+
+-- Rôles de l'équipe
+-- 1111 = Awa (Elite), 2222 = membre Starter, 4444 = future éditrice, 5555 = futur support
+insert into auth.users values ('44444444-4444-4444-4444-444444444444','editrice@test.sn','{}');
+insert into auth.users values ('55555555-5555-5555-5555-555555555555','support@test.sn','{}');
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 21. membre se donne le rôle admin (doit échouer)'
+insert into user_roles (user_id, role) values (auth.uid(), 'admin');
+reset role;
+\echo '--- 22. le serveur nomme Awa admin (doit réussir)'
+insert into user_roles (user_id, role) values ('11111111-1111-1111-1111-111111111111', 'admin');
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+\echo '--- 23. l admin nomme une éditrice et un support (INSERT x2)'
+insert into user_roles (user_id, role) values ('44444444-4444-4444-4444-444444444444', 'editor');
+insert into user_roles (user_id, role) values ('55555555-5555-5555-5555-555555555555', 'support');
+\echo '--- 24. l admin retire son propre rôle alors qu il est seul admin (doit échouer)'
+delete from user_roles where user_id = auth.uid() and role = 'admin';
+\echo '--- 25. journal : 3 attributions visibles par l admin'
+select count(*) from role_audit_log where action = 'grant';
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+\echo '--- 26. éditrice (plan gratuit) lit tout le contenu premium (19)'
+select count(*) from premium_content;
+\echo '--- 27. éditrice publie un contenu (INSERT 1)'
+insert into premium_content (slug, required_plan, content) values ('analyse-test', 'premium', '{"titre":"test"}');
+\echo '--- 28. éditrice lit les profils des membres (doit voir 1 : le sien)'
+select count(*) from profiles;
+\echo '--- 29. éditrice nomme quelqu un (doit échouer)'
+insert into user_roles (user_id, role) values ('22222222-2222-2222-2222-222222222222', 'editor');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+\echo '--- 30. support voit tous les profils (4)'
+select count(*) from profiles;
+\echo '--- 31. support modifie un profil (UPDATE 0)'
+update profiles set full_name = 'x' where id = '22222222-2222-2222-2222-222222222222';
+\echo '--- 32. support écrit du contenu premium (doit échouer)'
+insert into premium_content (slug, required_plan, content) values ('x', 'premium', '{}');
+\echo '--- 33. support lit le journal des rôles (0)'
+select count(*) from role_audit_log;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 34. membre Starter lit le journal (0) et les rôles des autres (0)'
+select (select count(*) from role_audit_log) as journal, (select count(*) from user_roles) as roles;
+reset role;
+insert into auth.users values ('66666666-6666-6666-6666-666666666666','moderateur@test.sn','{}');
+insert into user_roles (user_id, role) values ('66666666-6666-6666-6666-666666666666', 'moderator');
+set role authenticated;
+set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
+\echo '--- 35. modérateur (plan gratuit) voit les groupes du cercle (1)'
+select count(*) from circle_groups;
+\echo '--- 36. modérateur change le statut d un membre du cercle (UPDATE 1)'
+update circle_members set status = 'Membre' where user_id = '11111111-1111-1111-1111-111111111111';
+\echo '--- 37. modérateur supprime un message d un membre (DELETE 1)'
+delete from circle_messages where user_id = '11111111-1111-1111-1111-111111111111';
+\echo '--- 38. modérateur lit les diagnostics des membres (0)'
+select count(*) from investor_diagnostics;
+\echo '--- 39. modérateur écrit du contenu premium (doit échouer)'
+insert into premium_content (slug, required_plan, content) values ('y', 'premium', '{}');
+reset role;

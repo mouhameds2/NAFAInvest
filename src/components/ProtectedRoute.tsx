@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { hasAnyRole } from '../lib/roles'
 import { hasPlanAccess } from '../lib/subscription'
-import type { SubscriptionPlan } from '../lib/supabase'
+import type { AppRole, SubscriptionPlan } from '../lib/supabase'
 
 type ProtectedRouteProps = {
   children: ReactNode
-  requiredRole?: 'admin'
+  /** Rôle(s) de l'équipe autorisé(s) ; un administrateur passe toujours. */
+  requiredRole?: AppRole | AppRole[]
   requiredPlan?: SubscriptionPlan
 }
 
@@ -28,7 +30,7 @@ export function ProtectedRoute({ children, requiredRole, requiredPlan }: Protect
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
-  if (requiredRole === 'admin' && profile.subscription_plan !== 'admin') {
+  if (requiredRole && !hasAnyRole(profile, Array.isArray(requiredRole) ? requiredRole : [requiredRole])) {
     return <Navigate to="/dashboard" replace />
   }
 

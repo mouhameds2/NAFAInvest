@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase, type SubscriptionPlan, type UserProfile } from './supabase'
+import { isSupabaseConfigured, supabase, type AppRole, type SubscriptionPlan, type UserProfile } from './supabase'
 
 type AuthCredentials = {
   email: string
@@ -30,7 +30,10 @@ function createMockProfile(payload: RegisterPayload | { email: string }): UserPr
 function readMockProfile(): UserProfile | null {
   try {
     const value = localStorage.getItem(mockProfileKey)
-    return value ? (JSON.parse(value) as UserProfile) : null
+    if (!value) return null
+    const profile = JSON.parse(value) as UserProfile
+    // Mode démo : l'ancien plan « admin » donne le rôle admin.
+    return { ...profile, roles: profile.subscription_plan === 'admin' ? ['admin'] : [] }
   } catch {
     return null
   }
@@ -50,10 +53,14 @@ async function getProfileFromSupabase(userId: string, email: string): Promise<Us
     throw new Error('Supabase n’est pas configuré.')
   }
 
-  const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single()
+  const [{ data, error }, { data: roleRows }] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', userId).single(),
+    supabase.from('user_roles').select('role').eq('user_id', userId),
+  ])
+  const roles = (roleRows ?? []).map((row) => row.role as AppRole)
 
   if (!error && data) {
-    return data as UserProfile
+    return { ...(data as UserProfile), roles }
   }
 
   // Le profil est créé côté base par le trigger on_auth_user_created.
@@ -65,6 +72,7 @@ async function getProfileFromSupabase(userId: string, email: string): Promise<Us
     full_name: email.split('@')[0],
     subscription_plan: 'free',
     created_at: new Date().toISOString(),
+    roles,
   }
 }
 
@@ -116,6 +124,9 @@ export async function registerWithEmail(payload: RegisterPayload): Promise<UserP
     email: payload.email,
     password: payload.password,
     options: {
+      // Le lien de confirmation ramène sur le site d'où l'inscription a été faite
+      // (production ou aperçu Vercel), et non sur l'adresse par défaut de Supabase.
+      emailRedirectTo: `${window.location.origin}/login`,
       data: {
         full_name: payload.fullName,
         phone: payload.phone,

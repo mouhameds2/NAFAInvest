@@ -1,64 +1,101 @@
-import { Bell, ClipboardList, LineChart, Users } from 'lucide-react'
+import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
+import { TeamRolesManager } from '../../components/admin/TeamRolesManager'
+import { useAuth } from '../../context/AuthContext'
+import { hasRole, roleDescriptions, roleLabels, STAFF_ROLES } from '../../lib/roles'
+import { isSupabaseConfigured, type AppRole } from '../../lib/supabase'
 
-const adminCards = [
-  { title: 'Utilisateurs', value: '128', text: 'Comptes membres mockés', icon: Users },
-  { title: 'Abonnements', value: '42', text: 'Plans actifs ou en attente', icon: ClipboardList },
-  { title: 'Diagnostics', value: '89', text: 'Profils investisseurs enregistrés', icon: LineChart },
-  { title: 'Alertes', value: '6', text: 'Alertes prêtes à publier', icon: Bell },
-]
+const roleIcons: Record<AppRole, typeof Crown> = {
+  admin: Crown,
+  editor: PenSquare,
+  moderator: Users,
+  support: Headphones,
+}
 
-const adminActions = [
-  'Voir les utilisateurs',
-  'Voir les abonnements',
-  'Voir les diagnostics',
-  'Ajouter/modifier les analyses de marché',
-  'Ajouter/modifier les portefeuilles modèles',
-  'Publier une alerte',
-]
+/** Outils de chaque rôle. `ready` : disponible dans cet espace ; sinon, droits en place côté base. */
+const roleTools: Record<AppRole, { label: string; ready: boolean }[]> = {
+  admin: [
+    { label: 'Attribuer et retirer les rôles de l’équipe', ready: true },
+    { label: 'Journal des changements de rôles', ready: true },
+    { label: 'Offrir ou ajuster un abonnement', ready: false },
+  ],
+  editor: [
+    { label: 'Publier l’analyse hebdomadaire et le point marché', ready: false },
+    { label: 'Modifier les académies et la bibliothèque de cas', ready: false },
+    { label: 'Mettre à jour les portefeuilles modèles', ready: false },
+  ],
+  moderator: [
+    { label: 'Valider les inscriptions aux événements', ready: false },
+    { label: 'Gérer les membres et statuts NAFA Circle', ready: false },
+    { label: 'Modérer les messages des groupes', ready: false },
+  ],
+  support: [
+    { label: 'Rechercher un membre et voir son abonnement', ready: false },
+  ],
+}
 
 export function AdminPage() {
+  const { profile } = useAuth()
+  const myRoles = profile?.roles ?? []
+  const isAdmin = myRoles.includes('admin')
+  const visibleRoles = isAdmin ? STAFF_ROLES : STAFF_ROLES.filter((role) => myRoles.includes(role))
+
   return (
     <section className="bg-paper">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-          <p className="text-sm font-semibold uppercase text-gold-deep">Admin</p>
-          <h1 className="mt-3 text-4xl font-semibold text-ink">Console administrateur NAFA Invest.</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-6 text-graphite">
-            Première version protégée par rôle admin. Les données sont mockées tant que Supabase n’est pas
-            entièrement connecté.
-          </p>
+          <p className="text-sm font-semibold uppercase text-gold-deep">Espace équipe</p>
+          <h1 className="mt-3 text-4xl font-semibold text-ink">Bonjour {profile?.full_name ?? ''}.</h1>
+          <p className="mt-4 text-sm leading-6 text-graphite">Vos rôles :</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {myRoles.map((role) => (
+              <span key={role} className="rounded-md bg-ink px-3 py-1 text-sm font-semibold text-gold">
+                {roleLabels[role]}
+              </span>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {adminCards.map((card) => {
-            const Icon = card.icon
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          {visibleRoles.map((role) => {
+            const Icon = roleIcons[role]
             return (
-              <article key={card.title} className="rounded-lg border border-mist bg-white p-5 shadow-sm">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+              <article key={role} className="rounded-lg border border-mist bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ink text-gold">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className="text-xl font-semibold text-ink">{roleLabels[role]}</h2>
                 </div>
-                <p className="mt-5 text-sm font-semibold text-gold-deep">{card.title}</p>
-                <h2 className="mt-2 text-3xl font-semibold text-ink">{card.value}</h2>
-                <p className="mt-2 text-sm text-graphite">{card.text}</p>
+                <p className="mt-3 text-sm leading-6 text-graphite">{roleDescriptions[role]}</p>
+                <ul className="mt-4 space-y-2">
+                  {roleTools[role].map((tool) => (
+                    <li key={tool.label} className="flex items-start gap-2 text-sm text-ink">
+                      {tool.ready ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-sage" aria-hidden="true" />
+                      ) : (
+                        <Clock3 className="mt-0.5 h-4 w-4 flex-none text-graphite" aria-hidden="true" />
+                      )}
+                      <span>
+                        {tool.label}
+                        {tool.ready ? null : <span className="text-graphite"> (bientôt)</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </article>
             )
           })}
         </div>
 
-        <div className="mt-6 rounded-lg border border-mist bg-white p-6 shadow-sm">
-          <h2 className="text-2xl font-semibold text-ink">Fonctions V2 prévues</h2>
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
-            {adminActions.map((action) => (
-              <button
-                key={action}
-                type="button"
-                className="focus-ring rounded-md border border-mist bg-paper px-4 py-3 text-left text-sm font-semibold text-ink transition hover:border-gold"
-              >
-                {action}
-              </button>
-            ))}
-          </div>
-        </div>
+        {hasRole(profile, 'admin') ? (
+          isSupabaseConfigured ? (
+            <TeamRolesManager />
+          ) : (
+            <p className="mt-6 rounded-lg border border-gold/40 bg-gold/10 p-5 text-sm text-ink">
+              La gestion des rôles fonctionne quand le site est relié à la base de données (mode démo actif).
+            </p>
+          )
+        ) : null}
       </div>
     </section>
   )

@@ -1,6 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 export type SubscriptionPlan = 'free' | 'starter' | 'investor' | 'premium' | 'elite' | 'founder' | 'admin'
+/** Rôles de l'équipe (table user_roles), indépendants de l'abonnement. */
+export type AppRole = 'admin' | 'editor' | 'moderator' | 'support'
+
 export type SubscriptionStatus = 'active' | 'trialing' | 'past_due' | 'canceled' | 'demo'
 
 export type UserProfile = {
@@ -13,6 +16,8 @@ export type UserProfile = {
   risk_profile?: string
   subscription_plan: SubscriptionPlan
   created_at: string
+  /** Rôles de l'équipe, chargés depuis user_roles (vide pour un membre). */
+  roles?: AppRole[]
 }
 
 export type SubscriptionRecord = {
