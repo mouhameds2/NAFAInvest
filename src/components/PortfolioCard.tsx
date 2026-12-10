@@ -1,5 +1,7 @@
 import { AlertTriangle, ArrowRight, Target } from 'lucide-react'
-import type { Portfolio, ProductStatus } from '../data/portfolios'
+import type { Portfolio, PortfolioDetails, PortfolioZones, ProductStatus } from '../data/portfolios'
+import type { PremiumContentState } from '../lib/premiumContent'
+import { PremiumContentStatus } from './PremiumContentStatus'
 
 const riskClass = {
   Faible: 'bg-sage/10 text-sage',
@@ -44,10 +46,15 @@ const zoneStyles = [
 
 type PortfolioCardProps = {
   portfolio: Portfolio
+  /** Détail chargé depuis la base ; absent tant qu'il n'est pas disponible. */
+  details?: PortfolioDetails
+  zones?: PortfolioZones
   showZones?: boolean
+  /** État du chargement du contenu réservé, affiché quand le détail manque. */
+  contentState?: Exclude<PremiumContentState<unknown>, { status: 'ready' }>
 }
 
-export function PortfolioCard({ portfolio, showZones = true }: PortfolioCardProps) {
+export function PortfolioCard({ portfolio, details, zones, showZones = false, contentState }: PortfolioCardProps) {
   return (
     <article className="flex h-full flex-col rounded-lg border border-mist bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -67,48 +74,58 @@ export function PortfolioCard({ portfolio, showZones = true }: PortfolioCardProp
           <p className="font-semibold text-ink">Horizon recommandé</p>
           <p className="mt-1 text-graphite">{portfolio.horizon}</p>
         </div>
-        <div className="rounded-md bg-paper p-3">
-          <p className="font-semibold text-ink">Performance cible</p>
-          <p className="mt-1 text-graphite">{portfolio.performanceTarget}</p>
+        {details ? (
+          <div className="rounded-md bg-paper p-3">
+            <p className="font-semibold text-ink">Performance cible</p>
+            <p className="mt-1 text-graphite">{details.performanceTarget}</p>
+          </div>
+        ) : null}
+      </div>
+
+      {details ? (
+        <>
+          <div className="mt-5">
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Target className="h-4 w-4 text-sage" aria-hidden="true" />
+              Allocation type
+            </p>
+            <ul className="mt-3 grid gap-2">
+              {details.allocation.map((item) => (
+                <li key={item} className="rounded-md border border-mist px-3 py-2 text-sm text-graphite">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-5">
+            <p className="text-sm font-semibold text-ink">Produits inclus</p>
+            <ul className="mt-3 space-y-2">
+              {details.products.map((product) => (
+                <li
+                  key={product.name}
+                  className="flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 text-sm"
+                >
+                  <span className="text-graphite">{product.name}</span>
+                  <span
+                    className={['rounded-md px-2 py-1 text-xs font-semibold', statusClass[product.status]].join(
+                      ' ',
+                    )}
+                  >
+                    {product.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      ) : contentState ? (
+        <div className="mt-5">
+          <PremiumContentStatus state={contentState} />
         </div>
-      </div>
+      ) : null}
 
-      <div className="mt-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Target className="h-4 w-4 text-sage" aria-hidden="true" />
-          Allocation type
-        </p>
-        <ul className="mt-3 grid gap-2">
-          {portfolio.allocation.map((item) => (
-            <li key={item} className="rounded-md border border-mist px-3 py-2 text-sm text-graphite">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-5">
-        <p className="text-sm font-semibold text-ink">Produits inclus</p>
-        <ul className="mt-3 space-y-2">
-          {portfolio.products.map((product) => (
-            <li
-              key={product.name}
-              className="flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 text-sm"
-            >
-              <span className="text-graphite">{product.name}</span>
-              <span
-                className={['rounded-md px-2 py-1 text-xs font-semibold', statusClass[product.status]].join(
-                  ' ',
-                )}
-              >
-                {product.status}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {showZones ? (
+      {showZones && zones ? (
         <div className="mt-5 flex-1 rounded-lg border border-ink/10 bg-paper p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-ink">
             <AlertTriangle className="h-4 w-4 text-gold-deep" aria-hidden="true" />
@@ -118,16 +135,16 @@ export function PortfolioCard({ portfolio, showZones = true }: PortfolioCardProp
             {zoneStyles.map((zone) => (
               <div key={zone.key} className={['rounded-lg border p-3', zone.className].join(' ')}>
                 <dt className={['text-sm font-semibold', zone.labelClass].join(' ')}>{zone.label}</dt>
-                <dd className="mt-2 text-sm leading-5 text-graphite">{portfolio.zones[zone.key]}</dd>
+                <dd className="mt-2 text-sm leading-5 text-graphite">{zones[zone.key]}</dd>
               </div>
             ))}
           </dl>
         </div>
-      ) : (
+      ) : details && !showZones ? (
         <div className="mt-5 rounded-lg border border-gold/40 bg-gold/10 p-4 text-sm leading-6 text-ink">
           Les zones détaillées sont réservées aux plans Investisseur et Premium.
         </div>
-      )}
+      ) : null}
 
       <button
         type="button"
