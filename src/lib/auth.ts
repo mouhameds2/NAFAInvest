@@ -56,16 +56,16 @@ async function getProfileFromSupabase(userId: string, email: string): Promise<Us
     return data as UserProfile
   }
 
-  const fallbackProfile: UserProfile = {
+  // Le profil est créé côté base par le trigger on_auth_user_created.
+  // S'il n'est pas encore lisible, on affiche un profil gratuit provisoire
+  // sans rien écrire : le navigateur n'a pas le droit d'insérer de profil.
+  return {
     id: userId,
     email,
     full_name: email.split('@')[0],
     subscription_plan: 'free',
     created_at: new Date().toISOString(),
   }
-
-  await supabase.from('profiles').upsert(fallbackProfile)
-  return fallbackProfile
 }
 
 export async function getCurrentProfile(): Promise<UserProfile | null> {
@@ -132,7 +132,13 @@ export async function registerWithEmail(payload: RegisterPayload): Promise<UserP
     throw new Error('Inscription créée. Vérifiez votre email pour confirmer le compte.')
   }
 
-  const profile: UserProfile = {
+  // Le trigger on_auth_user_created a déjà créé le profil à partir des
+  // métadonnées envoyées ci-dessus (nom, téléphone, pays).
+  if (data.session) {
+    return getProfileFromSupabase(data.user.id, data.user.email)
+  }
+
+  return {
     id: data.user.id,
     email: data.user.email,
     full_name: payload.fullName,
@@ -143,9 +149,6 @@ export async function registerWithEmail(payload: RegisterPayload): Promise<UserP
     subscription_plan: 'free',
     created_at: new Date().toISOString(),
   }
-
-  await supabase.from('profiles').upsert(profile)
-  return profile
 }
 
 export async function signOutUser() {
