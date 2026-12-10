@@ -215,8 +215,8 @@ export function ElitePage() {
             <p className="text-sm font-semibold uppercase text-gold">La Communauté NAFA Circle</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-4xl">Un espace privé pensé pour le réseau.</h2>
             <p className="mt-4 text-base leading-7 text-mist">
-              L’architecture prépare des échanges privés, groupes thématiques, invitations, messagerie,
-              annuaire et mise en relation entre membres validés.
+              NAFA Circle réunit des échanges privés, groupes thématiques, invitations, messagerie, annuaire
+              et mise en relation entre membres validés.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -265,7 +265,7 @@ export function ElitePage() {
           <SectionHeader
             eyebrow="Niveaux d’accès"
             title="Des statuts premium pour organiser le cercle privé."
-            description="Chaque statut prépare une expérience différente : membre, fondateur, ambassadeur, expert ou invité validé."
+            description="Chaque statut ouvre une expérience différente : membre, fondateur, ambassadeur, expert ou invité validé."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
             {eliteStatuses.map((status) => {

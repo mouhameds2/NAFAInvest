@@ -1,6 +1,16 @@
 import { Link } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
-import { ELITE_COMPLIANCE_DISCLAIMER, GLOBAL_EDUCATIONAL_DISCLAIMER, REGULATORY_NOTICE } from '../lib/disclaimers'
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_URL,
+  CONTACT_WHATSAPP_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from '../data/contact'
+import {
+  ELITE_COMPLIANCE_DISCLAIMER,
+  GLOBAL_EDUCATIONAL_DISCLAIMER,
+  REGULATORY_NOTICE,
+} from '../lib/disclaimers'
 
 const footerLinks = [
   {
@@ -31,9 +41,9 @@ const footerLinks = [
   {
     title: 'Contact',
     links: [
-      { label: 'WhatsApp', href: '/contact' },
-      { label: 'contact@nafainvest.com', href: '/contact' },
-      { label: 'Dakar, Sénégal', href: '/contact' },
+      { label: 'Formulaire de contact', href: '/contact' },
+      { label: `WhatsApp ${CONTACT_WHATSAPP_DISPLAY}`, href: CONTACT_WHATSAPP_URL },
+      { label: CONTACT_EMAIL, href: CONTACT_EMAIL_URL },
       { label: 'À propos', href: '/a-propos' },
     ],
   },
@@ -64,9 +74,20 @@ export function Footer() {
                 <ul className="mt-4 space-y-3 text-sm text-graphite">
                   {group.links.map((link) => (
                     <li key={link.label}>
-                      <Link className="focus-ring rounded-md hover:text-gold-deep" to={link.href}>
-                        {link.label}
-                      </Link>
+                      {link.href.startsWith('/') ? (
+                        <Link className="focus-ring rounded-md hover:text-gold-deep" to={link.href}>
+                          {link.label}
+                        </Link>
+                      ) : (
+                        <a
+                          className="focus-ring rounded-md hover:text-gold-deep"
+                          href={link.href}
+                          target={link.href.startsWith('http') ? '_blank' : undefined}
+                          rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>

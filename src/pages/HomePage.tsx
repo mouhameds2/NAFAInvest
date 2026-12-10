@@ -164,8 +164,8 @@ export function HomePage() {
               Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
             </h2>
             <p className="mt-4 text-sm leading-6 text-mist">
-              Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez un
-              profil et les contenus à lire en priorité.
+              Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez
+              un profil et les contenus à lire en priorité.
             </p>
           </div>
           <div className="rounded-lg border border-white/10 bg-white/5 p-5">
@@ -211,7 +211,7 @@ export function HomePage() {
             <div className="rounded-lg border border-mist bg-white p-5">
               <p className="text-3xl font-semibold text-ink">{portfolios.length}</p>
               <p className="mt-2 text-sm text-graphite">
-                portefeuilles modèles pédagogiques, mis à jour chaque semaine
+                portefeuilles modèles pédagogiques, du prudent au dynamique
               </p>
             </div>
           </div>

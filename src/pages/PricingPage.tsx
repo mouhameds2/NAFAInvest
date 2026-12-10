@@ -9,7 +9,7 @@ export function PricingPage() {
       <PageHero
         eyebrow="Abonnements premium"
         title="Des offres progressives, de l’apprentissage au cercle privé."
-        description="La grille tarifaire prépare le modèle d’abonnement : contenus gratuits, analyses premium, modules avancés, assistant IA et NAFA Elite sur candidature."
+        description="Des contenus gratuits pour commencer, puis des analyses, des modules avancés, l’assistant IA et NAFA Elite sur candidature."
       />
 
       <section className="bg-paper">
@@ -17,7 +17,7 @@ export function PricingPage() {
           <SectionHeader
             eyebrow="Pricing"
             title="Six niveaux d’accès pour une plateforme devenue écosystème."
-            description="Les boutons sont prêts pour la future intégration paiement Orange Money, Wave, Stripe ou gestion d’attente."
+            description="Le paiement en ligne (Wave, Orange Money, carte) arrive bientôt. En attendant, inscrivez-vous sur la liste d’attente pour être prévenu de l’ouverture."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {pricingPlans.map((plan) => (

@@ -37,7 +37,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const location = useLocation()
-  const { profile, signOut } = useAuth()
+  const { profile, signOut, loading } = useAuth()
 
   useEffect(() => {
     setOpen(false)
@@ -97,29 +97,36 @@ export function Header() {
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             Faire mon diagnostic investisseur
           </Link>
-          <Link
-            to={profile ? '/dashboard' : '/login'}
-            className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink transition hover:border-gold"
+          {/* Pendant la vérification de la session, on réserve la place sans afficher
+              « Connexion » à un membre déjà connecté. */}
+          <div
+            className={['flex items-center gap-3', loading ? 'invisible' : ''].join(' ')}
+            aria-hidden={loading}
           >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            {profile ? 'Dashboard' : 'Connexion'}
-          </Link>
-          {profile ? (
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
-            >
-              Déconnexion
-            </button>
-          ) : (
             <Link
-              to="/register"
-              className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+              to={profile ? '/dashboard' : '/login'}
+              className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink transition hover:border-gold"
             >
-              Inscription
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              {profile ? 'Dashboard' : 'Connexion'}
             </Link>
-          )}
+            {profile ? (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+              >
+                Déconnexion
+              </button>
+            ) : (
+              <Link
+                to="/register"
+                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+              >
+                Inscription
+              </Link>
+            )}
+          </div>
         </div>
 
         <button

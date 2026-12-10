@@ -1,6 +1,12 @@
 // Traduction des messages d'erreur techniques (Supabase, réseau) en français clair.
 
 const translations: [RegExp, string][] = [
+  [/trop de demandes/i, 'Trop de demandes envoyées depuis cette adresse. Réessayez dans une heure.'],
+  [/check constraint.*email/i, 'Adresse e-mail invalide.'],
+  [
+    /formulaire est indisponible/i,
+    'Le formulaire est indisponible pour le moment. Écrivez-nous par e-mail ou WhatsApp.',
+  ],
   [/invalid login credentials/i, 'E-mail ou mot de passe incorrect.'],
   [
     /email not confirmed/i,

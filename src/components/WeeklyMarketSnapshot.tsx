@@ -34,7 +34,9 @@ export function WeeklyMarketSnapshot() {
               <p className="text-sm font-semibold text-gold">BRVM Composite</p>
               <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-1">
                 <p className="text-4xl font-semibold">{snapshot.composite.close}</p>
-                <p className={['flex items-center gap-1 text-lg font-semibold', direction.className].join(' ')}>
+                <p
+                  className={['flex items-center gap-1 text-lg font-semibold', direction.className].join(' ')}
+                >
                   <DirectionIcon className="h-5 w-5" aria-hidden="true" />
                   {snapshot.composite.change}
                 </p>
@@ -94,7 +96,7 @@ export function WeeklyMarketSnapshot() {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="focus-ring group block overflow-hidden rounded-lg border border-mist bg-paper p-3 shadow-sm"
+            className="focus-ring group hidden overflow-hidden rounded-lg border border-mist bg-paper p-3 shadow-sm lg:block"
             aria-label={`Voir cette analyse sur Instagram (${INSTAGRAM_HANDLE})`}
           >
             <img

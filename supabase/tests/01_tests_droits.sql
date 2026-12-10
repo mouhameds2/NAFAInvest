@@ -140,3 +140,31 @@ select count(*) from investor_diagnostics;
 \echo '--- 39. modérateur écrit du contenu premium (doit échouer)'
 insert into premium_content (slug, required_plan, content) values ('y', 'premium', '{}');
 reset role;
+
+-- Demandes de contact
+set role anon;
+\echo '--- 40. visiteur envoie une demande (INSERT 1)'
+insert into contact_requests (full_name, email, profile, message) values ('Visiteur', 'v@test.sn', 'débutant', 'Bonjour');
+\echo '--- 41. visiteur lit les demandes (doit échouer)'
+select count(*) from contact_requests;
+\echo '--- 42. visiteur force le statut (doit échouer)'
+insert into contact_requests (full_name, email, profile, status) values ('X', 'x@test.sn', 'expert', 'traité');
+\echo '--- 43. e-mail invalide (doit échouer)'
+insert into contact_requests (full_name, email, profile) values ('X', 'pas-un-email', 'expert');
+\echo '--- 44. 6e demande dans l heure (doit échouer à la 6e)'
+insert into contact_requests (full_name, email, profile) values ('S','spam@test.sn','expert'),('S','spam@test.sn','expert'),('S','spam@test.sn','expert'),('S','spam@test.sn','expert'),('S','spam@test.sn','expert');
+insert into contact_requests (full_name, email, profile) values ('S','spam@test.sn','expert');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 45. membre Starter lit les demandes (0)'
+select count(*) from contact_requests;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+\echo '--- 46. support lit les demandes (6) et les marque traitées (UPDATE 6)'
+select count(*) from contact_requests;
+update contact_requests set status = 'traité';
+\echo '--- 47. support modifie le message (doit échouer)'
+update contact_requests set message = 'x';
+reset role;
