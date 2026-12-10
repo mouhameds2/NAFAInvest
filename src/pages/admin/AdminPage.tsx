@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
 import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
+import { MarketClosingEditor } from '../../components/admin/MarketClosingEditor'
 import { TeamRolesManager } from '../../components/admin/TeamRolesManager'
 import { useAuth } from '../../context/AuthContext'
 import { hasRole, roleDescriptions, roleLabels, STAFF_ROLES } from '../../lib/roles'
@@ -21,6 +22,7 @@ const roleTools: Record<AppRole, { label: string; ready: boolean }[]> = {
     { label: 'Offrir ou ajuster un abonnement', ready: false },
   ],
   editor: [
+    { label: 'Publier la clôture de séance (bande défilante)', ready: true },
     { label: 'Publier l’analyse hebdomadaire et le point marché', ready: false },
     { label: 'Modifier les académies et la bibliothèque de cas', ready: false },
     { label: 'Mettre à jour les portefeuilles modèles', ready: false },
@@ -89,6 +91,8 @@ export function AdminPage() {
             )
           })}
         </div>
+
+        {hasRole(profile, 'editor') && isSupabaseConfigured ? <MarketClosingEditor /> : null}
 
         {hasRole(profile, 'support') && isSupabaseConfigured ? <ContactRequestsPanel /> : null}
 
