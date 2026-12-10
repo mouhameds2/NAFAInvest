@@ -5,7 +5,10 @@ import {
   formatNumber,
   formatSessionDate,
   listMarketClosings,
+  MARKET_STATUS_LABELS,
+  marketStatus,
   type MarketClosing,
+  type MarketStatus,
 } from '../lib/marketClosings'
 
 type TickerItem = { label: string; value: string; change: number | null }
@@ -56,9 +59,27 @@ function TickerEntry({ item }: { item: TickerItem }) {
   )
 }
 
-/** Bande défilante : clôture de la dernière séance BRVM saisie par l'équipe. */
+const STATUS_STYLES: Record<MarketStatus, { box: string; dot: string }> = {
+  ouverte: { box: 'bg-emerald-600 text-white', dot: 'bg-white animate-pulse' },
+  'pre-ouverture': { box: 'bg-amber-500 text-ink', dot: 'bg-ink' },
+  fermee: { box: 'bg-red-600 text-white', dot: 'bg-white/80' },
+}
+
+/** Statut de la séance BRVM, recalculé chaque minute. */
+function useMarketStatus(): MarketStatus {
+  const [status, setStatus] = useState<MarketStatus>(() => marketStatus())
+  useEffect(() => {
+    const timer = window.setInterval(() => setStatus(marketStatus()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return status
+}
+
+/** Bande défilante : statut de la séance et clôture de la dernière séance BRVM saisie par l'équipe. */
 export function MarketTicker() {
   const [closing, setClosing] = useState<MarketClosing | null>(null)
+  const status = useMarketStatus()
+  const statusStyle = STATUS_STYLES[status]
 
   useEffect(() => {
     let cancelled = false
@@ -84,6 +105,16 @@ export function MarketTicker() {
   return (
     <section aria-label="Clôture de la dernière séance BRVM" className="nafa-ticker bg-midnight">
       <div className="mx-auto flex max-w-7xl items-stretch">
+        <p
+          className={[
+            'flex shrink-0 items-center gap-2 px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm',
+            statusStyle.box,
+          ].join(' ')}
+          title="D’après les horaires officiels de la BRVM (lundi au vendredi, 9 h 45 – 15 h 00 UTC). Les jours fériés ne sont pas pris en compte."
+        >
+          <span className={['h-2 w-2 rounded-full', statusStyle.dot].join(' ')} aria-hidden="true" />
+          {MARKET_STATUS_LABELS[status]}
+        </p>
         <p className="flex shrink-0 items-center bg-gold px-3 py-2 text-xs font-semibold text-ink sm:px-4 sm:text-sm">
           <span className="hidden sm:inline">Clôture du&nbsp;</span>
           <span className="sm:hidden">Clôt.&nbsp;</span>
