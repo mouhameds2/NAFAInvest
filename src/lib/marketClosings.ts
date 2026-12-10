@@ -68,3 +68,42 @@ export function formatSessionDate(isoDate: string): string {
     year: 'numeric',
   }).format(new Date(`${isoDate}T12:00:00`))
 }
+
+// ---------------------------------------------------------------------------
+// Jours de séance (lundi à vendredi). Les jours fériés ne sont pas connus :
+// le rédacteur corrige la date si besoin.
+// ---------------------------------------------------------------------------
+
+/** Heure (UTC) après laquelle la séance du jour est considérée comme close. */
+const SESSION_CLOSE_UTC_HOUR = 16
+
+const toIso = (date: Date) => date.toISOString().slice(0, 10)
+
+function previousWeekday(date: Date): Date {
+  const result = new Date(date)
+  do {
+    result.setUTCDate(result.getUTCDate() - 1)
+  } while (result.getUTCDay() === 0 || result.getUTCDay() === 6)
+  return result
+}
+
+/** Date de la dernière séance close : aujourd'hui après la clôture, sinon le jour ouvré précédent. */
+export function lastSessionDate(now = new Date()): string {
+  const day = now.getUTCDay()
+  const isWeekday = day !== 0 && day !== 6
+  if (isWeekday && now.getUTCHours() >= SESSION_CLOSE_UTC_HOUR) return toIso(now)
+  return toIso(previousWeekday(now))
+}
+
+/** Nombre de séances (jours ouvrés) écoulées entre deux dates ISO, la première exclue. */
+export function sessionsBetween(fromIso: string, toIsoDate: string): number {
+  let count = 0
+  const cursor = new Date(`${fromIso}T12:00:00Z`)
+  const end = new Date(`${toIsoDate}T12:00:00Z`)
+  while (cursor < end) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+    const day = cursor.getUTCDay()
+    if (day !== 0 && day !== 6) count += 1
+  }
+  return count
+}
