@@ -107,3 +107,28 @@ export function sessionsBetween(fromIso: string, toIsoDate: string): number {
   }
   return count
 }
+
+// ---------------------------------------------------------------------------
+// Statut de la séance, d'après les horaires officiels de la BRVM (UTC) :
+// pré-ouverture 9 h 00 – 9 h 45, séance 9 h 45 – 15 h 00 (clôture et
+// officialisation à 15 h 00), du lundi au vendredi.
+// Les jours fériés et les horaires exceptionnels (veilles de fêtes) ne sont
+// pas connus du site : le statut peut alors être inexact.
+// ---------------------------------------------------------------------------
+
+export type MarketStatus = 'pre-ouverture' | 'ouverte' | 'fermee'
+
+export function marketStatus(now = new Date()): MarketStatus {
+  const day = now.getUTCDay()
+  if (day === 0 || day === 6) return 'fermee'
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes()
+  if (minutes >= 9 * 60 && minutes < 9 * 60 + 45) return 'pre-ouverture'
+  if (minutes >= 9 * 60 + 45 && minutes < 15 * 60) return 'ouverte'
+  return 'fermee'
+}
+
+export const MARKET_STATUS_LABELS: Record<MarketStatus, string> = {
+  'pre-ouverture': 'Pré-ouverture',
+  ouverte: 'Séance ouverte',
+  fermee: 'Séance fermée',
+}
