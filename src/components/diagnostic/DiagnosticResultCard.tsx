@@ -19,7 +19,8 @@ export function DiagnosticResultCard({ result, footer }: DiagnosticResultCardPro
         {result.label}
       </p>
       <h2 className="mt-5 text-2xl font-semibold">Votre point de départ</h2>
-      <p className="mt-3 text-sm leading-6 text-mist">{result.summary}</p>
+      <p className="mt-3 text-sm font-semibold leading-6 text-white">{result.intro}</p>
+      <p className="mt-2 text-sm leading-6 text-mist">{result.summary}</p>
 
       {result.warnings.length > 0 ? (
         <ul className="mt-5 space-y-2">

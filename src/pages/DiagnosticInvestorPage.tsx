@@ -1,8 +1,9 @@
-import { ArrowRight, CheckCircle2, ClipboardCheck } from 'lucide-react'
+import { ArrowRight, ClipboardCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DiagnosticForm } from '../components/diagnostic/DiagnosticForm'
 import { DiagnosticResultCard } from '../components/diagnostic/DiagnosticResultCard'
+import { SaveDiagnosticFooter } from '../components/diagnostic/SaveDiagnosticFooter'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
@@ -18,6 +19,7 @@ import { toFrenchError } from '../lib/errors'
 export function DiagnosticInvestorPage() {
   const { profile, refreshProfile } = useAuth()
   const [result, setResult] = useState<DiagnosticResult | null>(null)
+  const [answers, setAnswers] = useState<DiagnosticAnswers | null>(null)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -31,21 +33,26 @@ export function DiagnosticInvestorPage() {
     )
   }
 
-  const handleSubmit = async (answers: DiagnosticAnswers) => {
+  // Afficher le résultat ne l'enregistre pas : l'enregistrement est un geste séparé,
+  // pour ne pas créer un diagnostic à chaque essai.
+  const handleSubmit = (submitted: DiagnosticAnswers) => {
     setError('')
+    setSaved(false)
+    setAnswers(submitted)
     if (!profile) {
       // Pas encore de compte : les réponses sont gardées et enregistrées après l'inscription.
-      storePendingDiagnostic(answers)
-      setSaved(false)
-      showResult(computeDiagnostic(answers))
-      return
+      storePendingDiagnostic(submitted)
     }
+    showResult(computeDiagnostic(submitted))
+  }
 
+  const handleSave = async () => {
+    if (!profile || !answers) return
+    setError('')
     setBusy(true)
     try {
-      const { result: computed } = await saveDiagnostic(profile.id, answers)
+      await saveDiagnostic(profile.id, answers)
       setSaved(true)
-      showResult(computed)
       await refreshProfile()
     } catch (caughtError) {
       setError(
@@ -75,9 +82,7 @@ export function DiagnosticInvestorPage() {
             <div className="mt-6">
               <DiagnosticForm
                 submitLabel="Afficher mon résultat"
-                busy={busy}
-                error={error}
-                onSubmit={(answers) => void handleSubmit(answers)}
+                onSubmit={handleSubmit}
                 onChange={() => {
                   setResult(null)
                   setSaved(false)
@@ -91,11 +96,13 @@ export function DiagnosticInvestorPage() {
               <DiagnosticResultCard
                 result={result}
                 footer={
-                  saved ? (
-                    <p className="mt-6 flex items-center gap-2 rounded-lg border border-gold/40 bg-white/10 p-4 text-sm text-white">
-                      <CheckCircle2 className="h-4 w-4 flex-none text-gold" aria-hidden="true" />
-                      Diagnostic enregistré dans votre espace membre.
-                    </p>
+                  profile ? (
+                    <SaveDiagnosticFooter
+                      saved={saved}
+                      busy={busy}
+                      error={error}
+                      onSave={() => void handleSave()}
+                    />
                   ) : (
                     <div className="mt-6 rounded-lg border border-gold/40 bg-white/10 p-4">
                       <p className="text-sm leading-6 text-mist">

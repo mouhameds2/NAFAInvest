@@ -1,7 +1,8 @@
-import { CheckCircle2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { DiagnosticForm } from '../../components/diagnostic/DiagnosticForm'
 import { DiagnosticResultCard } from '../../components/diagnostic/DiagnosticResultCard'
+import { SaveDiagnosticFooter } from '../../components/diagnostic/SaveDiagnosticFooter'
 import { useAuth } from '../../context/AuthContext'
 import { computeDiagnostic, type DiagnosticAnswers, type DiagnosticResult } from '../../lib/diagnostic'
 import { getLatestAnswers, saveDiagnostic } from '../../lib/diagnosticStore'
@@ -11,6 +12,9 @@ export function DiagnosticPage() {
   const { profile, refreshProfile } = useAuth()
   const [initialAnswers, setInitialAnswers] = useState<DiagnosticAnswers | null | undefined>(undefined)
   const [result, setResult] = useState<DiagnosticResult | null>(null)
+  const [answers, setAnswers] = useState<DiagnosticAnswers | null>(null)
+  // Le résultat affiché au chargement est celui du dernier diagnostic déjà enregistré.
+  const [isStoredResult, setIsStoredResult] = useState(false)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -23,7 +27,10 @@ export function DiagnosticPage() {
       .then((answers) => {
         if (cancelled) return
         setInitialAnswers(answers)
-        if (answers) setResult(computeDiagnostic(answers))
+        if (answers) {
+          setResult(computeDiagnostic(answers))
+          setIsStoredResult(true)
+        }
       })
       .catch(() => {
         if (!cancelled) setInitialAnswers(null)
@@ -33,13 +40,20 @@ export function DiagnosticPage() {
     }
   }, [profile?.id])
 
-  const handleSubmit = async (answers: DiagnosticAnswers) => {
-    if (!profile) return
+  const handleSubmit = (submitted: DiagnosticAnswers) => {
+    setError('')
+    setSaved(false)
+    setIsStoredResult(false)
+    setAnswers(submitted)
+    setResult(computeDiagnostic(submitted))
+  }
+
+  const handleSave = async () => {
+    if (!profile || !answers) return
     setError('')
     setBusy(true)
     try {
-      const { result: computed } = await saveDiagnostic(profile.id, answers)
-      setResult(computed)
+      await saveDiagnostic(profile.id, answers)
       setSaved(true)
       await refreshProfile()
     } catch (caughtError) {
@@ -74,11 +88,14 @@ export function DiagnosticPage() {
           ) : (
             <DiagnosticForm
               initialAnswers={initialAnswers ?? undefined}
-              submitLabel="Enregistrer mon diagnostic"
-              busy={busy}
-              error={error}
-              onSubmit={(answers) => void handleSubmit(answers)}
-              onChange={() => setSaved(false)}
+              submitLabel="Afficher mon résultat"
+              onSubmit={handleSubmit}
+              onChange={() => {
+                setSaved(false)
+                setIsStoredResult(false)
+                setAnswers(null)
+                setResult(null)
+              }}
             />
           )}
         </div>
@@ -89,17 +106,23 @@ export function DiagnosticPage() {
           <DiagnosticResultCard
             result={result}
             footer={
-              saved ? (
-                <p className="mt-6 flex items-center gap-2 rounded-lg border border-gold/40 bg-white/10 p-4 text-sm text-white">
-                  <CheckCircle2 className="h-4 w-4 flex-none text-gold" aria-hidden="true" />
-                  Diagnostic enregistré. Votre profil a été mis à jour.
+              isStoredResult ? (
+                <p className="mt-6 rounded-lg border border-gold/40 bg-white/10 p-4 text-sm text-mist">
+                  Résultat de votre dernier diagnostic enregistré.
                 </p>
+              ) : answers ? (
+                <SaveDiagnosticFooter
+                  saved={saved}
+                  busy={busy}
+                  error={error}
+                  onSave={() => void handleSave()}
+                />
               ) : null
             }
           />
         ) : (
           <div className="rounded-lg border border-mist bg-white p-6 text-sm leading-6 text-graphite shadow-sm">
-            Votre résultat s’affichera ici après l’enregistrement.
+            Votre résultat s’affichera ici. Vous pourrez ensuite l’enregistrer.
           </div>
         )}
       </aside>
