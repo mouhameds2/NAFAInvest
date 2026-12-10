@@ -1,4 +1,4 @@
-import { Loader2, Plus, Save, Trash2, TrendingUp } from 'lucide-react'
+import { AlertTriangle, Loader2, Plus, Save, Trash2, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { toFrenchError } from '../../lib/errors'
 import {
@@ -6,8 +6,10 @@ import {
   formatChange,
   formatNumber,
   formatSessionDate,
+  lastSessionDate,
   listMarketClosings,
   saveMarketClosing,
+  sessionsBetween,
   type MarketClosing,
 } from '../../lib/marketClosings'
 
@@ -23,10 +25,9 @@ type FormState = {
 }
 
 const MAX_MOVERS = 20
-const today = () => new Date().toISOString().slice(0, 10)
 const emptyMover = (): MoverRow => ({ symbol: '', price: '', change: '' })
 const emptyForm = (): FormState => ({
-  sessionDate: today(),
+  sessionDate: lastSessionDate(),
   composite: '',
   compositeChange: '',
   brvm30: '',
@@ -62,6 +63,23 @@ function fromClosing(closing: MarketClosing): FormState {
   }
 }
 
+/**
+ * Formulaire de départ : la séance du jour si elle est déjà publiée (correction),
+ * sinon une nouvelle séance reprenant les titres de la précédente, cours à compléter.
+ */
+function startingForm(latest: MarketClosing | undefined): FormState {
+  const sessionDate = lastSessionDate()
+  if (!latest) return emptyForm()
+  if (latest.session_date === sessionDate) return fromClosing(latest)
+  return {
+    ...emptyForm(),
+    sessionDate,
+    movers: latest.movers.length
+      ? latest.movers.map((mover) => ({ symbol: mover.symbol, price: '', change: '' }))
+      : [emptyMover()],
+  }
+}
+
 const inputClass = 'focus-ring h-10 rounded-md border border-mist bg-white px-3 text-sm font-normal text-ink'
 
 /** Saisie de la clôture de séance affichée dans la bande défilante (éditeur et admin). */
@@ -71,17 +89,31 @@ export function MarketClosingEditor() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
+  const [prefilled, setPrefilled] = useState(false)
+
   const load = useCallback(async () => {
     try {
-      setHistory(await listMarketClosings(10))
+      const closings = await listMarketClosings(10)
+      setHistory(closings)
+      return closings
     } catch (caughtError) {
       setMessage({ type: 'error', text: toFrenchError(caughtError, 'Impossible de charger les clôtures.') })
+      return []
     }
   }, [])
 
+  // Au premier chargement : date de la dernière séance et titres de la séance précédente.
   useEffect(() => {
-    void load()
+    void load().then((closings) => {
+      setForm(startingForm(closings[0]))
+      setPrefilled(true)
+    })
   }, [load])
+
+  const latest = history[0]
+  const expectedSession = lastSessionDate()
+  const missedSessions = latest ? sessionsBetween(latest.session_date, expectedSession) : 0
+  const isCorrection = latest?.session_date === form.sessionDate
 
   const update = (field: Exclude<keyof FormState, 'movers'>, value: string) =>
     setForm((current) => ({ ...current, [field]: value }))
@@ -155,6 +187,34 @@ export function MarketClosingEditor() {
           pour l’analyse (variations en %, avec un signe moins pour une baisse). Republier la même date
           corrige la séance.
         </p>
+
+        {prefilled && latest && missedSessions > 0 ? (
+          <p
+            role="alert"
+            className="mt-4 flex gap-2 rounded-md border border-gold/50 bg-gold/10 p-3 text-sm leading-6 text-ink"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-gold-deep" aria-hidden="true" />
+            <span>
+              La bande affiche encore la clôture du {formatSessionDate(latest.session_date)}.{' '}
+              {missedSessions === 1
+                ? 'La séance suivante n’a pas encore été publiée.'
+                : `${missedSessions} séances n’ont pas été publiées depuis.`}{' '}
+              Le formulaire est prêt pour la séance du {formatSessionDate(expectedSession)} (vérifiez la date
+              en cas de jour férié).
+            </span>
+          </p>
+        ) : null}
+        {prefilled && isCorrection ? (
+          <p className="mt-4 rounded-md bg-paper p-3 text-sm leading-6 text-ink">
+            La clôture du {formatSessionDate(form.sessionDate)} est déjà publiée : vous pouvez la corriger.
+          </p>
+        ) : null}
+        {prefilled && !isCorrection && latest && latest.movers.length > 0 ? (
+          <p className="mt-4 rounded-md bg-paper p-3 text-sm leading-6 text-ink">
+            Les titres de la séance précédente sont repris : complétez leurs cours et variations, retirez ou
+            ajoutez des titres si besoin.
+          </p>
+        ) : null}
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="grid gap-1 text-sm font-semibold text-ink">
