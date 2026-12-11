@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, Plus, Save, Trash2, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { toFrenchError } from '../../lib/errors'
+import { SignedNumberInput } from './SignedNumberInput'
 import {
   deleteMarketClosing,
   formatChange,
@@ -80,7 +81,8 @@ function startingForm(latest: MarketClosing | undefined): FormState {
   }
 }
 
-const inputClass = 'focus-ring h-10 rounded-md border border-mist bg-white px-3 text-sm font-normal text-ink'
+const inputClass =
+  'focus-ring h-10 w-full min-w-0 rounded-md border border-mist bg-white px-3 text-sm font-normal text-ink'
 
 /** Saisie de la clôture de séance affichée dans la bande défilante (éditeur et admin). */
 export function MarketClosingEditor() {
@@ -239,11 +241,10 @@ export function MarketClosingEditor() {
           </label>
           <label className="grid gap-1 text-sm font-semibold text-ink">
             Variation Composite (%)
-            <input
-              inputMode="decimal"
+            <SignedNumberInput
               placeholder="0,07"
               value={form.compositeChange}
-              onChange={(event) => update('compositeChange', event.target.value)}
+              onChange={(value) => update('compositeChange', value)}
               className={inputClass}
             />
           </label>
@@ -260,11 +261,10 @@ export function MarketClosingEditor() {
           </label>
           <label className="grid gap-1 text-sm font-semibold text-ink">
             Variation BRVM 30 (%)
-            <input
-              inputMode="decimal"
-              placeholder="-0,12"
+            <SignedNumberInput
+              placeholder="0,07"
               value={form.brvm30Change}
-              onChange={(event) => update('brvm30Change', event.target.value)}
+              onChange={(value) => update('brvm30Change', value)}
               className={inputClass}
             />
           </label>
@@ -274,7 +274,10 @@ export function MarketClosingEditor() {
           <legend className="text-sm font-semibold text-ink">Titres à afficher ({MAX_MOVERS} au plus)</legend>
           <div className="mt-2 grid gap-2">
             {form.movers.map((mover, index) => (
-              <div key={index} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
+              <div
+                key={index}
+                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] gap-2"
+              >
                 <input
                   aria-label={`Titre ${index + 1}`}
                   placeholder="SNTS"
@@ -290,12 +293,11 @@ export function MarketClosingEditor() {
                   onChange={(event) => updateMover(index, 'price', event.target.value)}
                   className={inputClass}
                 />
-                <input
+                <SignedNumberInput
                   aria-label={`Variation du titre ${index + 1} (%)`}
-                  inputMode="decimal"
                   placeholder="Var. %"
                   value={mover.change}
-                  onChange={(event) => updateMover(index, 'change', event.target.value)}
+                  onChange={(value) => updateMover(index, 'change', value)}
                   className={inputClass}
                 />
                 <button

@@ -98,8 +98,8 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
             Récupération automatique de la clôture
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-graphite">
-            Chaque jour ouvré à 15 h 20, 17 h 20 et 22 h 50 (heure d’Abidjan), la clôture publiée sur brvm.org peut
-            être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée.
+            Chaque jour ouvré à 15 h 20, 17 h 20 et 22 h 50 (heure d’Abidjan), la clôture publiée sur brvm.org
+            peut être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée.
           </p>
         </div>
         {isAdmin && enabled !== null ? (

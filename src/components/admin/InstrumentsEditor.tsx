@@ -1,6 +1,7 @@
 import { Landmark, Loader2, PieChart, Plus, Save, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { toFrenchError } from '../../lib/errors'
+import { SignedNumberInput } from './SignedNumberInput'
 import {
   CATEGORY_LABELS,
   listInstruments,
@@ -158,7 +159,7 @@ export function InstrumentsEditor() {
         {rows.map((row, index) => (
           <div
             key={row.id ?? `new-${index}`}
-            className="grid grid-cols-2 gap-2 rounded-md border border-mist p-3 sm:grid-cols-[1.4fr_1fr_0.8fr_0.8fr_1fr_auto] sm:items-end sm:border-0 sm:p-0"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 rounded-md border border-mist p-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end sm:border-0 sm:p-0"
           >
             <label className="col-span-2 text-xs font-medium text-graphite sm:col-span-1">
               {isBond ? 'Code' : 'Fonds'}
@@ -195,10 +196,9 @@ export function InstrumentsEditor() {
             )}
             <label className="text-xs font-medium text-graphite">
               Variation (%)
-              <input
+              <SignedNumberInput
                 value={row.change}
-                onChange={(event) => updateRow(index, 'change', event.target.value)}
-                inputMode="decimal"
+                onChange={(value) => updateRow(index, 'change', value)}
                 placeholder="facultatif"
                 className={input}
               />
