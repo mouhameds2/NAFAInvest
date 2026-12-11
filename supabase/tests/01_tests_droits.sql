@@ -216,3 +216,25 @@ set role anon;
 \echo '--- 59. visiteur lit le journal (doit échouer)'
 select count(*) from sync_runs;
 reset role;
+
+-- Obligations et OPCVM (onglets de la bande)
+set role authenticated;
+set request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+\echo '--- 60. éditrice ajoute une obligation (INSERT 1)'
+insert into market_instruments (category, symbol, price, rate, as_of) values ('obligation', 'TPCI.041', 10000, 5.8, '2026-12-11');
+\echo '--- 61. éditrice ajoute un OPCVM (INSERT 1)'
+insert into market_instruments (category, symbol, price, change, as_of) values ('opcvm', 'FCP TEST', 15152.22, 0.4, '2026-12-05');
+\echo '--- 62. catégorie inconnue (doit échouer)'
+insert into market_instruments (category, symbol) values ('action', 'X');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+\echo '--- 63. membre modifie une obligation (UPDATE 0)'
+update market_instruments set price = 1 where symbol = 'TPCI.041';
+\echo '--- 64. membre ajoute un OPCVM (doit échouer)'
+insert into market_instruments (category, symbol) values ('opcvm', 'PIRATE');
+reset role;
+set role anon;
+\echo '--- 65. visiteur lit les instruments (2)'
+select count(*) from market_instruments;
+reset role;
