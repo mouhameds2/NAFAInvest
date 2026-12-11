@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
+import { AutoSyncPanel } from '../../components/admin/AutoSyncPanel'
 import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
 import { MarketClosingEditor } from '../../components/admin/MarketClosingEditor'
 import { TeamRolesManager } from '../../components/admin/TeamRolesManager'
@@ -92,7 +93,12 @@ export function AdminPage() {
           })}
         </div>
 
-        {hasRole(profile, 'editor') && isSupabaseConfigured ? <MarketClosingEditor /> : null}
+        {hasRole(profile, 'editor') && isSupabaseConfigured ? (
+          <>
+            <AutoSyncPanel isAdmin={hasRole(profile, 'admin')} />
+            <MarketClosingEditor />
+          </>
+        ) : null}
 
         {hasRole(profile, 'support') && isSupabaseConfigured ? <ContactRequestsPanel /> : null}
 
