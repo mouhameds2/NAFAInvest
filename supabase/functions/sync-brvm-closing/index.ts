@@ -125,6 +125,8 @@ Deno.serve(async (req) => {
         composite_change: parsed.compositeChange,
         brvm30: parsed.brvm30,
         brvm30_change: parsed.brvm30Change,
+        brvm_pres: parsed.brvmPres,
+        brvm_pres_change: parsed.brvmPresChange,
         movers: parsed.movers,
         source: 'auto',
         created_by: null,

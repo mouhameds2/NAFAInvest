@@ -11,6 +11,8 @@ export type ParsedClosing = {
   compositeChange: number
   brvm30: number | null
   brvm30Change: number | null
+  brvmPres: number | null
+  brvmPresChange: number | null
   movers: ParsedMover[]
 }
 
@@ -73,6 +75,7 @@ export function parseBrvmHomepage(html: string): ParsedClosing {
   const indices = rows(tableHtml(html, 'activity'))
   const composite = indices.find((row) => row.label.toUpperCase() === 'BRVM-C')
   const brvm30 = indices.find((row) => row.label.toUpperCase() === 'BRVM-30')
+  const brvmPres = indices.find((row) => row.label.toUpperCase() === 'BRVM-PRES')
   if (!composite) throw new Error('Indice BRVM-C introuvable.')
 
   const movers = [...rows(tableHtml(html, 'top-five')), ...rows(tableHtml(html, 'flop-five'))].map((row) => ({
@@ -89,6 +92,9 @@ export function parseBrvmHomepage(html: string): ParsedClosing {
   if (brvm30 && (!plausible(brvm30.value, 20, 5000) || !plausible(brvm30.change, -30, 30))) {
     throw new Error(`Valeur BRVM-30 anormale (${brvm30.value} ; ${brvm30.change} %).`)
   }
+  if (brvmPres && (!plausible(brvmPres.value, 20, 5000) || !plausible(brvmPres.change, -30, 30))) {
+    throw new Error(`Valeur BRVM-PRES anormale (${brvmPres.value} ; ${brvmPres.change} %).`)
+  }
   for (const mover of movers) {
     if (!/^[A-Z0-9 ]{2,12}$/.test(mover.symbol) || !plausible(mover.change, -30, 30) || mover.price <= 0) {
       throw new Error(`Ligne de titre anormale : ${JSON.stringify(mover)}`)
@@ -102,6 +108,8 @@ export function parseBrvmHomepage(html: string): ParsedClosing {
     compositeChange: composite.change,
     brvm30: brvm30?.value ?? null,
     brvm30Change: brvm30?.change ?? null,
+    brvmPres: brvmPres?.value ?? null,
+    brvmPresChange: brvmPres?.change ?? null,
     movers,
   }
 }

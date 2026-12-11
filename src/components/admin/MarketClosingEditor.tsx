@@ -22,6 +22,8 @@ type FormState = {
   compositeChange: string
   brvm30: string
   brvm30Change: string
+  brvmPres: string
+  brvmPresChange: string
   movers: MoverRow[]
 }
 
@@ -33,6 +35,8 @@ const emptyForm = (): FormState => ({
   compositeChange: '',
   brvm30: '',
   brvm30Change: '',
+  brvmPres: '',
+  brvmPresChange: '',
   movers: [emptyMover()],
 })
 
@@ -54,6 +58,8 @@ function fromClosing(closing: MarketClosing): FormState {
     compositeChange: toText(closing.composite_change),
     brvm30: toText(closing.brvm30),
     brvm30Change: toText(closing.brvm30_change),
+    brvmPres: toText(closing.brvm_pres),
+    brvmPresChange: toText(closing.brvm_pres_change),
     movers: closing.movers.length
       ? closing.movers.map((mover) => ({
           symbol: mover.symbol,
@@ -144,6 +150,8 @@ export function MarketClosingEditor() {
         composite_change: parseNumber(form.compositeChange),
         brvm30: parseNumber(form.brvm30),
         brvm30_change: parseNumber(form.brvm30Change),
+        brvm_pres: parseNumber(form.brvmPres),
+        brvm_pres_change: parseNumber(form.brvmPresChange),
         movers,
       })
       setMessage({
@@ -265,6 +273,26 @@ export function MarketClosingEditor() {
               placeholder="0,07"
               value={form.brvm30Change}
               onChange={(value) => update('brvm30Change', value)}
+              className={inputClass}
+            />
+          </label>
+          <span className="hidden lg:block" />
+          <label className="grid gap-1 text-sm font-semibold text-ink">
+            BRVM Prestige
+            <input
+              inputMode="decimal"
+              placeholder="181,31"
+              value={form.brvmPres}
+              onChange={(event) => update('brvmPres', event.target.value)}
+              className={inputClass}
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-semibold text-ink">
+            Variation BRVM Prestige (%)
+            <SignedNumberInput
+              placeholder="0,07"
+              value={form.brvmPresChange}
+              onChange={(value) => update('brvmPresChange', value)}
               className={inputClass}
             />
           </label>

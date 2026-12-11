@@ -56,6 +56,14 @@ function toItems(closing: MarketClosing): TickerItem[] {
       kind: 'index',
     })
   }
+  if (closing.brvm_pres !== null) {
+    items.push({
+      label: 'BRVM Prestige',
+      value: formatNumber(closing.brvm_pres),
+      change: closing.brvm_pres_change,
+      kind: 'index',
+    })
+  }
   for (const mover of closing.movers) {
     items.push({
       label: mover.symbol,

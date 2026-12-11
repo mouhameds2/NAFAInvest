@@ -174,6 +174,9 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
             {test.parsed.brvm30 !== null
               ? ` · BRVM 30 ${formatNumber(test.parsed.brvm30)} (${formatChange(test.parsed.brvm30Change)})`
               : ''}
+            {test.parsed.brvmPres !== null
+              ? ` · BRVM Prestige ${formatNumber(test.parsed.brvmPres)} (${formatChange(test.parsed.brvmPresChange)})`
+              : ''}
           </p>
           <p className="mt-1 text-graphite">
             {test.parsed.movers.map((mover) => `${mover.symbol} ${formatChange(mover.change)}`).join(' · ')}
