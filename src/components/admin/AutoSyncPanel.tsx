@@ -98,8 +98,8 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
             Récupération automatique de la clôture
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-graphite">
-            Chaque jour ouvré à 15 h 20, 17 h 20 et 22 h 50 (heure d’Abidjan), la clôture publiée sur brvm.org peut
-            être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée.
+            Chaque jour ouvré à 15 h 20, 17 h 20 et 22 h 50 (heure d’Abidjan), la clôture publiée sur brvm.org
+            peut être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée.
           </p>
         </div>
         {isAdmin && enabled !== null ? (
@@ -173,6 +173,9 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
             BRVM Composite {formatNumber(test.parsed.composite)} ({formatChange(test.parsed.compositeChange)})
             {test.parsed.brvm30 !== null
               ? ` · BRVM 30 ${formatNumber(test.parsed.brvm30)} (${formatChange(test.parsed.brvm30Change)})`
+              : ''}
+            {test.parsed.brvmPres !== null
+              ? ` · BRVM Prestige ${formatNumber(test.parsed.brvmPres)} (${formatChange(test.parsed.brvmPresChange)})`
               : ''}
           </p>
           <p className="mt-1 text-graphite">

@@ -13,6 +13,8 @@ export type MarketClosing = {
   composite_change: number | null
   brvm30: number | null
   brvm30_change: number | null
+  brvm_pres: number | null
+  brvm_pres_change: number | null
   movers: Mover[]
   /** « manuel » : saisie par l'équipe ; « auto » : récupérée sur brvm.org. */
   source: 'manuel' | 'auto'
@@ -22,7 +24,7 @@ export type MarketClosing = {
 export type MarketClosingInput = Omit<MarketClosing, 'id' | 'updated_at' | 'source'>
 
 const COLUMNS =
-  'id, session_date, composite, composite_change, brvm30, brvm30_change, movers, source, updated_at'
+  'id, session_date, composite, composite_change, brvm30, brvm30_change, brvm_pres, brvm_pres_change, movers, source, updated_at'
 
 /** Dernières clôtures publiées (la plus récente en premier). Lecture publique. */
 export async function listMarketClosings(limit = 1): Promise<MarketClosing[]> {

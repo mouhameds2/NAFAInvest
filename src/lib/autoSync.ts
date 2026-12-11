@@ -62,6 +62,8 @@ export type SyncTestResult = {
     compositeChange: number
     brvm30: number | null
     brvm30Change: number | null
+    brvmPres: number | null
+    brvmPresChange: number | null
     movers: { symbol: string; price: number; change: number }[]
   }
 }
