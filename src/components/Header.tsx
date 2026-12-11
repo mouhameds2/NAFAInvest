@@ -46,12 +46,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-mist bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <Link to="/" className="focus-ring flex min-w-0 shrink-0 items-center gap-3 rounded-md">
           <BrandLogo size="md" />
           <span className="min-w-0">
             <span className="block whitespace-nowrap text-lg font-bold text-ink">NAFA Invest</span>
-            <span className="block whitespace-nowrap text-xs font-medium text-graphite">
+            <span className="hidden whitespace-nowrap text-xs font-medium text-graphite min-[400px]:block">
               Marchés financiers UEMOA
             </span>
           </span>
@@ -129,6 +129,21 @@ export function Header() {
           </div>
         </div>
 
+        {/* Mobile : accès au compte toujours visible à côté du menu. */}
+        <div className="ml-auto flex items-center gap-2 md:hidden">
+          <Link
+            to={profile ? '/dashboard' : '/login'}
+            className={[
+              'focus-ring inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-3 text-sm font-semibold text-white',
+              loading ? 'invisible' : '',
+            ].join(' ')}
+            aria-hidden={loading}
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            {profile ? 'Mon espace' : 'Connexion'}
+          </Link>
+        </div>
+
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -145,25 +160,43 @@ export function Header() {
       </div>
 
       {open ? (
-        <div className="border-t border-mist bg-white px-4 py-4 shadow-soft 2xl:hidden">
-          <nav className="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2" aria-label="Navigation mobile">
-            {navItems.map((item) => (
-              <NavLink key={item.href} to={item.href} className={navClass} end={item.href === '/'}>
-                {item.label}
-              </NavLink>
-            ))}
-            <div className="rounded-lg border border-mist bg-paper p-2 sm:col-span-2">
-              <p className="px-2 pb-2 text-xs font-semibold uppercase text-gold-deep">Ressources</p>
-              <div className="grid gap-1 sm:grid-cols-2">
-                {resourceItems.map((item) => (
-                  <NavLink key={item.href} to={item.href} className={navClass}>
-                    {item.label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          </nav>
-          <div className="mx-auto mt-4 grid max-w-7xl gap-2 sm:grid-cols-2 md:hidden">
+        <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-mist bg-white px-4 py-4 shadow-soft 2xl:hidden">
+          {/* Compte et inscription en tête du menu, avant la navigation. */}
+          <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-2 md:hidden">
+            {profile ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white"
+                >
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  Mon espace
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="focus-ring inline-flex h-11 items-center justify-center rounded-md border border-mist px-4 text-sm font-semibold text-ink"
+                >
+                  Déconnexion
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/register"
+                  className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
+                >
+                  Créer mon compte gratuit
+                </Link>
+                <Link
+                  to="/login"
+                  className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink"
+                >
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  J’ai déjà un compte : connexion
+                </Link>
+              </>
+            )}
             <Link
               to="/diagnostic-investisseur"
               className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink"
@@ -172,28 +205,46 @@ export function Header() {
               Faire mon diagnostic investisseur
             </Link>
             <Link
-              to={profile ? '/dashboard' : '/login'}
-              className="focus-ring inline-flex h-11 items-center justify-center rounded-md border border-mist px-4 text-sm font-semibold text-ink"
+              to="/abonnements"
+              className="focus-ring inline-flex h-11 items-center justify-center rounded-md border border-gold/60 bg-gold/10 px-4 text-sm font-semibold text-ink"
             >
-              {profile ? 'Dashboard' : 'Connexion'}
+              Voir les abonnements
             </Link>
-            {profile ? (
+          </div>
+
+          <nav
+            className="mx-auto mt-4 grid max-w-7xl gap-1 border-t border-mist pt-3 sm:grid-cols-2 md:mt-0 md:border-t-0 md:pt-0"
+            aria-label="Navigation mobile"
+          >
+            {navItems.map((item) => (
+              <NavLink key={item.href} to={item.href} className={navClass} end={item.href === '/'}>
+                {item.label}
+              </NavLink>
+            ))}
+            <div className="rounded-lg border border-mist bg-paper p-2 sm:col-span-2">
               <button
                 type="button"
-                onClick={() => void signOut()}
-                className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
+                onClick={() => setResourcesOpen((value) => !value)}
+                className="focus-ring flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase text-gold-deep"
+                aria-expanded={resourcesOpen}
               >
-                Déconnexion
+                Ressources
+                <ChevronDown
+                  className={['h-4 w-4 transition', resourcesOpen ? 'rotate-180' : ''].join(' ')}
+                  aria-hidden="true"
+                />
               </button>
-            ) : (
-              <Link
-                to="/register"
-                className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white"
-              >
-                Inscription
-              </Link>
-            )}
-          </div>
+              {resourcesOpen ? (
+                <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                  {resourceItems.map((item) => (
+                    <NavLink key={item.href} to={item.href} className={navClass}>
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </nav>
         </div>
       ) : null}
     </header>
