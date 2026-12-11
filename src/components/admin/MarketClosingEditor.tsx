@@ -371,6 +371,9 @@ export function MarketClosingEditor() {
                     {index === 0 ? (
                       <span className="ml-2 text-xs text-gold-deep">(dans la bande)</span>
                     ) : null}
+                    {closing.source === 'auto' ? (
+                      <span className="ml-2 text-xs text-graphite">(automatique)</span>
+                    ) : null}
                   </p>
                   <p className="text-graphite">
                     Composite {formatNumber(closing.composite)} {formatChange(closing.composite_change)} ·{' '}

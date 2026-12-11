@@ -193,3 +193,26 @@ set request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
 \echo '--- 53. support modifie une clôture (UPDATE 0)'
 update market_closings set composite = 1 where session_date = '2026-12-09';
 reset role;
+
+-- Récupération automatique BRVM (réglages, journal, secret)
+set role authenticated;
+set request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+\echo '--- 54. éditrice lit le réglage (0 : réservé à l admin)'
+select count(*) from app_settings;
+\echo '--- 55. éditrice active la synchro (UPDATE 0)'
+update app_settings set value = '{"enabled": true}' where key = 'brvm_auto_sync';
+\echo '--- 56. éditrice lit le secret (doit échouer)'
+select * from private.job_secrets;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+\echo '--- 57. admin lit le réglage (désactivé) et l active (UPDATE 1)'
+select value from app_settings where key = 'brvm_auto_sync';
+update app_settings set value = '{"enabled": true}' where key = 'brvm_auto_sync';
+\echo '--- 58. admin appelle check_sync_secret (doit échouer)'
+select public.check_sync_secret('x');
+reset role;
+set role anon;
+\echo '--- 59. visiteur lit le journal (doit échouer)'
+select count(*) from sync_runs;
+reset role;

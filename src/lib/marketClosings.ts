@@ -14,12 +14,15 @@ export type MarketClosing = {
   brvm30: number | null
   brvm30_change: number | null
   movers: Mover[]
+  /** « manuel » : saisie par l'équipe ; « auto » : récupérée sur brvm.org. */
+  source: 'manuel' | 'auto'
   updated_at: string
 }
 
-export type MarketClosingInput = Omit<MarketClosing, 'id' | 'updated_at'>
+export type MarketClosingInput = Omit<MarketClosing, 'id' | 'updated_at' | 'source'>
 
-const COLUMNS = 'id, session_date, composite, composite_change, brvm30, brvm30_change, movers, updated_at'
+const COLUMNS =
+  'id, session_date, composite, composite_change, brvm30, brvm30_change, movers, source, updated_at'
 
 /** Dernières clôtures publiées (la plus récente en premier). Lecture publique. */
 export async function listMarketClosings(limit = 1): Promise<MarketClosing[]> {
@@ -38,7 +41,10 @@ export async function saveMarketClosing(input: MarketClosingInput): Promise<void
   if (!supabase) throw new Error('Base de données indisponible.')
   const { error } = await supabase
     .from('market_closings')
-    .upsert({ ...input, updated_at: new Date().toISOString() }, { onConflict: 'session_date' })
+    .upsert(
+      { ...input, source: 'manuel', updated_at: new Date().toISOString() },
+      { onConflict: 'session_date' },
+    )
   if (error) throw new Error(error.message)
 }
 
