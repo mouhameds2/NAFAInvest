@@ -402,7 +402,7 @@ export function MarketDirectoryPage() {
 
       <section className="bg-paper">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div role="tablist" aria-label="Catégories" className="flex gap-2 overflow-x-auto pb-1">
+          <div role="tablist" aria-label="Catégories" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {TABS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
@@ -411,7 +411,7 @@ export function MarketDirectoryPage() {
                 aria-selected={tab === key}
                 onClick={() => selectTab(key)}
                 className={[
-                  'focus-ring inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition',
+                  'focus-ring inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4',
                   tab === key ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-mist hover:ring-gold',
                 ].join(' ')}
               >
