@@ -1,0 +1,223 @@
+// Lecture des pages publiques de brvm.org pour l'annuaire du marché :
+// sociétés cotées (et secteurs), obligations, OPCVM/FCP et SGI.
+
+export type Company = { symbol: string; name: string; country: string | null; sector: string | null }
+export type Bond = {
+  code: string
+  name: string
+  issuer_type: string
+  rate: number | null
+  start_year: number | null
+  end_year: number | null
+  issue_date: string | null
+  last_coupon_date: string | null
+  last_coupon: number | null
+}
+export type Fund = {
+  name: string
+  fund_type: string
+  manager: string
+  depositary: string | null
+  manager_country: string | null
+  fund_country: string | null
+  allocation: string | null
+  periodicity: string | null
+}
+export type Broker = {
+  name: string
+  country: string | null
+  address: string | null
+  po_box: string | null
+  email: string | null
+  phone: string | null
+  website: string | null
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  lt: '<',
+  gt: '>',
+  rsquo: '’',
+  lsquo: '‘',
+  eacute: 'é',
+  egrave: 'è',
+  ecirc: 'ê',
+  agrave: 'à',
+  ccedil: 'ç',
+  ocirc: 'ô',
+  icirc: 'î',
+}
+
+export function clean(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
+    .replace(/&([a-z]+);/gi, (match, name) => ENTITIES[name.toLowerCase()] ?? match)
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Tableaux de la page : liste de lignes, chaque ligne = cellules nettoyées. */
+export function tables(html: string): string[][][] {
+  return [...html.matchAll(/<table[\s\S]*?<\/table>/gi)].map((table) =>
+    [...table[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)]
+      .map((row) => [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) => clean(cell[1])))
+      .filter((cells) => cells.length > 0),
+  )
+}
+
+function findTable(html: string, firstHeader: string): string[][] {
+  const table = tables(html).find((rows) => rows[0]?.[0]?.toLowerCase().startsWith(firstHeader.toLowerCase()))
+  if (!table)
+    throw new Error(`Tableau « ${firstHeader} » introuvable : la structure de brvm.org a peut-être changé.`)
+  return table.slice(1)
+}
+
+const COUNTRIES: [RegExp, string][] = [
+  [/C[OÔ]TE D['’ ]?IVOIRE$/i, "Côte d'Ivoire"],
+  [/S[EÉ]N[EÉ]GAL$/i, 'Sénégal'],
+  [/B[EÉ]NIN$/i, 'Bénin'],
+  [/BURKINA FASO$/i, 'Burkina Faso'],
+  [/MALI$/i, 'Mali'],
+  [/NIGER$/i, 'Niger'],
+  [/TOGO$/i, 'Togo'],
+  [/GUIN[EÉ]E[- ]BISSAU$/i, 'Guinée-Bissau'],
+]
+
+/** Sociétés cotées (page « Toutes ») ; le pays se lit en fin de nom chez la BRVM. */
+export function parseCompanies(html: string): Company[] {
+  return findTable(html, 'Symbole').map((cells) => {
+    // Nom complet conservé (« BANK OF AFRICA BENIN » ≠ « BANK OF AFRICA MALI »).
+    const name = cells[1]
+    const country = COUNTRIES.find(([pattern]) => pattern.test(name))?.[1] ?? null
+    return { symbol: cells[0].toUpperCase(), name, country, sector: null }
+  })
+}
+
+/** Symboles d'une page de secteur. */
+export function parseSectorSymbols(html: string): string[] {
+  return findTable(html, 'Symbole').map((cells) => cells[0].toUpperCase())
+}
+
+const toIsoDate = (value: string | undefined): string | null => {
+  const match = value?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null
+}
+
+const toNumber = (value: string | undefined): number | null => {
+  if (!value) return null
+  const parsed = Number(value.replace(/\s/g, '').replace(',', '.'))
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function issuerType(code: string, name: string): string {
+  if (/^F[A-Z]/.test(code) && /FCTC|FIDELIS/i.test(name)) return 'Titrisation'
+  if (/^(TP|EO|SUK)/.test(code) || /^ETAT|TRESOR PUBLIC|SUKUK/i.test(name)) return 'État'
+  if (/^(BOAD|BIDC|CRRH|SHAF|AFHB)/.test(code)) return 'Organisme régional'
+  return 'Entreprise'
+}
+
+export function parseBonds(html: string): Bond[] {
+  return findTable(html, 'Code obligation').map((cells) => {
+    const [code, name, issueDate, , , , lastPayment] = cells
+    const rate = name.match(/(\d+(?:[.,]\d+)?)\s*%/)
+    const years = name.match(/(\d{4})\s*-\s*(\d{4})/)
+    const coupon = (lastPayment ?? '').match(/(\d{2}\/\d{2}\/\d{4})\s*\/\s*([\d\s,.]+)/)
+    return {
+      code: code.toUpperCase(),
+      name,
+      issuer_type: issuerType(code.toUpperCase(), name),
+      rate: rate ? toNumber(rate[1]) : null,
+      start_year: years ? Number(years[1]) : null,
+      end_year: years ? Number(years[2]) : null,
+      issue_date: toIsoDate(issueDate),
+      last_coupon_date: toIsoDate(coupon?.[1]),
+      last_coupon: toNumber(coupon?.[2]),
+    }
+  })
+}
+
+const ALLOCATIONS: Record<string, string> = {
+  A: 'Actions',
+  OMLT: 'Obligataire',
+  D: 'Diversifié',
+  OCT: 'Monétaire',
+}
+
+const PLACEHOLDER = /^(Asset Corp|X Amanager|BankCorp|City)$/i
+
+export function parseFunds(html: string): Fund[] {
+  const seen = new Set<string>()
+  const funds: Fund[] = []
+  for (const cells of findTable(html, 'Nom')) {
+    let [name, type, manager, depositary, managerCountry, fundCountry, allocation, periodicity] = cells
+    if (!name || PLACEHOLDER.test(manager ?? '') || PLACEHOLDER.test(depositary ?? '')) continue
+    // Ligne décalée sur brvm.org : le nom du fonds est répété à la place du gestionnaire.
+    if (manager === name) {
+      manager = depositary
+      depositary = null as unknown as string
+    }
+    const key = `${name.toUpperCase()}|${(manager ?? '').toUpperCase()}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    funds.push({
+      name,
+      fund_type: type || (/^FCPE/i.test(name) ? 'FCPE' : /^SICAV/i.test(name) ? 'SICAV' : 'FCP'),
+      manager: manager || '',
+      depositary: depositary || null,
+      manager_country: managerCountry?.replace("Cote d'Ivoire", "Côte d'Ivoire") || null,
+      fund_country: fundCountry?.replace("Cote d'Ivoire", "Côte d'Ivoire") || null,
+      allocation: ALLOCATIONS[allocation] ?? (allocation || null),
+      periodicity: periodicity || null,
+    })
+  }
+  return funds
+}
+
+// Pays déduit de l'adresse ou de l'indicatif quand brvm.org ne l'indique pas.
+const COUNTRY_HINTS: [RegExp, string][] = [
+  [/dakar|\(?\+?\s?221\)?/i, 'Sénégal'],
+  [/abidjan|\(?\+?\s?225\)?/i, "Côte d'Ivoire"],
+  [/cotonou|\(?\+?\s?229\)?/i, 'Bénin'],
+  [/ouaga|\(?\+?\s?226\)?/i, 'Burkina Faso'],
+  [/bamako|\(?\+?\s?223\)?/i, 'Mali'],
+  [/niamey|\(?\+?\s?227\)?/i, 'Niger'],
+  [/lom[eé]|\(?\+?\s?228\)?/i, 'Togo'],
+]
+
+function guessCountry(...fields: (string | null)[]): string | null {
+  const text = fields.filter(Boolean).join(' ')
+  return COUNTRY_HINTS.find(([pattern]) => pattern.test(text))?.[1] ?? null
+}
+
+/** Fiches SGI d'une page de l'annuaire (4 par page). */
+export function parseBrokers(html: string): Broker[] {
+  const field = (block: string, cls: string) => {
+    const match = block.match(new RegExp(`<div class="${cls}[^>]*>([\\s\\S]*?)</div>`, 'i'))
+    return match ? clean(match[1]) || null : null
+  }
+  return [...html.matchAll(/<div class="views-row[\s\S]*?views-field-edit-node/gi)]
+    .map((match) => match[0])
+    .filter((block) => /adresse_sgi/.test(block))
+    .map((block): Broker => {
+      // En-tête de la fiche : <div class="Pays"><img drapeau> Nom</div>
+      const head = block.match(/<span class="field-content">\s*<div class="([^"]*)">([\s\S]*?)<\/div>/i)
+      const website = field(block, 'site_sgi')
+      return {
+        name: head ? clean(head[2]) : '',
+        country:
+          (head ? clean(head[1]) : '') ||
+          guessCountry(field(block, 'adresse_sgi'), field(block, 'bp'), field(block, 'tel_sgi')),
+        address: field(block, 'adresse_sgi'),
+        po_box: field(block, 'bp'),
+        email: field(block, 'email_sgi'),
+        phone: field(block, 'tel_sgi'),
+        website: website ? (/^https?:\/\//.test(website) ? website : `https://${website}`) : null,
+      }
+    })
+    .filter((broker) => broker.name)
+}

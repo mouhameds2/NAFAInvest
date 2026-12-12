@@ -29,6 +29,7 @@ import { DiagnosticInvestorPage } from './pages/DiagnosticInvestorPage'
 import { ElitePage } from './pages/ElitePage'
 import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
+import { MarketDirectoryPage } from './pages/MarketDirectoryPage'
 import { MarketPage } from './pages/MarketPage'
 import { MediaPage } from './pages/MediaPage'
 import { MemberPage } from './pages/MemberPage'
@@ -57,6 +58,7 @@ function App() {
               <Route path="/academie" element={<AcademyPage />} />
               <Route path="/club" element={<ClubPage />} />
               <Route path="/analyses" element={<MarketPage />} />
+              <Route path="/marches" element={<MarketDirectoryPage />} />
               <Route path="/portefeuilles" element={<PortfoliosPage />} />
               <Route path="/assistant-ia" element={<AiToolsPage />} />
               <Route path="/private-equity-academy" element={<PrivateEquityAcademyPage />} />
