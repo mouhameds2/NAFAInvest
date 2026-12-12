@@ -1,17 +1,24 @@
 import {
+  ArrowDownRight,
+  ArrowUpRight,
   Building2,
+  ChevronRight,
+  ExternalLink,
   Globe,
   Landmark,
   Loader2,
   Mail,
   MapPin,
+  Minus,
   Phone,
   PieChart,
+  Scale,
   Search,
   Users,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { CountryFlag } from '../components/CountryFlag'
 import { PageHero } from '../components/PageHero'
 import {
   loadAnnuaire,
@@ -22,13 +29,15 @@ import {
   type ListedBond,
   type ListedCompany,
 } from '../lib/annuaire'
-import { formatNumber } from '../lib/marketClosings'
+import { formatChange, formatNumber, formatSessionDate } from '../lib/marketClosings'
+import { loadSecuritiesIssues, type SecuritiesIssue } from '../lib/umoaTitres'
 
-type Tab = 'actions' | 'obligations' | 'opcvm' | 'sgi'
+type Tab = 'actions' | 'obligations' | 'titres' | 'opcvm' | 'sgi'
 
 const TABS: { key: Tab; label: string; icon: typeof Building2 }[] = [
   { key: 'actions', label: 'Actions', icon: Building2 },
   { key: 'obligations', label: 'Obligations', icon: Landmark },
+  { key: 'titres', label: 'Titres publics', icon: Scale },
   { key: 'opcvm', label: 'OPCVM / FCP', icon: PieChart },
   { key: 'sgi', label: 'SGI', icon: Users },
 ]
@@ -38,6 +47,8 @@ const INTRO: Record<Tab, string> = {
     'Les entreprises dont les actions s’échangent à la BRVM. Acheter une action, c’est devenir copropriétaire de l’entreprise : on peut recevoir des dividendes, et le cours peut monter ou baisser.',
   obligations:
     'Une obligation est un prêt à un État, une organisation ou une entreprise. En échange, on reçoit des intérêts (le coupon, ici le taux annuel) jusqu’à l’échéance, date du remboursement.',
+  titres:
+    'Les États de l’UEMOA empruntent aussi sur le Marché des Titres Publics, organisé par UMOA-Titres : bons du Trésor (BAT, moins de 2 ans) et obligations du Trésor (OAT, 3 ans et plus), émis par adjudication. Les particuliers y accèdent par une SGI ou une banque agréée.',
   opcvm:
     'Un OPCVM (FCP ou SICAV) est un panier de placements géré par des professionnels. On y investit en achetant des parts, dont la valeur (la valeur liquidative) est publiée chaque jour ou chaque semaine.',
   sgi: 'Les SGI sont les seuls intermédiaires agréés pour acheter et vendre des titres à la BRVM. Pour investir, il faut ouvrir un compte-titres auprès de l’une d’elles.',
@@ -90,7 +101,37 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-ink">{children}</span>
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-ink">
+      {children}
+    </span>
+  )
+}
+
+function CountryTag({ country }: { country: string | null }) {
+  if (!country) return null
+  return (
+    <Tag>
+      <CountryFlag country={country} className="h-3 w-[18px]" />
+      {country}
+    </Tag>
+  )
+}
+
+function Change({ value }: { value: number | null }) {
+  if (value === null) return null
+  const Icon = value === 0 ? Minus : value > 0 ? ArrowUpRight : ArrowDownRight
+  return (
+    <span
+      className={[
+        'inline-flex items-center gap-0.5 text-sm font-semibold',
+        value > 0 ? 'text-emerald-700' : value < 0 ? 'text-red-700' : 'text-graphite',
+      ].join(' ')}
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {formatChange(value)}
+    </span>
+  )
 }
 
 function CompaniesList({ items, query }: { items: ListedCompany[]; query: string }) {
@@ -102,8 +143,14 @@ function CompaniesList({ items, query }: { items: ListedCompany[]; query: string
       (!country || item.country === country) &&
       matches(query, item.symbol, item.name, item.sector),
   )
+  const priceDate = items.find((item) => item.price_date)?.price_date
   return (
     <>
+      {priceDate ? (
+        <p className="mb-3 text-xs text-graphite">
+          Cours de clôture de la séance du {formatSessionDate(priceDate)}.
+        </p>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
         <Select
           label="Secteur"
@@ -120,18 +167,36 @@ function CompaniesList({ items, query }: { items: ListedCompany[]; query: string
       </div>
       <Results count={shown.length} noun="société">
         {shown.map((item) => (
-          <Card key={item.symbol}>
-            <p className="flex items-center gap-2">
-              <span className="rounded bg-midnight px-2 py-0.5 font-mono text-xs font-bold text-gold">
-                {item.symbol}
+          <li key={item.symbol}>
+            <Link
+              to={`/marches/actions/${item.symbol}`}
+              className="focus-ring group flex h-full flex-col rounded-lg border border-mist bg-white p-4 shadow-sm transition hover:border-gold"
+            >
+              <p className="flex items-start justify-between gap-2">
+                <span className="rounded bg-midnight px-2 py-0.5 font-mono text-xs font-bold text-gold">
+                  {item.symbol}
+                </span>
+                {item.last_price !== null ? (
+                  <span className="text-right">
+                    <span className="block font-bold text-ink">{formatNumber(item.last_price)} F</span>
+                    <Change value={item.change} />
+                  </span>
+                ) : null}
+              </p>
+              <p className="mt-2 font-semibold leading-snug text-ink">{item.name}</p>
+              <p className="mt-2 flex flex-wrap gap-1.5">
+                {item.sector ? <Tag>{item.sector}</Tag> : null}
+                <CountryTag country={item.country} />
+              </p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-gold-deep">
+                Voir la fiche
+                <ChevronRight
+                  className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </span>
-            </p>
-            <p className="mt-2 font-semibold leading-snug text-ink">{item.name}</p>
-            <p className="mt-2 flex flex-wrap gap-1.5">
-              {item.sector ? <Tag>{item.sector}</Tag> : null}
-              {item.country ? <Tag>{item.country}</Tag> : null}
-            </p>
-          </Card>
+            </Link>
+          </li>
         ))}
       </Results>
     </>
@@ -231,6 +296,7 @@ function FundsList({ items, query }: { items: InvestmentFund[]; query: string })
                 {item.fund_type}
               </span>
               {item.allocation ? <Tag>{item.allocation}</Tag> : null}
+              <CountryTag country={item.fund_country} />
             </p>
             <p className="mt-2 font-semibold leading-snug text-ink">{item.name}</p>
             <dl className="mt-2 grid gap-0.5 text-sm text-graphite">
@@ -248,10 +314,7 @@ function FundsList({ items, query }: { items: InvestmentFund[]; query: string })
               ) : null}
               <div>
                 <dt className="inline font-medium text-ink">Valeur liquidative : </dt>
-                <dd className="inline">
-                  {item.periodicity?.toLowerCase() ?? 'non précisée'}
-                  {item.fund_country ? ` · ${item.fund_country}` : ''}
-                </dd>
+                <dd className="inline">{item.periodicity?.toLowerCase() ?? 'non précisée'}</dd>
               </div>
             </dl>
           </Card>
@@ -282,7 +345,7 @@ function BrokersList({ items, query }: { items: Broker[]; query: string }) {
             <p className="font-semibold leading-snug text-ink">{item.name}</p>
             {item.country ? (
               <p className="mt-1">
-                <Tag>{item.country}</Tag>
+                <CountryTag country={item.country} />
               </p>
             ) : null}
             <ul className="mt-3 grid gap-1.5 text-sm text-graphite">
@@ -333,6 +396,143 @@ function BrokersList({ items, query }: { items: Broker[]; query: string }) {
   )
 }
 
+const monthsLabel = (months: number | null) =>
+  months === null ? '' : months < 24 ? `${months} mois` : `${Math.round(months / 12)} ans`
+
+function IssueCard({ issue }: { issue: SecuritiesIssue }) {
+  const cancelled = issue.status !== 'Planifiée'
+  return (
+    <Card>
+      <p className="flex flex-wrap items-center justify-between gap-2">
+        <CountryTag country={issue.country} />
+        {cancelled ? (
+          <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+            {issue.status}
+          </span>
+        ) : null}
+      </p>
+      <p className="mt-2 font-semibold leading-snug text-ink">
+        {issue.auction_date ? `Adjudication du ${formatSessionDate(issue.auction_date)}` : issue.title}
+      </p>
+      {issue.amount !== null ? (
+        <p className="text-sm text-graphite">
+          Montant recherché : {formatNumber(issue.amount / 1000)} milliard{issue.amount >= 2000 ? 's' : ''} de
+          FCFA
+        </p>
+      ) : null}
+      {issue.instruments.length ? (
+        <p className="mt-2 flex flex-wrap gap-1.5">
+          {issue.instruments.map((instrument, index) => (
+            <Tag key={index}>
+              {instrument.type} {monthsLabel(instrument.months)}
+              {instrument.rate !== null ? ` · ${formatNumber(instrument.rate)} %` : ''}
+            </Tag>
+          ))}
+        </p>
+      ) : null}
+      {issue.results.length ? (
+        <ul className="mt-3 grid gap-1 rounded-md bg-paper p-2 text-sm">
+          {issue.results.map((result, index) => (
+            <li key={index} className="flex justify-between gap-2">
+              <span className="text-graphite">{result.type}</span>
+              <span className="font-semibold text-ink">
+                {result.yield !== null ? `rendement ${formatNumber(result.yield)} %` : '—'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {issue.link ? (
+        <a
+          href={issue.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gold-deep hover:underline"
+        >
+          Détails sur UMOA-Titres
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+      ) : null}
+    </Card>
+  )
+}
+
+function SecuritiesList({ query }: { query: string }) {
+  const [issues, setIssues] = useState<SecuritiesIssue[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [country, setCountry] = useState('')
+
+  useEffect(() => {
+    loadSecuritiesIssues()
+      .then(setIssues)
+      .catch(() => setFailed(true))
+  }, [])
+
+  if (failed) {
+    return (
+      <p className="rounded-lg border border-mist bg-white p-6 text-sm text-graphite">
+        Le calendrier d’UMOA-Titres n’a pas pu être chargé. Consultez-le directement sur{' '}
+        <a
+          href="https://umoatitres.org/emissions/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          umoatitres.org
+        </a>
+        .
+      </p>
+    )
+  }
+  if (!issues) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-graphite">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        Chargement du calendrier UMOA-Titres…
+      </p>
+    )
+  }
+
+  const today = new Date().toISOString().slice(0, 10)
+  const filtered = issues.filter(
+    (issue) => (!country || issue.country === country) && matches(query, issue.title, issue.country),
+  )
+  const upcoming = filtered
+    .filter((issue) => (issue.auction_date ?? '') >= today)
+    .sort((a, b) => (a.auction_date ?? '').localeCompare(b.auction_date ?? ''))
+  const done = filtered
+    .filter((issue) => (issue.auction_date ?? '') < today && issue.results.length)
+    .slice(0, 12)
+
+  return (
+    <>
+      <div className="w-full sm:w-64">
+        <Select
+          label="Pays"
+          value={country}
+          onChange={setCountry}
+          options={unique(issues.map((issue) => issue.country))}
+        />
+      </div>
+      <h2 className="mt-6 text-lg font-semibold text-ink">Prochaines émissions</h2>
+      <Results count={upcoming.length} noun="émission">
+        {upcoming.map((issue) => (
+          <IssueCard key={issue.id} issue={issue} />
+        ))}
+      </Results>
+      <h2 className="mt-10 text-lg font-semibold text-ink">Résultats récents</h2>
+      <p className="mt-1 text-sm text-graphite">
+        Le rendement moyen indique ce que les investisseurs ont obtenu lors de l’adjudication.
+      </p>
+      <Results count={done.length} noun="adjudication">
+        {done.map((issue) => (
+          <IssueCard key={issue.id} issue={issue} />
+        ))}
+      </Results>
+    </>
+  )
+}
+
 function Results({
   count,
   noun,
@@ -376,11 +576,12 @@ export function MarketDirectoryPage() {
       .catch(() => setError(true))
   }, [])
 
-  const counts = useMemo<Record<Tab, number>>(
+  const counts = useMemo<Record<Tab, number | null>>(
     () => ({
       actions: data?.companies.length ?? 0,
       obligations:
         data?.bonds.filter((bond) => bond.end_year === null || bond.end_year >= currentYear).length ?? 0,
+      titres: null,
       opcvm: data?.funds.length ?? 0,
       sgi: data?.brokers.length ?? 0,
     }),
@@ -417,7 +618,7 @@ export function MarketDirectoryPage() {
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}
-                {data ? (
+                {data && counts[key] !== null ? (
                   <span className={tab === key ? 'text-gold' : 'text-graphite'}>{counts[key]}</span>
                 ) : null}
               </button>
@@ -455,6 +656,8 @@ export function MarketDirectoryPage() {
               <CompaniesList items={data.companies} query={query} />
             ) : tab === 'obligations' ? (
               <BondsList items={data.bonds} query={query} />
+            ) : tab === 'titres' ? (
+              <SecuritiesList query={query} />
             ) : tab === 'opcvm' ? (
               <FundsList items={data.funds} query={query} />
             ) : (
@@ -463,11 +666,14 @@ export function MarketDirectoryPage() {
           </div>
 
           <p className="mt-10 text-xs leading-5 text-graphite">
-            Source : Bourse Régionale des Valeurs Mobilières (brvm.org)
-            {data?.updatedAt
-              ? `, liste mise à jour le ${new Date(data.updatedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}`
-              : ''}
-            . Informations de référence à visée pédagogique, sans cours ni recommandation d’investissement.
+            {tab === 'titres'
+              ? 'Source : UMOA-Titres (umoatitres.org), données lues en direct.'
+              : `Source : Bourse Régionale des Valeurs Mobilières (brvm.org)${
+                  data?.updatedAt
+                    ? `, liste mise à jour le ${new Date(data.updatedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}`
+                    : ''
+                }.`}{' '}
+            Informations à visée pédagogique, sans recommandation d’investissement.
           </p>
         </div>
       </section>

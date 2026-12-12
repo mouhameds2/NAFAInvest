@@ -1,9 +1,12 @@
 // Fonction serveur : met à jour l'annuaire du marché (sociétés cotées,
-// obligations, OPCVM/FCP, SGI) depuis les pages publiques de brvm.org.
-// Données de référence uniquement (pas de cours).
+// obligations, OPCVM/FCP, SGI, rapports des sociétés) depuis les pages
+// publiques de brvm.org.
 //
 // Appels acceptés : tâche planifiée (en-tête x-sync-secret) ou administrateur
 // connecté. { "dryRun": true } lit tout sans rien écrire.
+// { "mode": "cours" } : derniers cours seulement (chaque soir) ;
+// mode complet (par défaut) : tout l'annuaire + rapports des sociétés.
+// Les cours ne sont enregistrés que si brvm_auto_sync est activé.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
@@ -11,9 +14,66 @@ import {
   parseBrokers,
   parseCompanies,
   parseFunds,
+  parseReports,
   parseSectorSymbols,
+  parseUpdateDate,
   type Broker,
+  type Report,
 } from './parse.ts'
+
+// Page « rapports » de brvm.org pour chaque société cotée.
+const REPORT_PAGES: Record<string, string[]> = {
+  ABJC: ['servair-abidjan-ci'],
+  BBGC: ['bbgci'],
+  BICB: ['biic'],
+  BICC: ['bici-ci'],
+  BNBC: ['bernabe-ci'],
+  BOAB: ['bank-africa-bn'],
+  BOABF: ['bank-africa-bf'],
+  BOAC: ['bank-africa-ci'],
+  BOAM: ['bank-africa-ml'],
+  BOAN: ['bank-africa-ng'],
+  BOAS: ['bank-africa-sn'],
+  CABC: ['sicable'],
+  CBIBF: ['coris-bank-international'],
+  CFAC: ['cfao-motors-ci'],
+  CIEC: ['cie-ci'],
+  ECOC: ['ecobank-ci'],
+  ETIT: ['ecobank-tg'],
+  FTSC: ['filtisac-ci'],
+  LNBB: ['lnb'],
+  NEIC: ['nei-ceda-ci'],
+  NSBC: ['nsbc'],
+  NTLC: ['nestle-ci'],
+  ONTBF: ['onatel-bf'],
+  ORAC: ['orange-ci'],
+  ORGT: ['oragroup'],
+  PALC: ['palm-ci'],
+  PRSC: ['tractafric-ci'],
+  SAFC: ['safca-ci'],
+  SCRC: ['sucrivoire'],
+  SDCC: ['sodeci'],
+  SDSC: ['bollore-transport-logistics'],
+  SEMC: ['crown-siem-ci'],
+  SGBC: ['sgb-ci', 'sgci'],
+  SHEC: ['vivo-energy-ci'],
+  SIBC: ['sib'],
+  SICC: ['sicor'],
+  SIVC: ['air-liquide-ci'],
+  SLBC: ['solibra'],
+  SMBC: ['smb'],
+  SNTS: ['sonatel'],
+  SOGC: ['sogb'],
+  SPHC: ['saph-ci'],
+  STAC: ['setao-ci'],
+  STBC: ['sitab'],
+  TTLC: ['total'],
+  TTLS: ['totalenergies-marketing-sn', 'total-senegal-sa'],
+  UNLC: ['unilever-ci'],
+  UNXC: ['uniwax-ci'],
+}
+
+const REPORTS_PER_COMPANY = 8
 
 const BASE = 'https://www.brvm.org/fr'
 const SECTORS: Record<string, string> = {
@@ -69,6 +129,11 @@ async function page(path: string): Promise<string> {
   return response.text()
 }
 
+async function pricesEnabled(): Promise<boolean> {
+  const { data } = await admin.from('app_settings').select('value').eq('key', 'brvm_auto_sync').maybeSingle()
+  return (data?.value as { enabled?: boolean } | null)?.enabled === true
+}
+
 async function log(status: string, message: string) {
   await admin.from('sync_runs').insert({ job: 'annuaire', status, message })
 }
@@ -100,11 +165,55 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée.' }, 405)
   if (!(await authorize(req))) return json({ error: 'Accès refusé.' }, 401)
-  const body = (await req.json().catch(() => ({}))) as { dryRun?: boolean }
+  const body = (await req.json().catch(() => ({}))) as { dryRun?: boolean; mode?: string }
+  const quick = body.mode === 'cours'
 
   try {
-    // Sociétés cotées et secteurs
-    const companies = parseCompanies(await page('/cours-actions/0'))
+    // Sociétés cotées (et derniers cours, seulement si la récupération est autorisée)
+    const pricesPage = await page('/cours-actions/0')
+    const withPrices = await pricesEnabled()
+    const priceDate = withPrices ? parseUpdateDate(pricesPage) : null
+    const companies = parseCompanies(pricesPage).map((company) =>
+      withPrices
+        ? { ...company, price_date: priceDate }
+        : {
+            ...company,
+            last_price: null,
+            previous_price: null,
+            change: null,
+            volume: null,
+            price_date: null,
+          },
+    )
+
+    if (quick) {
+      const summary = `cours ${withPrices ? `du ${priceDate}` : 'non publiés (récupération désactivée)'}`
+      if (body.dryRun)
+        return json({
+          status: 'test',
+          summary,
+          sample: { companies: companies.slice(0, 3) },
+        })
+      const { error } = await admin.from('listed_companies').upsert(
+        companies.map(
+          ({ symbol, name, country, last_price, previous_price, change, volume, price_date }) => ({
+            symbol,
+            name,
+            country,
+            last_price,
+            previous_price,
+            change,
+            volume,
+            price_date,
+          }),
+        ),
+        { onConflict: 'symbol' },
+      )
+      if (error) throw new Error(`listed_companies : ${error.message}`)
+      await log('publie', `Annuaire (cours) : ${summary}.`)
+      return json({ status: 'publie', summary })
+    }
+
     for (const [id, sector] of Object.entries(SECTORS)) {
       const symbols = new Set(parseSectorSymbols(await page(`/cours-actions/${id}`)))
       for (const company of companies) if (symbols.has(company.symbol)) company.sector = sector
@@ -128,17 +237,34 @@ Deno.serve(async (req) => {
       }
     }
 
-    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI`
+    // Rapports récents de chaque société (les plus récents d'abord).
+    const reports: Report[] = []
+    for (const company of companies) {
+      const found: Report[] = []
+      for (const slug of REPORT_PAGES[company.symbol] ?? []) {
+        try {
+          found.push(...parseReports(await page(`/rapports-societe-cotes/${slug}`), company.symbol))
+        } catch {
+          // Page absente : on passe à la suivante.
+        }
+      }
+      const unique = [...new Map(found.map((report) => [report.url, report])).values()]
+      unique.sort((a, b) => (b.published_on ?? '').localeCompare(a.published_on ?? ''))
+      reports.push(...unique.slice(0, REPORTS_PER_COMPANY))
+    }
+
+    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI, ${reports.length} rapports`
     if (body.dryRun) {
       return json({
         status: 'test',
         summary,
         sample: {
-          companies: companies.slice(0, 3),
+          companies: companies.slice(0, 2),
           withoutSector: companies.filter((company) => !company.sector).map((company) => company.symbol),
-          bonds: bonds.slice(0, 3),
-          funds: funds.slice(0, 3),
-          brokers: brokers.slice(0, 3),
+          withoutReports: companies
+            .filter((company) => !reports.some((report) => report.symbol === company.symbol))
+            .map((company) => company.symbol),
+          reports: reports.slice(0, 2),
         },
       })
     }
@@ -147,6 +273,7 @@ Deno.serve(async (req) => {
     await replaceAll('listed_bonds', bonds, 'code', 50)
     await replaceAll('investment_funds', funds, 'name,manager', 30)
     await replaceAll('brokers', brokers, 'name', 15)
+    await replaceAll('company_reports', reports, 'url', 20)
 
     await log('publie', `Annuaire mis à jour : ${summary}.`)
     return json({ status: 'publie', summary })

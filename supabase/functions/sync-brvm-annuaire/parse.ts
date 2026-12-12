@@ -1,7 +1,17 @@
 // Lecture des pages publiques de brvm.org pour l'annuaire du marché :
 // sociétés cotées (et secteurs), obligations, OPCVM/FCP et SGI.
 
-export type Company = { symbol: string; name: string; country: string | null; sector: string | null }
+export type Company = {
+  symbol: string
+  name: string
+  country: string | null
+  sector: string | null
+  last_price: number | null
+  previous_price: number | null
+  change: number | null
+  volume: number | null
+}
+export type Report = { url: string; symbol: string; title: string; published_on: string | null }
 export type Bond = {
   code: string
   name: string
@@ -77,6 +87,17 @@ function findTable(html: string, firstHeader: string): string[][] {
   return table.slice(1)
 }
 
+const toIsoDate = (value: string | undefined): string | null => {
+  const match = value?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null
+}
+
+const toNumber = (value: string | undefined): number | null => {
+  if (!value) return null
+  const parsed = Number(value.replace(/\s/g, '').replace(',', '.'))
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 const COUNTRIES: [RegExp, string][] = [
   [/C[OÔ]TE D['’ ]?IVOIRE$/i, "Côte d'Ivoire"],
   [/S[EÉ]N[EÉ]GAL$/i, 'Sénégal'],
@@ -92,26 +113,25 @@ const COUNTRIES: [RegExp, string][] = [
 export function parseCompanies(html: string): Company[] {
   return findTable(html, 'Symbole').map((cells) => {
     // Nom complet conservé (« BANK OF AFRICA BENIN » ≠ « BANK OF AFRICA MALI »).
+    // Colonnes : symbole, nom, volume, cours veille, ouverture, clôture, variation.
     const name = cells[1]
     const country = COUNTRIES.find(([pattern]) => pattern.test(name))?.[1] ?? null
-    return { symbol: cells[0].toUpperCase(), name, country, sector: null }
+    return {
+      symbol: cells[0].toUpperCase(),
+      name,
+      country,
+      sector: null,
+      last_price: toNumber(cells[5]),
+      previous_price: toNumber(cells[3]),
+      change: toNumber(cells[6]),
+      volume: toNumber(cells[2]),
+    }
   })
 }
 
 /** Symboles d'une page de secteur. */
 export function parseSectorSymbols(html: string): string[] {
   return findTable(html, 'Symbole').map((cells) => cells[0].toUpperCase())
-}
-
-const toIsoDate = (value: string | undefined): string | null => {
-  const match = value?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
-  return match ? `${match[3]}-${match[2]}-${match[1]}` : null
-}
-
-const toNumber = (value: string | undefined): number | null => {
-  if (!value) return null
-  const parsed = Number(value.replace(/\s/g, '').replace(',', '.'))
-  return Number.isFinite(parsed) ? parsed : null
 }
 
 function issuerType(code: string, name: string): string {
@@ -220,4 +240,46 @@ export function parseBrokers(html: string): Broker[] {
       }
     })
     .filter((broker) => broker.name)
+}
+
+const MONTHS: Record<string, string> = {
+  janvier: '01',
+  fevrier: '02',
+  mars: '03',
+  avril: '04',
+  mai: '05',
+  juin: '06',
+  juillet: '07',
+  aout: '08',
+  septembre: '09',
+  octobre: '10',
+  novembre: '11',
+  decembre: '12',
+}
+
+/** Date de la « Dernière mise à jour » affichée par brvm.org. */
+export function parseUpdateDate(html: string): string | null {
+  const text = html.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const match = text.match(/Derniere mise a jour\s*:\s*[a-z]+,?\s*(\d{1,2})\s+([a-z]+),?\s*(\d{4})/i)
+  const month = match ? MONTHS[match[2].toLowerCase()] : undefined
+  return match && month ? `${match[3]}-${month}-${match[1].padStart(2, '0')}` : null
+}
+
+/** Rapports d'une société (titre + PDF) ; la date est en tête du nom de fichier. */
+export function parseReports(html: string, symbol: string): Report[] {
+  const reports: Report[] = []
+  for (const row of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const title = row[1].match(/<strong>([\s\S]*?)<\/strong>/i)
+    const link = row[1].match(/<a href="([^"]+\.pdf)"/i)
+    if (!title || !link) continue
+    const url = link[1].startsWith('http') ? link[1] : `https://www.brvm.org${link[1]}`
+    const date = url.match(/\/(\d{4})(\d{2})(\d{2})[_-]/)
+    reports.push({
+      url,
+      symbol,
+      title: clean(title[1]),
+      published_on: date ? `${date[1]}-${date[2]}-${date[3]}` : null,
+    })
+  }
+  return reports
 }
