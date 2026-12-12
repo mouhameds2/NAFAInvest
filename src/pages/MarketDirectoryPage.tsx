@@ -27,7 +27,7 @@ import { formatNumber } from '../lib/marketClosings'
 type Tab = 'actions' | 'obligations' | 'opcvm' | 'sgi'
 
 const TABS: { key: Tab; label: string; icon: typeof Building2 }[] = [
-  { key: 'actions', label: 'Sociétés cotées', icon: Building2 },
+  { key: 'actions', label: 'Actions', icon: Building2 },
   { key: 'obligations', label: 'Obligations', icon: Landmark },
   { key: 'opcvm', label: 'OPCVM / FCP', icon: PieChart },
   { key: 'sgi', label: 'SGI', icon: Users },
