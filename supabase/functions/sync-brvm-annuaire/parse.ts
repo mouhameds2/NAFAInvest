@@ -8,6 +8,7 @@ export type Company = {
   sector: string | null
   last_price: number | null
   previous_price: number | null
+  open_price: number | null
   change: number | null
   volume: number | null
 }
@@ -22,6 +23,15 @@ export type Bond = {
   issue_date: string | null
   last_coupon_date: string | null
   last_coupon: number | null
+  price: number | null
+  accrued_coupon: number | null
+}
+export type Announcement = {
+  url: string
+  symbol: string
+  category: string
+  title: string
+  published_on: string | null
 }
 export type Fund = {
   name: string
@@ -123,6 +133,7 @@ export function parseCompanies(html: string): Company[] {
       sector: null,
       last_price: toNumber(cells[5]),
       previous_price: toNumber(cells[3]),
+      open_price: toNumber(cells[4]),
       change: toNumber(cells[6]),
       volume: toNumber(cells[2]),
     }
@@ -143,7 +154,7 @@ function issuerType(code: string, name: string): string {
 
 export function parseBonds(html: string): Bond[] {
   return findTable(html, 'Code obligation').map((cells) => {
-    const [code, name, issueDate, , , , lastPayment] = cells
+    const [code, name, issueDate, , price, accrued, lastPayment] = cells
     const rate = name.match(/(\d+(?:[.,]\d+)?)\s*%/)
     const years = name.match(/(\d{4})\s*-\s*(\d{4})/)
     const coupon = (lastPayment ?? '').match(/(\d{2}\/\d{2}\/\d{4})\s*\/\s*([\d\s,.]+)/)
@@ -157,6 +168,8 @@ export function parseBonds(html: string): Bond[] {
       issue_date: toIsoDate(issueDate),
       last_coupon_date: toIsoDate(coupon?.[1]),
       last_coupon: toNumber(coupon?.[2]),
+      price: toNumber(price),
+      accrued_coupon: toNumber(accrued),
     }
   })
 }
@@ -282,4 +295,79 @@ export function parseReports(html: string, symbol: string): Report[] {
     })
   }
   return reports
+}
+
+// Nom de la société dans les annonces brvm.org → code de cotation.
+const ISSUER_SYMBOLS: Record<string, string> = {
+  'AIR LIQUIDE CI': 'SIVC',
+  'BANK OF AFRICA BF': 'BOABF',
+  'BANK OF AFRICA BN': 'BOAB',
+  'BANK OF AFRICA CI': 'BOAC',
+  'BANK OF AFRICA ML': 'BOAM',
+  'BANK OF AFRICA NG': 'BOAN',
+  'BANK OF AFRICA SN': 'BOAS',
+  BBGCI: 'BBGC',
+  'BERNABE CI': 'BNBC',
+  'BICI CI': 'BICC',
+  BIIC: 'BICB',
+  'BOLLORE TRANSPORT & LOGISTICS': 'SDSC',
+  'CFAO MOTORS CI': 'CFAC',
+  'CIE CI': 'CIEC',
+  'CORIS BANK INTERNATIONAL': 'CBIBF',
+  'CROWN SIEM CI': 'SEMC',
+  'ECOBANK CI': 'ECOC',
+  'ECOBANK TG': 'ETIT',
+  'FILTISAC CI': 'FTSC',
+  LNB: 'LNBB',
+  'NEI-CEDA CI': 'NEIC',
+  'NESTLE CI': 'NTLC',
+  NSBC: 'NSBC',
+  'ONATEL BF': 'ONTBF',
+  ORAGROUP: 'ORGT',
+  'ORANGE CI': 'ORAC',
+  'PALM CI': 'PALC',
+  'SAFCA CI': 'SAFC',
+  'SAPH CI': 'SPHC',
+  'SERVAIR ABIDJAN CI': 'ABJC',
+  'SETAO CI': 'STAC',
+  'SGB CI': 'SGBC',
+  SGCI: 'SGBC',
+  SIB: 'SIBC',
+  SICABLE: 'CABC',
+  SICOR: 'SICC',
+  SITAB: 'STBC',
+  SMB: 'SMBC',
+  SODECI: 'SDCC',
+  SOGB: 'SOGC',
+  SOLIBRA: 'SLBC',
+  SONATEL: 'SNTS',
+  SUCRIVOIRE: 'SCRC',
+  TOTAL: 'TTLC',
+  'TOTAL SENEGAL S.A.': 'TTLS',
+  'TOTALENERGIES MARKETING SN': 'TTLS',
+  'TRACTAFRIC CI': 'PRSC',
+  'UNILEVER CI': 'UNLC',
+  'UNIWAX CI': 'UNXC',
+  'VIVO ENERGY CI': 'SHEC',
+}
+
+/** Annonces d'une page « Annonces émetteurs » : date | société | titre + PDF. */
+export function parseAnnouncements(html: string, category: string): Announcement[] {
+  const announcements: Announcement[] = []
+  for (const row of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => cell[1])
+    const link = row[1].match(/<a href="([^"]+\.pdf)"/i)
+    if (cells.length < 3 || !link) continue
+    const date = toIsoDate(clean(cells[0]))
+    const symbol = ISSUER_SYMBOLS[clean(cells[1]).toUpperCase()]
+    if (!date || !symbol) continue
+    announcements.push({
+      url: link[1].startsWith('http') ? link[1] : `https://www.brvm.org${link[1]}`,
+      symbol,
+      category,
+      title: clean(cells[2]).replace(/\s*Télécharger\s*$/i, ''),
+      published_on: date,
+    })
+  }
+  return announcements
 }

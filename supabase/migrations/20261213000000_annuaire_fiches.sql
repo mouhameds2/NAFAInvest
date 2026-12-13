@@ -24,7 +24,7 @@ alter table public.company_profiles enable row level security;
 revoke all on public.company_profiles from anon, authenticated;
 grant select on public.company_profiles to anon, authenticated;
 grant insert (symbol, description, website, updated_at) on public.company_profiles to authenticated;
-grant update (description, website, updated_at) on public.company_profiles to authenticated;
+grant update (symbol, description, website, updated_at) on public.company_profiles to authenticated;
 
 drop policy if exists "company_profiles_select_all" on public.company_profiles;
 create policy "company_profiles_select_all" on public.company_profiles

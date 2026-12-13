@@ -2,14 +2,17 @@ import {
   ArrowDownRight,
   ArrowLeft,
   ArrowUpRight,
+  CalendarDays,
   ExternalLink,
   FileText,
   Globe,
   Loader2,
+  Megaphone,
   Minus,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Donut, PriceChart } from '../components/charts'
 import { CountryFlag } from '../components/CountryFlag'
 import { loadCompany, type CompanyDetail } from '../lib/annuaire'
 import { formatChange, formatNumber, formatSessionDate } from '../lib/marketClosings'
@@ -76,7 +79,10 @@ export function CompanyPage() {
     )
   }
 
-  const { company, profile, reports } = detail
+  const { company, profile, reports, history, announcements, dividends, marketValue } = detail
+  const tradedValue =
+    company.last_price !== null && company.volume !== null ? company.last_price * company.volume : null
+  const today = new Date().toISOString().slice(0, 10)
   const change = company.change
   const trend = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
   const TrendIcon = trend === 'flat' ? Minus : trend === 'up' ? ArrowUpRight : ArrowDownRight
@@ -148,8 +154,24 @@ export function CompanyPage() {
       </section>
 
       <section className="bg-paper">
+        {history.length ? (
+          <div className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8">
+            <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">Historique du cours</h2>
+              <div className="mt-3">
+                <PriceChart points={history} />
+              </div>
+              {history.length < 20 ? (
+                <p className="mt-2 text-xs text-graphite">
+                  L’historique se construit séance après séance depuis le {dateFr(history[0].session_date)}.
+                </p>
+              ) : null}
+            </article>
+          </div>
+        ) : null}
+
         <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
-          <div className="grid gap-6">
+          <div className="grid content-start gap-6">
             <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">Activité</h2>
               <p className="mt-3 leading-7 text-ink">
@@ -169,6 +191,105 @@ export function CompanyPage() {
               ) : null}
             </article>
 
+            {company.last_price !== null ? (
+              <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">
+                  Dernière séance{company.price_date ? ` · ${formatSessionDate(company.price_date)}` : ''}
+                </h2>
+                <div className="mt-4 grid items-center gap-6 sm:grid-cols-[auto_1fr]">
+                  {tradedValue !== null && marketValue ? (
+                    <Donut
+                      value={tradedValue}
+                      total={marketValue}
+                      label="Part de la valeur échangée à la BRVM ce jour-là"
+                    />
+                  ) : null}
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                    <div>
+                      <dt className="text-graphite">Titres échangés</dt>
+                      <dd className="mt-0.5 text-lg font-bold text-ink">{formatNumber(company.volume)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-graphite">Valeur échangée</dt>
+                      <dd className="mt-0.5 text-lg font-bold text-ink">
+                        {tradedValue !== null ? `${formatNumber(tradedValue)} F` : '—'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-graphite">Cours de la veille</dt>
+                      <dd className="mt-0.5 font-semibold text-ink">
+                        {formatNumber(company.previous_price)} F
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-graphite">Ouverture</dt>
+                      <dd className="mt-0.5 font-semibold text-ink">
+                        {company.open_price ? `${formatNumber(company.open_price)} F` : '—'}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+                {company.volume ? (
+                  <p className="mt-4 rounded-md bg-paper p-3 text-xs leading-5 text-graphite">
+                    À la Bourse, chaque titre échangé a un acheteur et un vendeur : ce jour-là,{' '}
+                    {formatNumber(company.volume)} titres ont été achetés et autant ont été vendus.
+                  </p>
+                ) : null}
+              </article>
+            ) : null}
+
+            <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-graphite">
+                <CalendarDays className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+                Dividendes
+              </h2>
+              {dividends.length ? (
+                <table className="mt-3 w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-graphite">
+                      <th className="pb-2 font-medium">Exercice</th>
+                      <th className="pb-2 text-right font-medium">Montant net</th>
+                      <th className="pb-2 text-right font-medium">Paiement</th>
+                      {company.last_price ? (
+                        <th className="pb-2 text-right font-medium">Rendement*</th>
+                      ) : null}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-mist">
+                    {dividends.map((dividend) => {
+                      const upcoming = dividend.payment_date !== null && dividend.payment_date >= today
+                      return (
+                        <tr key={dividend.id} className={upcoming ? 'bg-gold/10' : ''}>
+                          <td className="py-2 font-semibold text-ink">{dividend.fiscal_year}</td>
+                          <td className="py-2 text-right text-ink">{formatNumber(dividend.amount)} F</td>
+                          <td className="py-2 text-right text-graphite">
+                            {dividend.payment_date ? dateFr(dividend.payment_date) : '—'}
+                            {upcoming ? (
+                              <span className="ml-1 text-xs font-semibold text-gold-deep">à venir</span>
+                            ) : null}
+                          </td>
+                          {company.last_price ? (
+                            <td className="py-2 text-right text-graphite">
+                              {formatNumber(Math.round((dividend.amount / company.last_price) * 1000) / 10)} %
+                            </td>
+                          ) : null}
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="mt-3 text-sm text-graphite">
+                  Les dividendes de cette société seront bientôt renseignés.
+                </p>
+              )}
+              {dividends.length && company.last_price ? (
+                <p className="mt-2 text-xs text-graphite">
+                  * Dividende rapporté au dernier cours de clôture.
+                </p>
+              ) : null}
+            </article>
+
             {company.sector && SECTOR_NOTES[company.sector] ? (
               <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
                 <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">
@@ -177,60 +298,74 @@ export function CompanyPage() {
                 <p className="mt-3 text-sm leading-6 text-graphite">{SECTOR_NOTES[company.sector]}</p>
               </article>
             ) : null}
-
-            {company.last_price !== null ? (
-              <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">Dernière séance</h2>
-                <dl className="mt-3 grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <dt className="text-graphite">Cours de la veille</dt>
-                    <dd className="mt-0.5 font-semibold text-ink">
-                      {formatNumber(company.previous_price)} FCFA
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-graphite">Titres échangés</dt>
-                    <dd className="mt-0.5 font-semibold text-ink">{formatNumber(company.volume)}</dd>
-                  </div>
-                </dl>
-              </article>
-            ) : null}
           </div>
 
-          <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">
-              Dernières publications
-            </h2>
-            {reports.length ? (
-              <ul className="mt-3 divide-y divide-mist">
-                {reports.map((report) => (
-                  <li key={report.url} className="py-3">
-                    <a
-                      href={report.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="focus-ring group flex gap-3 rounded"
-                    >
-                      <FileText className="mt-0.5 h-4 w-4 flex-none text-gold-deep" aria-hidden="true" />
-                      <span>
+          <div className="grid content-start gap-6">
+            <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-graphite">
+                <Megaphone className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+                Dernières actualités
+              </h2>
+              {announcements.length ? (
+                <ul className="mt-3 divide-y divide-mist">
+                  {announcements.map((item) => (
+                    <li key={item.url} className="py-3">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="focus-ring group block rounded"
+                      >
+                        <span className="text-xs font-semibold text-gold-deep">
+                          {item.category}
+                          {item.published_on ? ` · ${dateFr(item.published_on)}` : ''}
+                        </span>
+                        <span className="block text-sm font-medium text-ink group-hover:underline">
+                          {item.title.replace(/^[^:]+:\s*/, '')}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-graphite">Aucune annonce récente.</p>
+              )}
+              <p className="mt-3 text-xs text-graphite">Annonces officielles publiées sur brvm.org.</p>
+            </article>
+
+            <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
+              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-graphite">
+                <FileText className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+                Rapports financiers
+              </h2>
+              {reports.length ? (
+                <ul className="mt-3 divide-y divide-mist">
+                  {reports.map((report) => (
+                    <li key={report.url} className="py-3">
+                      <a
+                        href={report.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="focus-ring group block rounded"
+                      >
                         <span className="block text-sm font-medium text-ink group-hover:underline">
                           {report.title.replace(/^[^:]+:\s*/, '')}
                         </span>
                         {report.published_on ? (
                           <span className="text-xs text-graphite">{dateFr(report.published_on)} · PDF</span>
                         ) : null}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-graphite">Aucune publication récente.</p>
-            )}
-            <p className="mt-3 text-xs text-graphite">
-              États financiers et rapports d’activité publiés sur brvm.org.
-            </p>
-          </article>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-graphite">Aucune publication récente.</p>
+              )}
+              <p className="mt-3 text-xs text-graphite">
+                États financiers et rapports d’activité publiés sur brvm.org.
+              </p>
+            </article>
+          </div>
         </div>
 
         <p className="mx-auto max-w-5xl px-4 pb-10 text-xs leading-5 text-graphite sm:px-6 lg:px-8">

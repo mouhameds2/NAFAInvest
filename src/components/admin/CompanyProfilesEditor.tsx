@@ -1,7 +1,15 @@
-import { Building2, ExternalLink, Loader2, Save } from 'lucide-react'
+import { Building2, ExternalLink, Loader2, Plus, Save, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { listCompanyProfiles, saveCompanyProfile, type CompanyProfile } from '../../lib/annuaire'
+import {
+  deleteDividend,
+  listCompanyProfiles,
+  listDividends,
+  saveCompanyProfile,
+  saveDividend,
+  type CompanyProfile,
+  type Dividend,
+} from '../../lib/annuaire'
 import { toFrenchError } from '../../lib/errors'
 
 type Row = CompanyProfile & { name: string }
@@ -16,6 +24,52 @@ export function CompanyProfilesEditor() {
   const [website, setWebsite] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
+  const [dividends, setDividends] = useState<Dividend[]>([])
+  const [dividendForm, setDividendForm] = useState({ year: '', amount: '', paymentDate: '' })
+  const [dividendMessage, setDividendMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!symbol) return
+    listDividends(symbol)
+      .then(setDividends)
+      .catch(() => setDividends([]))
+  }, [symbol])
+
+  const addDividend = async () => {
+    setDividendMessage(null)
+    const year = Number(dividendForm.year)
+    const amount = Number(dividendForm.amount.replace(/\s/g, '').replace(',', '.'))
+    if (!Number.isInteger(year) || year < 1990 || year > 2100) {
+      setDividendMessage('Indiquez l’exercice (ex. 2025).')
+      return
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setDividendMessage('Indiquez le montant net par action, en FCFA.')
+      return
+    }
+    try {
+      await saveDividend({
+        symbol,
+        fiscal_year: year,
+        amount,
+        payment_date: dividendForm.paymentDate || null,
+      })
+      setDividends(await listDividends(symbol))
+      setDividendForm({ year: '', amount: '', paymentDate: '' })
+    } catch (caught) {
+      setDividendMessage(toFrenchError(caught, 'Le dividende n’a pas pu être enregistré.'))
+    }
+  }
+
+  const removeDividend = async (dividend: Dividend) => {
+    if (!window.confirm(`Supprimer le dividende de l’exercice ${dividend.fiscal_year} ?`)) return
+    try {
+      await deleteDividend(dividend.id)
+      setDividends((current) => current.filter((item) => item.id !== dividend.id))
+    } catch (caught) {
+      setDividendMessage(toFrenchError(caught))
+    }
+  }
 
   useEffect(() => {
     listCompanyProfiles()
@@ -135,6 +189,76 @@ export function CompanyProfilesEditor() {
           </Link>
         ) : null}
       </div>
+
+      <fieldset className="mt-6 border-t border-mist pt-5">
+        <legend className="text-sm font-semibold text-ink">Dividendes de {symbol}</legend>
+        <p className="mt-1 text-xs text-graphite">
+          Montant net par action et date de paiement, d’après le communiqué de la société ou le Bulletin
+          officiel de la cote. Le même exercice saisi deux fois est corrigé.
+        </p>
+        {dividends.length ? (
+          <ul className="mt-3 divide-y divide-mist rounded-md border border-mist text-sm">
+            {dividends.map((dividend) => (
+              <li key={dividend.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                <span>
+                  <strong>{dividend.fiscal_year}</strong> · {dividend.amount.toLocaleString('fr-FR')} F
+                  {dividend.payment_date
+                    ? ` · payé le ${new Date(`${dividend.payment_date}T12:00:00`).toLocaleDateString('fr-FR')}`
+                    : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void removeDividend(dividend)}
+                  className="focus-ring rounded p-1 text-graphite hover:text-ink"
+                  aria-label={`Supprimer le dividende ${dividend.fiscal_year}`}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-3 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-2">
+          <label className="grid gap-1 text-xs font-medium text-graphite">
+            Exercice
+            <input
+              inputMode="numeric"
+              placeholder="2025"
+              value={dividendForm.year}
+              onChange={(event) => setDividendForm((form) => ({ ...form, year: event.target.value }))}
+              className={input}
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-graphite">
+            Montant net (F)
+            <input
+              inputMode="decimal"
+              placeholder="1 707,20"
+              value={dividendForm.amount}
+              onChange={(event) => setDividendForm((form) => ({ ...form, amount: event.target.value }))}
+              className={input}
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-graphite">
+            Date de paiement
+            <input
+              type="date"
+              value={dividendForm.paymentDate}
+              onChange={(event) => setDividendForm((form) => ({ ...form, paymentDate: event.target.value }))}
+              className={input}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => void addDividend()}
+            className="focus-ring inline-flex h-10 items-center gap-1 rounded-md border border-mist px-3 text-sm font-semibold text-ink hover:border-gold"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Ajouter</span>
+          </button>
+        </div>
+        {dividendMessage ? <p className="mt-2 text-sm text-red-700">{dividendMessage}</p> : null}
+      </fieldset>
 
       {message ? (
         <p

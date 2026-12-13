@@ -4,8 +4,8 @@
 //
 // Appels acceptés : tâche planifiée (en-tête x-sync-secret) ou administrateur
 // connecté. { "dryRun": true } lit tout sans rien écrire.
-// { "mode": "cours" } : derniers cours seulement (chaque soir) ;
-// mode complet (par défaut) : tout l'annuaire + rapports des sociétés.
+// { "mode": "cours" } : derniers cours, historique, dernières annonces (chaque soir) ;
+// mode complet (par défaut) : tout l'annuaire + rapports et annonces des sociétés.
 // Les cours ne sont enregistrés que si brvm_auto_sync est activé.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -13,13 +13,43 @@ import {
   parseBonds,
   parseBrokers,
   parseCompanies,
+  parseAnnouncements,
   parseFunds,
   parseReports,
   parseSectorSymbols,
   parseUpdateDate,
+  type Announcement,
   type Broker,
   type Report,
 } from './parse.ts'
+
+// Rubriques « Annonces émetteurs » de brvm.org.
+const ANNOUNCEMENT_TYPES: Record<string, string> = {
+  communiques: 'Communiqué',
+  'convocations-assemblees-generales': 'Assemblée générale',
+  'projets-de-resolution': 'Assemblée générale',
+  'changements-de-dirigeants': 'Dirigeants',
+  'notations-financieres': 'Notation',
+  'franchissements-de-seuil': 'Actionnariat',
+}
+
+async function announcements(pages: number): Promise<Announcement[]> {
+  const found: Announcement[] = []
+  for (const [slug, category] of Object.entries(ANNOUNCEMENT_TYPES)) {
+    for (let index = 0; index < pages; index++) {
+      try {
+        const items = parseAnnouncements(
+          await page(`/emetteurs/type-annonces/${slug}?page=${index}`),
+          category,
+        )
+        found.push(...items)
+      } catch {
+        break
+      }
+    }
+  }
+  return [...new Map(found.map((item) => [item.url, item])).values()]
+}
 
 // Page « rapports » de brvm.org pour chaque société cotée.
 const REPORT_PAGES: Record<string, string[]> = {
@@ -161,6 +191,13 @@ async function replaceAll<T extends Record<string, unknown>>(
   if (deleteError) throw new Error(`${table} : ${deleteError.message}`)
 }
 
+/** Ajoute ou met à jour des lignes sans rien supprimer (historique, annonces). */
+async function upsertAll(table: string, rows: Record<string, unknown>[], key: string) {
+  if (!rows.length) return
+  const { error } = await admin.from(table).upsert(rows, { onConflict: key })
+  if (error) throw new Error(`${table} : ${error.message}`)
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée.' }, 405)
@@ -180,14 +217,31 @@ Deno.serve(async (req) => {
             ...company,
             last_price: null,
             previous_price: null,
+            open_price: null,
             change: null,
             volume: null,
             price_date: null,
           },
     )
 
+    const bonds = parseBonds(await page('/cours-obligations/0')).map((bond) =>
+      withPrices ? bond : { ...bond, price: null, accrued_coupon: null },
+    )
+    const history =
+      withPrices && priceDate
+        ? companies
+            .filter((company) => company.last_price !== null)
+            .map((company) => ({
+              symbol: company.symbol,
+              session_date: priceDate,
+              close: company.last_price,
+              volume: company.volume,
+            }))
+        : []
+
     if (quick) {
-      const summary = `cours ${withPrices ? `du ${priceDate}` : 'non publiés (récupération désactivée)'}`
+      const news = await announcements(1)
+      const summary = `cours ${withPrices ? `du ${priceDate}` : 'non publiés (récupération désactivée)'}, ${news.length} annonces`
       if (body.dryRun)
         return json({
           status: 'test',
@@ -196,12 +250,23 @@ Deno.serve(async (req) => {
         })
       const { error } = await admin.from('listed_companies').upsert(
         companies.map(
-          ({ symbol, name, country, last_price, previous_price, change, volume, price_date }) => ({
+          ({
             symbol,
             name,
             country,
             last_price,
             previous_price,
+            open_price,
+            change,
+            volume,
+            price_date,
+          }) => ({
+            symbol,
+            name,
+            country,
+            last_price,
+            previous_price,
+            open_price,
             change,
             volume,
             price_date,
@@ -210,6 +275,9 @@ Deno.serve(async (req) => {
         { onConflict: 'symbol' },
       )
       if (error) throw new Error(`listed_companies : ${error.message}`)
+      await upsertAll('listed_bonds', bonds, 'code')
+      await upsertAll('company_prices', history, 'symbol,session_date')
+      await upsertAll('company_announcements', news, 'url')
       await log('publie', `Annuaire (cours) : ${summary}.`)
       return json({ status: 'publie', summary })
     }
@@ -219,7 +287,6 @@ Deno.serve(async (req) => {
       for (const company of companies) if (symbols.has(company.symbol)) company.sector = sector
     }
 
-    const bonds = parseBonds(await page('/cours-obligations/0'))
     const funds = parseFunds(await page('/valeurs-liquidative'))
 
     // SGI : annuaire paginé, doublons retirés (même nom ou même adresse e-mail).
@@ -253,7 +320,8 @@ Deno.serve(async (req) => {
       reports.push(...unique.slice(0, REPORTS_PER_COMPANY))
     }
 
-    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI, ${reports.length} rapports`
+    const news = await announcements(3)
+    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI, ${reports.length} rapports, ${news.length} annonces`
     if (body.dryRun) {
       return json({
         status: 'test',
@@ -274,6 +342,8 @@ Deno.serve(async (req) => {
     await replaceAll('investment_funds', funds, 'name,manager', 30)
     await replaceAll('brokers', brokers, 'name', 15)
     await replaceAll('company_reports', reports, 'url', 20)
+    await upsertAll('company_prices', history, 'symbol,session_date')
+    await upsertAll('company_announcements', news, 'url')
 
     await log('publie', `Annuaire mis à jour : ${summary}.`)
     return json({ status: 'publie', summary })

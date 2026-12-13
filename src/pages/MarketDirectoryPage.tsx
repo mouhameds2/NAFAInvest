@@ -15,6 +15,7 @@ import {
   Scale,
   Search,
   Users,
+  X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -206,6 +207,7 @@ function CompaniesList({ items, query }: { items: ListedCompany[]; query: string
 function BondsList({ items, query }: { items: ListedBond[]; query: string }) {
   const [issuer, setIssuer] = useState('')
   const [includeMatured, setIncludeMatured] = useState(false)
+  const [open, setOpen] = useState<ListedBond | null>(null)
   const shown = items.filter(
     (item) =>
       (includeMatured || item.end_year === null || item.end_year >= currentYear) &&
@@ -237,29 +239,161 @@ function BondsList({ items, query }: { items: ListedBond[]; query: string }) {
         {shown.map((item) => {
           const matured = item.end_year !== null && item.end_year < currentYear
           return (
-            <Card key={item.code}>
-              <p className="flex items-center justify-between gap-2">
-                <span className="rounded bg-midnight px-2 py-0.5 font-mono text-xs font-bold text-sky-300">
-                  {item.code}
+            <li key={item.code}>
+              <button
+                type="button"
+                onClick={() => setOpen(item)}
+                className="focus-ring group flex h-full w-full flex-col rounded-lg border border-mist bg-white p-4 text-left shadow-sm transition hover:border-gold"
+              >
+                <span className="flex w-full items-center justify-between gap-2">
+                  <span className="rounded bg-midnight px-2 py-0.5 font-mono text-xs font-bold text-sky-300">
+                    {item.code}
+                  </span>
+                  {item.rate !== null ? (
+                    <span className="text-lg font-bold text-ink">{formatNumber(item.rate)} %</span>
+                  ) : null}
                 </span>
-                {item.rate !== null ? (
-                  <span className="text-lg font-bold text-ink">{formatNumber(item.rate)} %</span>
-                ) : null}
-              </p>
-              <p className="mt-2 font-semibold leading-snug text-ink">{item.name}</p>
-              <p className="mt-2 flex flex-wrap gap-1.5">
-                <Tag>{item.issuer_type}</Tag>
-                {item.end_year ? (
-                  <Tag>
-                    {matured ? 'Échue en' : 'Échéance'} {item.end_year}
-                  </Tag>
-                ) : null}
-              </p>
-            </Card>
+                <span className="mt-2 font-semibold leading-snug text-ink">{item.name}</span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  <Tag>{item.issuer_type}</Tag>
+                  {item.end_year ? (
+                    <Tag>
+                      {matured ? 'Échue en' : 'Échéance'} {item.end_year}
+                    </Tag>
+                  ) : null}
+                </span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-gold-deep">
+                  Voir le détail
+                  <ChevronRight
+                    className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            </li>
           )
         })}
       </Results>
+      {open ? <BondDialog bond={open} onClose={() => setOpen(null)} /> : null}
     </>
+  )
+}
+
+const ISSUER_NOTES: Record<string, string> = {
+  État: 'Emprunt d’un État de l’UEMOA (Trésor public). Le risque dépend de la solidité des finances publiques de cet État.',
+  'Organisme régional':
+    'Emprunt d’une institution régionale (BOAD, BIDC, CRRH-UEMOA…), qui finance des projets de développement ou l’habitat dans la zone.',
+  Titrisation:
+    'Obligation émise par un fonds commun de titrisation (FCTC) : elle est remboursée grâce à un ensemble de créances (prêts, factures) mis de côté pour cela.',
+  Entreprise: 'Emprunt d’une entreprise. Le risque dépend de la santé financière de cette entreprise.',
+}
+
+const fullDate = (iso: string | null) =>
+  iso
+    ? new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '—'
+
+function BondDialog({ bond, onClose }: { bond: ListedBond; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+    }
+  }, [onClose])
+
+  const years = bond.end_year !== null ? bond.end_year - currentYear : null
+  const yearlyCoupon = bond.rate !== null ? (10000 * bond.rate) / 100 : null
+  const rows: [string, string][] = [
+    ['Taux d’intérêt (coupon)', bond.rate !== null ? `${formatNumber(bond.rate)} % par an` : '—'],
+    ['Durée', bond.start_year && bond.end_year ? `${bond.start_year} – ${bond.end_year}` : '—'],
+    ['Date d’émission', fullDate(bond.issue_date)],
+    [
+      'Échéance',
+      bond.end_year === null
+        ? '—'
+        : years === null || years < 0
+          ? `${bond.end_year}`
+          : years === 0
+            ? `${bond.end_year} (cette année)`
+            : `${bond.end_year} (dans ${years} an${years > 1 ? 's' : ''})`,
+    ],
+
+    [
+      'Dernier coupon versé',
+      bond.last_coupon !== null
+        ? `${formatNumber(bond.last_coupon)} F le ${fullDate(bond.last_coupon_date)}`
+        : '—',
+    ],
+  ]
+  if (bond.price !== null) rows.push(['Cours (valeur d’une obligation)', `${formatNumber(bond.price)} F`])
+  if (bond.accrued_coupon !== null) rows.push(['Coupon couru', `${formatNumber(bond.accrued_coupon)} F`])
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 p-0 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bond-title"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="rounded bg-midnight px-2 py-0.5 font-mono text-xs font-bold text-sky-300">
+                {bond.code}
+              </span>
+              <Tag>{bond.issuer_type}</Tag>
+            </p>
+            <h2 id="bond-title" className="mt-2 text-xl font-semibold leading-snug text-ink">
+              {bond.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="focus-ring rounded-md border border-mist p-1.5 text-graphite hover:text-ink"
+            aria-label="Fermer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <dl className="mt-5 divide-y divide-mist rounded-lg border border-mist">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+              <dt className="text-graphite">{label}</dt>
+              <dd className="text-right font-semibold text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 text-sm leading-6 text-graphite">{ISSUER_NOTES[bond.issuer_type] ?? ''}</p>
+        {yearlyCoupon !== null ? (
+          <p className="mt-3 rounded-md bg-gold/10 p-3 text-sm leading-6 text-ink">
+            <strong>Exemple :</strong> pour une obligation de 10 000 F (valeur la plus courante), un taux de{' '}
+            {formatNumber(bond.rate)} % rapporte {formatNumber(yearlyCoupon)} F d’intérêts par an jusqu’au
+            remboursement. Certaines obligations remboursent le capital par tranches : les montants versés
+            baissent alors au fil des années.
+          </p>
+        ) : null}
+        <p className="mt-4 text-xs text-graphite">
+          Information pédagogique, sans recommandation. Source : BRVM.
+        </p>
+      </div>
+    </div>
   )
 }
 

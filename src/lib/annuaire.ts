@@ -7,6 +7,7 @@ export type ListedCompany = {
   sector: string | null
   last_price: number | null
   previous_price: number | null
+  open_price: number | null
   change: number | null
   volume: number | null
   price_date: string | null
@@ -25,6 +26,8 @@ export type ListedBond = {
   issue_date: string | null
   last_coupon_date: string | null
   last_coupon: number | null
+  price: number | null
+  accrued_coupon: number | null
 }
 
 export type InvestmentFund = {
@@ -59,7 +62,7 @@ export type Annuaire = {
 }
 
 const COMPANY_COLUMNS =
-  'symbol, name, country, sector, last_price, previous_price, change, volume, price_date'
+  'symbol, name, country, sector, last_price, previous_price, open_price, change, volume, price_date'
 
 /** Annuaire complet du marché (lecture publique). */
 export async function loadAnnuaire(): Promise<Annuaire> {
@@ -71,7 +74,7 @@ export async function loadAnnuaire(): Promise<Annuaire> {
     supabase
       .from('listed_bonds')
       .select(
-        'code, name, issuer_type, rate, start_year, end_year, issue_date, last_coupon_date, last_coupon',
+        'code, name, issuer_type, rate, start_year, end_year, issue_date, last_coupon_date, last_coupon, price, accrued_coupon',
       )
       .order('end_year', { ascending: false }),
     supabase
@@ -100,16 +103,31 @@ export async function loadAnnuaire(): Promise<Annuaire> {
 export const normalize = (value: string | null | undefined) =>
   (value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
+export type PricePoint = { session_date: string; close: number; volume: number | null }
+export type Announcement = { url: string; category: string; title: string; published_on: string | null }
+export type Dividend = {
+  id: number
+  symbol: string
+  fiscal_year: number
+  amount: number
+  payment_date: string | null
+}
+
 export type CompanyDetail = {
   company: ListedCompany
   profile: CompanyProfile | null
   reports: CompanyReport[]
+  history: PricePoint[]
+  announcements: Announcement[]
+  dividends: Dividend[]
+  /** Valeur totale échangée sur toutes les actions lors de la même séance (FCFA). */
+  marketValue: number | null
 }
 
 /** Fiche d'une société cotée : données de marché, présentation et rapports. */
 export async function loadCompany(symbol: string): Promise<CompanyDetail | null> {
   if (!isSupabaseConfigured || !supabase) return null
-  const [company, profile, reports] = await Promise.all([
+  const [company, profile, reports, history, announcements, dividends, market] = await Promise.all([
     supabase.from('listed_companies').select(COMPANY_COLUMNS).eq('symbol', symbol).maybeSingle(),
     supabase
       .from('company_profiles')
@@ -122,13 +140,45 @@ export async function loadCompany(symbol: string): Promise<CompanyDetail | null>
       .eq('symbol', symbol)
       .order('published_on', { ascending: false })
       .limit(8),
+    supabase
+      .from('company_prices')
+      .select('session_date, close, volume')
+      .eq('symbol', symbol)
+      .order('session_date', { ascending: true })
+      .limit(400),
+    supabase
+      .from('company_announcements')
+      .select('url, category, title, published_on')
+      .eq('symbol', symbol)
+      .order('published_on', { ascending: false })
+      .limit(8),
+    supabase
+      .from('company_dividends')
+      .select('id, symbol, fiscal_year, amount, payment_date')
+      .eq('symbol', symbol)
+      .order('fiscal_year', { ascending: false }),
+    supabase.from('listed_companies').select('last_price, volume, price_date'),
   ])
   if (company.error) throw new Error(company.error.message)
   if (!company.data) return null
+  const current = company.data as ListedCompany
+  const sameSession = (market.data ?? []).filter(
+    (row) => row.price_date === current.price_date && row.last_price !== null && row.volume !== null,
+  )
+  const marketValue = sameSession.length
+    ? sameSession.reduce((total, row) => total + Number(row.last_price) * Number(row.volume), 0)
+    : null
   return {
-    company: company.data as ListedCompany,
+    company: current,
     profile: (profile.data as CompanyProfile | null) ?? null,
     reports: (reports.data ?? []) as CompanyReport[],
+    history: ((history.data ?? []) as PricePoint[]).map((point) => ({
+      ...point,
+      close: Number(point.close),
+    })),
+    announcements: (announcements.data ?? []) as Announcement[],
+    dividends: ((dividends.data ?? []) as Dividend[]).map((row) => ({ ...row, amount: Number(row.amount) })),
+    marketValue,
   }
 }
 
@@ -154,5 +204,30 @@ export async function saveCompanyProfile(profile: CompanyProfile): Promise<void>
   const { error } = await supabase
     .from('company_profiles')
     .upsert({ ...profile, updated_at: new Date().toISOString() }, { onConflict: 'symbol' })
+  if (error) throw new Error(error.message)
+}
+
+export async function listDividends(symbol: string): Promise<Dividend[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('company_dividends')
+    .select('id, symbol, fiscal_year, amount, payment_date')
+    .eq('symbol', symbol)
+    .order('fiscal_year', { ascending: false })
+  if (error) throw new Error(error.message)
+  return ((data ?? []) as Dividend[]).map((row) => ({ ...row, amount: Number(row.amount) }))
+}
+
+export async function saveDividend(dividend: Omit<Dividend, 'id'>): Promise<void> {
+  if (!supabase) throw new Error('Base de données indisponible.')
+  const { error } = await supabase
+    .from('company_dividends')
+    .upsert({ ...dividend, updated_at: new Date().toISOString() }, { onConflict: 'symbol,fiscal_year' })
+  if (error) throw new Error(error.message)
+}
+
+export async function deleteDividend(id: number): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.from('company_dividends').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
