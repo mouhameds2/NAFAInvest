@@ -18,6 +18,7 @@ const footerLinks = [
     links: [
       { label: 'Académie', href: '/academie' },
       { label: 'Club privé', href: '/club' },
+      { label: 'Annuaire du marché', href: '/marches' },
       { label: 'Analyses', href: '/analyses' },
       { label: 'Portefeuilles', href: '/portefeuilles' },
       { label: 'Diagnostic investisseur', href: '/diagnostic-investisseur' },

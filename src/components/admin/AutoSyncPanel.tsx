@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, FlaskConical, Loader2, RefreshCw, Zap } fr
 import { useCallback, useEffect, useState } from 'react'
 import {
   getAutoSyncEnabled,
+  refreshDirectoryPrices,
   listSyncRuns,
   runAutoSync,
   setAutoSyncEnabled,
@@ -65,6 +66,8 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
     try {
       await setAutoSyncEnabled(!enabled)
       setEnabled(!enabled)
+      // Met à jour (ou retire) tout de suite les cours de l'annuaire « Marchés ».
+      await refreshDirectoryPrices().catch(() => undefined)
     } catch (caught) {
       setError(toFrenchError(caught))
     } finally {
@@ -99,7 +102,8 @@ export function AutoSyncPanel({ isAdmin }: { isAdmin: boolean }) {
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-graphite">
             Chaque jour ouvré à 15 h 20, 17 h 20 et 22 h 50 (heure d’Abidjan), la clôture publiée sur brvm.org
-            peut être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée.
+            peut être reprise automatiquement. Une clôture saisie par l’équipe n’est jamais écrasée. Le même
+            réglage affiche aussi le cours de chaque société dans l’annuaire « Marchés ».
           </p>
         </div>
         {isAdmin && enabled !== null ? (

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 const navItems = [
   { label: 'Accueil', href: '/' },
   { label: 'Académie', href: '/academie' },
+  { label: 'Marchés', href: '/marches' },
   { label: 'Analyses', href: '/analyses' },
   { label: 'Portefeuilles', href: '/portefeuilles' },
   { label: 'Club', href: '/club' },

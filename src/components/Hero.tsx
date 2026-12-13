@@ -2,9 +2,10 @@ import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Landmark, ShieldCheck 
 import { Link } from 'react-router-dom'
 
 const indicators = [
-  { label: 'BRVM', value: 'Actions cotées' },
-  { label: 'UEMOA', value: 'Obligations et taux' },
-  { label: 'FCFA', value: 'Portefeuilles modèles' },
+  { label: 'BRVM', value: 'Sociétés cotées', href: '/marches?onglet=actions' },
+  { label: 'UEMOA', value: 'Obligations et taux', href: '/marches?onglet=obligations' },
+  { label: 'OPCVM', value: 'Fonds FCP et SICAV', href: '/marches?onglet=opcvm' },
+  { label: 'SGI', value: 'Courtiers agréés', href: '/marches?onglet=sgi' },
 ]
 
 export function Hero() {
@@ -21,8 +22,8 @@ export function Hero() {
             Comprendre. Investir. Grandir.
           </p>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-graphite">
-            Apprenez les marchés financiers de l’UEMOA, suivez la BRVM chaque semaine et comprenez comment
-            se construit un portefeuille, à votre rythme et avec méthode.
+            Apprenez les marchés financiers de l’UEMOA, suivez la BRVM chaque semaine et comprenez comment se
+            construit un portefeuille, à votre rythme et avec méthode.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -43,12 +44,22 @@ export function Hero() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {indicators.map((item) => (
-              <div key={item.label} className="rounded-lg border border-mist bg-paper p-4">
-                <p className="text-sm font-bold text-gold-deep">{item.label}</p>
+              <Link
+                key={item.label}
+                to={item.href}
+                className="focus-ring group rounded-lg border border-mist bg-paper p-4 transition hover:border-gold hover:bg-white"
+              >
+                <p className="flex items-center justify-between text-sm font-bold text-gold-deep">
+                  {item.label}
+                  <ArrowRight
+                    className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+                </p>
                 <p className="mt-1 text-sm text-graphite">{item.value}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

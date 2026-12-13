@@ -79,3 +79,10 @@ export async function runAutoSync(dryRun: boolean): Promise<SyncTestResult> {
   }
   return data as SyncTestResult
 }
+
+/** Relit les cours de l'annuaire (ou les retire si la récupération est désactivée). */
+export async function refreshDirectoryPrices(): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.functions.invoke('sync-brvm-annuaire', { body: { mode: 'cours' } })
+  if (error) throw new Error(error.message)
+}
