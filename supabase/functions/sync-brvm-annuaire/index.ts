@@ -5,7 +5,7 @@
 // Appels acceptés : tâche planifiée (en-tête x-sync-secret) ou administrateur
 // connecté. { "dryRun": true } lit tout sans rien écrire.
 // { "mode": "cours" } : derniers cours, historique, dernières annonces (chaque soir) ;
-// mode complet (par défaut) : tout l'annuaire + rapports et annonces des sociétés.
+// mode complet (par défaut) : tout l'annuaire + rapports, annonces et dividendes.
 // Les cours ne sont enregistrés que si brvm_auto_sync est activé.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -14,7 +14,9 @@ import {
   parseBrokers,
   parseCompanies,
   parseAnnouncements,
+  parseDividends,
   parseFunds,
+  mergeDividends,
   parseReports,
   parseSectorSymbols,
   parseUpdateDate,
@@ -31,6 +33,21 @@ const ANNOUNCEMENT_TYPES: Record<string, string> = {
   'changements-de-dirigeants': 'Dirigeants',
   'notations-financieres': 'Notation',
   'franchissements-de-seuil': 'Actionnariat',
+}
+
+/** Avis de paiement de dividendes (les plus récents d'abord). */
+async function dividends(pages: number) {
+  const rows = []
+  for (let index = 0; index < pages; index++) {
+    try {
+      const found = parseDividends(await page(`/esv/paiement-de-dividendes?page=${index}`))
+      if (!found.length) break
+      rows.push(...found)
+    } catch {
+      break
+    }
+  }
+  return mergeDividends(rows)
 }
 
 async function announcements(pages: number): Promise<Announcement[]> {
@@ -241,7 +258,8 @@ Deno.serve(async (req) => {
 
     if (quick) {
       const news = await announcements(1)
-      const summary = `cours ${withPrices ? `du ${priceDate}` : 'non publiés (récupération désactivée)'}, ${news.length} annonces`
+      const payouts = await dividends(1)
+      const summary = `cours ${withPrices ? `du ${priceDate}` : 'non publiés (récupération désactivée)'}, ${news.length} annonces, ${payouts.length} dividendes`
       if (body.dryRun)
         return json({
           status: 'test',
@@ -278,6 +296,7 @@ Deno.serve(async (req) => {
       await upsertAll('listed_bonds', bonds, 'code')
       await upsertAll('company_prices', history, 'symbol,session_date')
       await upsertAll('company_announcements', news, 'url')
+      await upsertAll('company_dividends', payouts, 'symbol,fiscal_year')
       await log('publie', `Annuaire (cours) : ${summary}.`)
       return json({ status: 'publie', summary })
     }
@@ -321,7 +340,8 @@ Deno.serve(async (req) => {
     }
 
     const news = await announcements(3)
-    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI, ${reports.length} rapports, ${news.length} annonces`
+    const payouts = await dividends(50)
+    const summary = `${companies.length} sociétés, ${bonds.length} obligations, ${funds.length} OPCVM, ${brokers.length} SGI, ${reports.length} rapports, ${news.length} annonces, ${payouts.length} dividendes`
     if (body.dryRun) {
       return json({
         status: 'test',
@@ -344,6 +364,7 @@ Deno.serve(async (req) => {
     await replaceAll('company_reports', reports, 'url', 20)
     await upsertAll('company_prices', history, 'symbol,session_date')
     await upsertAll('company_announcements', news, 'url')
+    await upsertAll('company_dividends', payouts, 'symbol,fiscal_year')
 
     await log('publie', `Annuaire mis à jour : ${summary}.`)
     return json({ status: 'publie', summary })

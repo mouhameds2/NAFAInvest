@@ -111,6 +111,11 @@ export type Dividend = {
   fiscal_year: number
   amount: number
   payment_date: string | null
+  /** Date de détachement : il faut détenir l'action la veille pour toucher le dividende. */
+  ex_date?: string | null
+  /** Avis officiel de paiement publié par la BRVM (PDF). */
+  notice_url?: string | null
+  source?: 'manuel' | 'brvm'
 }
 
 export type CompanyDetail = {
@@ -154,7 +159,7 @@ export async function loadCompany(symbol: string): Promise<CompanyDetail | null>
       .limit(8),
     supabase
       .from('company_dividends')
-      .select('id, symbol, fiscal_year, amount, payment_date')
+      .select('id, symbol, fiscal_year, amount, payment_date, ex_date, notice_url, source')
       .eq('symbol', symbol)
       .order('fiscal_year', { ascending: false }),
     supabase.from('listed_companies').select('last_price, volume, price_date'),
@@ -211,7 +216,7 @@ export async function listDividends(symbol: string): Promise<Dividend[]> {
   if (!supabase) return []
   const { data, error } = await supabase
     .from('company_dividends')
-    .select('id, symbol, fiscal_year, amount, payment_date')
+    .select('id, symbol, fiscal_year, amount, payment_date, ex_date, notice_url, source')
     .eq('symbol', symbol)
     .order('fiscal_year', { ascending: false })
   if (error) throw new Error(error.message)

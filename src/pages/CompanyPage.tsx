@@ -274,6 +274,19 @@ export function CompanyPage() {
                             {upcoming ? (
                               <span className="ml-1 text-xs font-semibold text-gold-deep">à venir</span>
                             ) : null}
+                            {dividend.ex_date ? (
+                              <span className="block text-xs">détachement le {dateFr(dividend.ex_date)}</span>
+                            ) : null}
+                            {dividend.notice_url ? (
+                              <a
+                                href={dividend.notice_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="focus-ring block text-xs font-semibold text-gold-deep underline-offset-2 hover:underline"
+                              >
+                                Avis officiel (PDF)
+                              </a>
+                            ) : null}
                           </td>
                           {company.last_price ? (
                             <td className="py-2 text-right text-graphite">
@@ -292,7 +305,9 @@ export function CompanyPage() {
               )}
               {dividends.length && company.last_price ? (
                 <p className="mt-2 text-xs text-graphite">
-                  * Dividende rapporté au dernier cours de clôture.
+                  * Dividende net rapporté au dernier cours de clôture. Pour toucher un dividende, il faut
+                  détenir l’action avant sa date de détachement. Source : avis de paiement publiés par la
+                  BRVM.
                 </p>
               ) : null}
             </article>

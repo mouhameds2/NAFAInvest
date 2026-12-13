@@ -193,8 +193,9 @@ export function CompanyProfilesEditor() {
       <fieldset className="mt-6 border-t border-mist pt-5">
         <legend className="text-sm font-semibold text-ink">Dividendes de {symbol}</legend>
         <p className="mt-1 text-xs text-graphite">
-          Montant net par action et date de paiement, d’après le communiqué de la société ou le Bulletin
-          officiel de la cote. Le même exercice saisi deux fois est corrigé.
+          Les dividendes publiés par la BRVM (avis de paiement) sont importés automatiquement chaque soir.
+          Saisissez ici ceux qui manquent : montant net par action et date de paiement. Le même exercice saisi
+          deux fois est corrigé.
         </p>
         {dividends.length ? (
           <ul className="mt-3 divide-y divide-mist rounded-md border border-mist text-sm">
@@ -205,6 +206,11 @@ export function CompanyProfilesEditor() {
                   {dividend.payment_date
                     ? ` · payé le ${new Date(`${dividend.payment_date}T12:00:00`).toLocaleDateString('fr-FR')}`
                     : ''}
+                  {dividend.source === 'brvm' ? (
+                    <span className="ml-2 rounded bg-mist px-1.5 py-0.5 text-xs text-graphite">
+                      avis BRVM
+                    </span>
+                  ) : null}
                 </span>
                 <button
                   type="button"

@@ -33,6 +33,15 @@ export type Announcement = {
   title: string
   published_on: string | null
 }
+export type DividendRow = {
+  symbol: string
+  fiscal_year: number
+  amount: number
+  payment_date: string | null
+  ex_date: string | null
+  notice_url: string | null
+  source: 'brvm'
+}
 export type Fund = {
   name: string
   fund_type: string
@@ -370,4 +379,56 @@ export function parseAnnouncements(html: string, category: string): Announcement
     })
   }
   return announcements
+}
+
+/** « 27 octobre 2026 » → 2026-10-27. */
+function frenchDate(value: string): string | null {
+  const text = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+  const match = text.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/)
+  const month = match ? MONTHS[match[2]] : undefined
+  return match && month ? `${match[3]}-${month}-${match[1].padStart(2, '0')}` : null
+}
+
+/**
+ * Avis de paiement de dividendes (actions seulement) :
+ * émetteur | obligation | action | exercice | paiement | ex-dividende | montant net | avis.
+ */
+export function parseDividends(html: string): DividendRow[] {
+  const rows: DividendRow[] = []
+  for (const row of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => clean(cell[1]))
+    if (cells.length < 7) continue
+    const [issuer, bond, , year, payment, exDate, amount] = cells
+    const symbol = ISSUER_SYMBOLS[issuer.toUpperCase()]
+    const value = toNumber(amount.replace(/FCFA/i, ''))
+    if (!symbol || bond || !/^\d{4}$/.test(year) || !value) continue
+    const link = row[1].match(/<a href="([^"]+\.pdf)"/i)
+    rows.push({
+      symbol,
+      fiscal_year: Number(year),
+      amount: value,
+      payment_date: frenchDate(payment),
+      ex_date: frenchDate(exDate),
+      notice_url: link ? (link[1].startsWith('http') ? link[1] : `https://www.brvm.org${link[1]}`) : null,
+      source: 'brvm',
+    })
+  }
+  return rows
+}
+
+/**
+ * Une ligne par société et par exercice : on garde l'avis le plus récent (la
+ * page est triée du plus récent au plus ancien), ce qui écarte les avis
+ * remplacés (« annule et remplace »).
+ */
+export function mergeDividends(rows: DividendRow[]): DividendRow[] {
+  const merged = new Map<string, DividendRow>()
+  for (const row of rows) {
+    const key = `${row.symbol}|${row.fiscal_year}`
+    if (!merged.has(key)) merged.set(key, row)
+  }
+  return [...merged.values()]
 }
