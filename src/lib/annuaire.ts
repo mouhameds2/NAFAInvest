@@ -116,6 +116,10 @@ export type Dividend = {
   /** Avis officiel de paiement publié par la BRVM (PDF). */
   notice_url?: string | null
   source?: 'manuel' | 'brvm'
+  /** Montant ramené à l'action d'aujourd'hui après un fractionnement (sinon = amount). */
+  adjusted_amount?: number
+  /** Nombre d'actions d'aujourd'hui pour une action de l'époque (1 si aucun fractionnement). */
+  split_ratio?: number
 }
 
 export type CompanyDetail = {
@@ -132,7 +136,7 @@ export type CompanyDetail = {
 /** Fiche d'une société cotée : données de marché, présentation et rapports. */
 export async function loadCompany(symbol: string): Promise<CompanyDetail | null> {
   if (!isSupabaseConfigured || !supabase) return null
-  const [company, profile, reports, history, announcements, dividends, market] = await Promise.all([
+  const [company, profile, reports, history, announcements, dividends, market, splits] = await Promise.all([
     supabase.from('listed_companies').select(COMPANY_COLUMNS).eq('symbol', symbol).maybeSingle(),
     supabase
       .from('company_profiles')
@@ -163,6 +167,7 @@ export async function loadCompany(symbol: string): Promise<CompanyDetail | null>
       .eq('symbol', symbol)
       .order('fiscal_year', { ascending: false }),
     supabase.from('listed_companies').select('last_price, volume, price_date'),
+    supabase.from('company_splits').select('effective_date, ratio').eq('symbol', symbol),
   ])
   if (company.error) throw new Error(company.error.message)
   if (!company.data) return null
@@ -182,7 +187,17 @@ export async function loadCompany(symbol: string): Promise<CompanyDetail | null>
       close: Number(point.close),
     })),
     announcements: (announcements.data ?? []) as Announcement[],
-    dividends: ((dividends.data ?? []) as Dividend[]).map((row) => ({ ...row, amount: Number(row.amount) })),
+    dividends: ((dividends.data ?? []) as Dividend[]).map((row) => {
+      const amount = Number(row.amount)
+      // Dividende versé avant un fractionnement : on le ramène à l'action d'aujourd'hui.
+      const reference = row.ex_date ?? row.payment_date
+      const ratio = reference
+        ? (splits.data ?? [])
+            .filter((split) => split.effective_date > reference)
+            .reduce((total, split) => total * Number(split.ratio), 1)
+        : 1
+      return { ...row, amount, split_ratio: ratio, adjusted_amount: amount / ratio }
+    }),
     marketValue,
   }
 }

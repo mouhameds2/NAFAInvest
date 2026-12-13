@@ -44,6 +44,12 @@ const dateFr = (iso: string | null) =>
     : ''
 
 /** Fiche d'une société cotée : dernier cours, présentation, site, rapports publiés. */
+/** Rendement du dividende ; masqué s'il est invraisemblable (fractionnement non connu). */
+function yieldText(amount: number, price: number): string {
+  const value = Math.round((amount / price) * 1000) / 10
+  return value > 25 ? '—' : `${value.toLocaleString('fr-FR')} %`
+}
+
 export function CompanyPage() {
   const { symbol = '' } = useParams()
   const [detail, setDetail] = useState<CompanyDetail | null | undefined>(undefined)
@@ -268,7 +274,18 @@ export function CompanyPage() {
                       return (
                         <tr key={dividend.id} className={upcoming ? 'bg-gold/10' : ''}>
                           <td className="py-2 font-semibold text-ink">{dividend.fiscal_year}</td>
-                          <td className="py-2 text-right text-ink">{formatNumber(dividend.amount)} F</td>
+                          <td className="py-2 text-right text-ink">
+                            {formatNumber(dividend.amount)} F
+                            {dividend.split_ratio && dividend.split_ratio > 1 ? (
+                              <span className="block text-xs text-graphite">
+                                soit{' '}
+                                {formatNumber(
+                                  Math.round((dividend.adjusted_amount ?? dividend.amount) * 100) / 100,
+                                )}{' '}
+                                F par action actuelle†
+                              </span>
+                            ) : null}
+                          </td>
                           <td className="py-2 text-right text-graphite">
                             {dividend.payment_date ? dateFr(dividend.payment_date) : '—'}
                             {upcoming ? (
@@ -290,7 +307,7 @@ export function CompanyPage() {
                           </td>
                           {company.last_price ? (
                             <td className="py-2 text-right text-graphite">
-                              {formatNumber(Math.round((dividend.amount / company.last_price) * 1000) / 10)} %
+                              {yieldText(dividend.adjusted_amount ?? dividend.amount, company.last_price)}
                             </td>
                           ) : null}
                         </tr>
@@ -303,6 +320,12 @@ export function CompanyPage() {
                   Les dividendes de cette société seront bientôt renseignés.
                 </p>
               )}
+              {dividends.some((dividend) => (dividend.split_ratio ?? 1) > 1) ? (
+                <p className="mt-2 text-xs text-graphite">
+                  † L’action a été fractionnée depuis : une action de l’époque correspond aujourd’hui à
+                  plusieurs actions. Le montant est ramené à l’action actuelle pour comparer avec le cours.
+                </p>
+              ) : null}
               {dividends.length && company.last_price ? (
                 <p className="mt-2 text-xs text-graphite">
                   * Dividende net rapporté au dernier cours de clôture. Pour toucher un dividende, il faut
