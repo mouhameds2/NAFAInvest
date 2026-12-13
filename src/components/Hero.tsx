@@ -67,7 +67,12 @@ export function Hero() {
         <div className="rounded-lg border border-mist bg-paper p-4 shadow-soft">
           <div className="rounded-lg border border-mist bg-white p-5">
             <img
-              src="/logo-nafa-invest.png"
+              src="/logo-nafa-invest-768.webp"
+              srcSet="/logo-nafa-invest-256.webp 256w, /logo-nafa-invest-768.webp 768w"
+              sizes="(min-width: 640px) 384px, 90vw"
+              width={384}
+              height={384}
+              decoding="async"
               alt="Identité visuelle NAFA Invest"
               className="mx-auto aspect-square w-full max-w-sm rounded-md object-contain"
             />

@@ -58,7 +58,9 @@ export function ElitePage() {
           <div className="rounded-lg border border-white/10 bg-white/[0.04] p-6 shadow-soft">
             <div className="rounded-lg border border-gold/30 bg-[#08111f] p-6">
               <img
-                src="/logo-nafa-invest.png"
+                src="/logo-nafa-invest-128.webp"
+                width={64}
+                height={64}
                 alt="NAFA Invest"
                 className="h-16 w-16 rounded-md object-contain"
               />

@@ -78,3 +78,12 @@
     animation: none;
   }
 }
+
+/* iPhone : Safari zoome sur un champ dont le texte fait moins de 16 px. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

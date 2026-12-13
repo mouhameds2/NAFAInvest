@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { GlobalDiagnosticCta } from './components/GlobalDiagnosticCta'
@@ -6,43 +7,85 @@ import { ScrollToTop } from './components/ScrollToTop'
 import { Header } from './components/Header'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
-import { DashboardLayout } from './layouts/DashboardLayout'
-import { AdminPage } from './pages/admin/AdminPage'
 import { STAFF_ROLES } from './lib/roles'
-import { AboutPage } from './pages/AboutPage'
-import { AcademyPage } from './pages/AcademyPage'
-import { AiToolsPage } from './pages/AiToolsPage'
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
-import { LoginPage } from './pages/auth/LoginPage'
-import { RegisterPage } from './pages/auth/RegisterPage'
-import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
-import { ClubPage } from './pages/ClubPage'
-import { ContactPage } from './pages/ContactPage'
-import { CreditLombardAcademyPage } from './pages/CreditLombardAcademyPage'
-import { AssistantAIPage } from './pages/dashboard/AssistantAIPage'
-import { DashboardPage } from './pages/dashboard/DashboardPage'
-import { DiagnosticPage } from './pages/dashboard/DiagnosticPage'
-import { EliteDashboardPage } from './pages/dashboard/EliteDashboardPage'
-import { PortfolioDashboardPage } from './pages/dashboard/PortfolioDashboardPage'
-import { SubscriptionPage } from './pages/dashboard/SubscriptionPage'
-import { DiagnosticInvestorPage } from './pages/DiagnosticInvestorPage'
-import { ElitePage } from './pages/ElitePage'
-import { EventsPage } from './pages/EventsPage'
 import { HomePage } from './pages/HomePage'
-import { CompanyPage } from './pages/CompanyPage'
-import { MarketDirectoryPage } from './pages/MarketDirectoryPage'
-import { MarketPage } from './pages/MarketPage'
-import { MediaPage } from './pages/MediaPage'
-import { MemberPage } from './pages/MemberPage'
-import { MethodologyPage } from './pages/MethodologyPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PaymentCancelPage } from './pages/payment/PaymentCancelPage'
-import { PaymentSuccessPage } from './pages/payment/PaymentSuccessPage'
-import { PortfoliosPage } from './pages/PortfoliosPage'
-import { PremiumCaseLibraryPage } from './pages/PremiumCaseLibraryPage'
-import { PricingPage } from './pages/PricingPage'
-import { PrivateEquityAcademyPage } from './pages/PrivateEquityAcademyPage'
-import { SecurityCompliancePage } from './pages/SecurityCompliancePage'
+
+// Pages chargées à la demande : le premier chargement ne contient que l'accueil.
+const DashboardLayout = lazy(() =>
+  import('./layouts/DashboardLayout').then((m) => ({ default: m.DashboardLayout })),
+)
+const AdminPage = lazy(() => import('./pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
+const AcademyPage = lazy(() => import('./pages/AcademyPage').then((m) => ({ default: m.AcademyPage })))
+const AiToolsPage = lazy(() => import('./pages/AiToolsPage').then((m) => ({ default: m.AiToolsPage })))
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
+)
+const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })))
+const RegisterPage = lazy(() =>
+  import('./pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('./pages/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+)
+const ClubPage = lazy(() => import('./pages/ClubPage').then((m) => ({ default: m.ClubPage })))
+const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })))
+const CreditLombardAcademyPage = lazy(() =>
+  import('./pages/CreditLombardAcademyPage').then((m) => ({ default: m.CreditLombardAcademyPage })),
+)
+const AssistantAIPage = lazy(() =>
+  import('./pages/dashboard/AssistantAIPage').then((m) => ({ default: m.AssistantAIPage })),
+)
+const DashboardPage = lazy(() =>
+  import('./pages/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
+const DiagnosticPage = lazy(() =>
+  import('./pages/dashboard/DiagnosticPage').then((m) => ({ default: m.DiagnosticPage })),
+)
+const EliteDashboardPage = lazy(() =>
+  import('./pages/dashboard/EliteDashboardPage').then((m) => ({ default: m.EliteDashboardPage })),
+)
+const PortfolioDashboardPage = lazy(() =>
+  import('./pages/dashboard/PortfolioDashboardPage').then((m) => ({ default: m.PortfolioDashboardPage })),
+)
+const SubscriptionPage = lazy(() =>
+  import('./pages/dashboard/SubscriptionPage').then((m) => ({ default: m.SubscriptionPage })),
+)
+const DiagnosticInvestorPage = lazy(() =>
+  import('./pages/DiagnosticInvestorPage').then((m) => ({ default: m.DiagnosticInvestorPage })),
+)
+const ElitePage = lazy(() => import('./pages/ElitePage').then((m) => ({ default: m.ElitePage })))
+const EventsPage = lazy(() => import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })))
+const CompanyPage = lazy(() => import('./pages/CompanyPage').then((m) => ({ default: m.CompanyPage })))
+const MarketDirectoryPage = lazy(() =>
+  import('./pages/MarketDirectoryPage').then((m) => ({ default: m.MarketDirectoryPage })),
+)
+const MarketPage = lazy(() => import('./pages/MarketPage').then((m) => ({ default: m.MarketPage })))
+const MediaPage = lazy(() => import('./pages/MediaPage').then((m) => ({ default: m.MediaPage })))
+const MemberPage = lazy(() => import('./pages/MemberPage').then((m) => ({ default: m.MemberPage })))
+const MethodologyPage = lazy(() =>
+  import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage })),
+)
+const PaymentCancelPage = lazy(() =>
+  import('./pages/payment/PaymentCancelPage').then((m) => ({ default: m.PaymentCancelPage })),
+)
+const PaymentSuccessPage = lazy(() =>
+  import('./pages/payment/PaymentSuccessPage').then((m) => ({ default: m.PaymentSuccessPage })),
+)
+const PortfoliosPage = lazy(() =>
+  import('./pages/PortfoliosPage').then((m) => ({ default: m.PortfoliosPage })),
+)
+const PremiumCaseLibraryPage = lazy(() =>
+  import('./pages/PremiumCaseLibraryPage').then((m) => ({ default: m.PremiumCaseLibraryPage })),
+)
+const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })))
+const PrivateEquityAcademyPage = lazy(() =>
+  import('./pages/PrivateEquityAcademyPage').then((m) => ({ default: m.PrivateEquityAcademyPage })),
+)
+const SecurityCompliancePage = lazy(() =>
+  import('./pages/SecurityCompliancePage').then((m) => ({ default: m.SecurityCompliancePage })),
+)
 
 function App() {
   return (
@@ -54,61 +97,63 @@ function App() {
           <ScrollToTop />
           <GlobalDiagnosticCta />
           <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/academie" element={<AcademyPage />} />
-              <Route path="/club" element={<ClubPage />} />
-              <Route path="/analyses" element={<MarketPage />} />
-              <Route path="/marches" element={<MarketDirectoryPage />} />
-              <Route path="/marches/actions/:symbol" element={<CompanyPage />} />
-              <Route path="/portefeuilles" element={<PortfoliosPage />} />
-              <Route path="/assistant-ia" element={<AiToolsPage />} />
-              <Route path="/private-equity-academy" element={<PrivateEquityAcademyPage />} />
-              <Route path="/credit-lombard-academy" element={<CreditLombardAcademyPage />} />
-              <Route path="/cas-pedagogiques" element={<PremiumCaseLibraryPage />} />
-              <Route path="/elite" element={<ElitePage />} />
-              <Route path="/abonnements" element={<PricingPage />} />
-              <Route path="/conferences" element={<EventsPage />} />
-              <Route path="/medias" element={<MediaPage />} />
-              <Route path="/a-propos" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/diagnostic-investisseur" element={<DiagnosticInvestorPage />} />
-              <Route path="/methodologie" element={<MethodologyPage />} />
-              <Route path="/securite-conformite" element={<SecurityCompliancePage />} />
-              <Route path="/espace-membre" element={<MemberPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/payment/success" element={<PaymentSuccessPage />} />
-              <Route path="/payment/cancel" element={<PaymentCancelPage />} />
+            <Suspense fallback={<p className="px-4 py-16 text-center text-sm text-graphite">Chargement…</p>}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/academie" element={<AcademyPage />} />
+                <Route path="/club" element={<ClubPage />} />
+                <Route path="/analyses" element={<MarketPage />} />
+                <Route path="/marches" element={<MarketDirectoryPage />} />
+                <Route path="/marches/actions/:symbol" element={<CompanyPage />} />
+                <Route path="/portefeuilles" element={<PortfoliosPage />} />
+                <Route path="/assistant-ia" element={<AiToolsPage />} />
+                <Route path="/private-equity-academy" element={<PrivateEquityAcademyPage />} />
+                <Route path="/credit-lombard-academy" element={<CreditLombardAcademyPage />} />
+                <Route path="/cas-pedagogiques" element={<PremiumCaseLibraryPage />} />
+                <Route path="/elite" element={<ElitePage />} />
+                <Route path="/abonnements" element={<PricingPage />} />
+                <Route path="/conferences" element={<EventsPage />} />
+                <Route path="/medias" element={<MediaPage />} />
+                <Route path="/a-propos" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/diagnostic-investisseur" element={<DiagnosticInvestorPage />} />
+                <Route path="/methodologie" element={<MethodologyPage />} />
+                <Route path="/securite-conformite" element={<SecurityCompliancePage />} />
+                <Route path="/espace-membre" element={<MemberPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/payment/success" element={<PaymentSuccessPage />} />
+                <Route path="/payment/cancel" element={<PaymentCancelPage />} />
 
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<DashboardPage />} />
-                <Route path="diagnostic" element={<DiagnosticPage />} />
-                <Route path="assistant-ia" element={<AssistantAIPage />} />
-                <Route path="abonnement" element={<SubscriptionPage />} />
-                <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
-                <Route path="elite" element={<EliteDashboardPage />} />
-              </Route>
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <DashboardLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route index element={<DashboardPage />} />
+                  <Route path="diagnostic" element={<DiagnosticPage />} />
+                  <Route path="assistant-ia" element={<AssistantAIPage />} />
+                  <Route path="abonnement" element={<SubscriptionPage />} />
+                  <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
+                  <Route path="elite" element={<EliteDashboardPage />} />
+                </Route>
 
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute requiredRole={STAFF_ROLES}>
-                    <AdminPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute requiredRole={STAFF_ROLES}>
+                      <AdminPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
         </div>

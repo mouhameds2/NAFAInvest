@@ -141,7 +141,10 @@ export function Header() {
             aria-hidden={loading}
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            {profile ? 'Mon espace' : 'Connexion'}
+            {/* Très petits écrans (< 380 px) : icône seule, le libellé reste lu par les lecteurs d'écran. */}
+            <span className="max-[379px]:sr-only whitespace-nowrap">
+              {profile ? 'Mon espace' : 'Connexion'}
+            </span>
           </Link>
         </div>
 
