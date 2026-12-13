@@ -158,12 +158,19 @@ export function CompanyPage() {
           <div className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8">
             <article className="rounded-lg border border-mist bg-white p-6 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-wide text-graphite">Historique du cours</h2>
-              <div className="mt-3">
-                <PriceChart points={history} />
-              </div>
-              {history.length < 20 ? (
+              {history.length > 1 ? (
+                <div className="mt-3">
+                  <PriceChart points={history} />
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-graphite">
+                  La courbe apparaîtra dès la prochaine séance : NAFA Invest enregistre le cours de clôture de
+                  chaque séance depuis le {dateFr(history[0].session_date)}.
+                </p>
+              )}
+              {history.length > 1 && history.length < 20 ? (
                 <p className="mt-2 text-xs text-graphite">
-                  L’historique se construit séance après séance depuis le {dateFr(history[0].session_date)}.
+                  Historique enregistré depuis le {dateFr(history[0].session_date)}.
                 </p>
               ) : null}
             </article>
