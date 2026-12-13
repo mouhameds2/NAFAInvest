@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { FounderSection } from '../components/FounderSection'
 import { Hero } from '../components/Hero'
 import { SectionHeader } from '../components/SectionHeader'
@@ -57,7 +58,7 @@ const audiences = [
     title: 'Diaspora africaine',
     text: 'Comprendre comment investir sur la BRVM depuis l’étranger : passer par une SGI, gérer les transferts et le change, suivre ses placements à distance.',
     href: '/diagnostic-investisseur',
-    linkLabel: 'Faire mon diagnostic',
+    linkLabel: 'Mon diagnostic investisseur',
   },
 ]
 
@@ -129,41 +130,45 @@ const trustSignals = [
 ]
 
 export function HomePage() {
+  const { hasDiagnostic } = useAuth()
   return (
     <>
       <Hero />
 
-      <section className="border-y border-gold/30 bg-ink text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-semibold uppercase text-gold">Commencez en 3 minutes</p>
-            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
-              Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
-            </h2>
-            <p className="mt-4 text-sm leading-6 text-mist">
-              Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez
-              un profil et les contenus à lire en priorité.
-            </p>
+      {/* Invitation au diagnostic : masquée quand le membre l'a déjà fait. */}
+      {hasDiagnostic ? null : (
+        <section className="border-y border-gold/30 bg-ink text-white">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
+            <div>
+              <p className="text-sm font-semibold uppercase text-gold">Commencez en 3 minutes</p>
+              <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
+                Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-mist">
+                Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez
+                un profil et les contenus à lire en priorité.
+              </p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-5">
+              <ul className="grid gap-3">
+                {quickStartSteps.map((step) => (
+                  <li key={step} className="flex items-center gap-3 text-sm font-semibold text-white">
+                    <CheckCircle2 className="h-5 w-5 flex-none text-gold" aria-hidden="true" />
+                    {step}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/diagnostic-investisseur"
+                className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+              >
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                Faire mon diagnostic investisseur
+              </Link>
+            </div>
           </div>
-          <div className="rounded-lg border border-white/10 bg-white/5 p-5">
-            <ul className="grid gap-3">
-              {quickStartSteps.map((step) => (
-                <li key={step} className="flex items-center gap-3 text-sm font-semibold text-white">
-                  <CheckCircle2 className="h-5 w-5 flex-none text-gold" aria-hidden="true" />
-                  {step}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/diagnostic-investisseur"
-              className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
-            >
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Faire mon diagnostic investisseur
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <WeeklyMarketSnapshot />
 
@@ -268,30 +273,32 @@ export function HomePage() {
 
       <FounderSection />
 
-      <section className="bg-ink text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <p className="text-sm font-semibold text-gold">Diagnostic investisseur</p>
-            <h2 className="mt-3 text-3xl font-semibold">
-              Commencez par clarifier votre profil et votre parcours.
-            </h2>
+      {hasDiagnostic ? null : (
+        <section className="bg-ink text-white">
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+            <div>
+              <p className="text-sm font-semibold text-gold">Diagnostic investisseur</p>
+              <h2 className="mt-3 text-3xl font-semibold">
+                Commencez par clarifier votre profil et votre parcours.
+              </h2>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/diagnostic-investisseur"
+                className="focus-ring inline-flex h-12 items-center justify-center rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+              >
+                Faire mon diagnostic investisseur
+              </Link>
+              <Link
+                to="/contact"
+                className="focus-ring inline-flex h-12 items-center justify-center rounded-md border border-white/25 px-6 font-semibold text-white transition hover:border-gold"
+              >
+                Rejoindre la liste d’attente
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              to="/diagnostic-investisseur"
-              className="focus-ring inline-flex h-12 items-center justify-center rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
-            >
-              Faire mon diagnostic investisseur
-            </Link>
-            <Link
-              to="/contact"
-              className="focus-ring inline-flex h-12 items-center justify-center rounded-md border border-white/25 px-6 font-semibold text-white transition hover:border-gold"
-            >
-              Rejoindre la liste d’attente
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }

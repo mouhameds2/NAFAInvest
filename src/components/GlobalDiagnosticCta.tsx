@@ -1,6 +1,7 @@
 import { ClipboardCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 /**
  * Bouton flottant « Faire mon diagnostic » (mobile uniquement).
@@ -9,6 +10,7 @@ import { Link, useLocation } from 'react-router-dom'
  */
 export function GlobalDiagnosticCta() {
   const location = useLocation()
+  const { hasDiagnostic } = useAuth()
   const isHome = location.pathname === '/'
   const [pastHero, setPastHero] = useState(false)
 
@@ -24,6 +26,8 @@ export function GlobalDiagnosticCta() {
   }, [isHome])
 
   const hidden =
+    // Diagnostic déjà fait : inutile de le proposer à nouveau.
+    hasDiagnostic ||
     location.pathname.startsWith('/dashboard') ||
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/login') ||

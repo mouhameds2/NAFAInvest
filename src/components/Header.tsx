@@ -60,7 +60,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const location = useLocation()
-  const { profile, signOut, loading } = useAuth()
+  const { profile, signOut, loading, hasDiagnostic } = useAuth()
 
   const resourcesRef = useRef<HTMLDivElement>(null)
 
@@ -148,8 +148,10 @@ export function Header() {
           >
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             {/* Avec le menu complet (écrans larges), libellé court pour tenir sur une ligne. */}
-            <span className="hidden 2xl:inline">Mon diagnostic</span>
-            <span className="2xl:hidden">Faire mon diagnostic investisseur</span>
+            <span className="hidden 2xl:inline">{hasDiagnostic ? 'Mon profil' : 'Mon diagnostic'}</span>
+            <span className="2xl:hidden">
+              {hasDiagnostic ? 'Mon profil investisseur' : 'Faire mon diagnostic investisseur'}
+            </span>
           </Link>
           {/* Pendant la vérification de la session, on réserve la place sans afficher
               « Connexion » à un membre déjà connecté. */}
@@ -259,7 +261,7 @@ export function Header() {
               className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink"
             >
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Faire mon diagnostic investisseur
+              {hasDiagnostic ? 'Mon profil investisseur' : 'Faire mon diagnostic investisseur'}
             </Link>
             <Link
               to="/abonnements"

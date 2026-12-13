@@ -1,5 +1,6 @@
 import { ArrowRight, BarChart3, BookOpen, ClipboardCheck, Landmark, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const indicators = [
   { label: 'BRVM', value: 'Sociétés cotées', href: '/marches?onglet=actions' },
@@ -9,6 +10,7 @@ const indicators = [
 ]
 
 export function Hero() {
+  const { hasDiagnostic } = useAuth()
   return (
     <section className="bg-white">
       <div className="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
@@ -32,7 +34,7 @@ export function Hero() {
               className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight"
             >
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Faire mon diagnostic investisseur
+              {hasDiagnostic ? 'Voir mon profil investisseur' : 'Faire mon diagnostic investisseur'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
