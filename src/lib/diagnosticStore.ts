@@ -1,5 +1,5 @@
 import { updateProfileFromDiagnostic } from './auth'
-import { computeDiagnostic, type DiagnosticAnswers, type DiagnosticResult } from './diagnostic'
+import { computeDiagnostic, SMALL_START, type DiagnosticAnswers, type DiagnosticResult } from './diagnostic'
 import { getInvestorDiagnostics, saveInvestorDiagnostic, type InvestorDiagnosticRecord } from './supabase'
 
 /** Enregistre un diagnostic pour le membre et met à jour son profil (niveau, profil de risque). */
@@ -33,7 +33,8 @@ export async function getLatestAnswers(userId: string): Promise<DiagnosticAnswer
   const [latest] = await getInvestorDiagnostics(userId)
   if (!latest) return null
   return {
-    startingAmount: latest.starting_amount,
+    // Ancien libellé (« 50 000 FCFA ») remplacé par « Moins de 100 000 FCFA ».
+    startingAmount: latest.starting_amount === '50 000 FCFA' ? SMALL_START : latest.starting_amount,
     monthlyAmount: latest.monthly_amount ?? '',
     horizon: latest.horizon,
     knowledgeLevel: latest.knowledge_level,

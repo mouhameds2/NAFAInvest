@@ -3,8 +3,9 @@
 // Le résultat est pédagogique : il oriente vers des contenus et un portefeuille
 // modèle à étudier, il ne constitue pas un conseil en investissement.
 
+export const SMALL_START = 'Moins de 100 000 FCFA'
 export const STARTING_AMOUNTS = [
-  '50 000 FCFA',
+  SMALL_START,
   '100 000 à 500 000 FCFA',
   '500 000 à 2 000 000 FCFA',
   'Plus de 2 000 000 FCFA',
@@ -116,7 +117,7 @@ export function describeSituation(answers: DiagnosticAnswers): string {
   const horizon = HORIZON_PHRASES[answers.horizon] ?? answers.horizon
   const risk = RISK_PHRASES[answers.riskTolerance] ?? answers.riskTolerance
   const objective = OBJECTIVE_PHRASES[answers.objective] ?? answers.objective
-  const startingAmount = answers.startingAmount.replace(/^Plus/, 'plus')
+  const startingAmount = answers.startingAmount.replace(/^Plus/, 'plus').replace(/^Moins/, 'moins')
   const amount = startingAmount ? `, un capital de départ de ${startingAmount}` : ''
   return `Avec ${horizon}${amount}, ${risk} et l’objectif de ${objective}.`
 }
@@ -210,9 +211,9 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
       'En tant que débutant, commencez par les bases avant une stratégie dynamique : le profil est limité à « équilibré ».',
     )
   }
-  if (answers.startingAmount === '50 000 FCFA' && answers.monthlyAmount === '0 FCFA') {
+  if (answers.startingAmount === SMALL_START && answers.monthlyAmount === '0 FCFA') {
     warnings.push(
-      'Avec 50 000 FCFA et sans versements réguliers, la diversification sera limitée : les OPCVM permettent de répartir un petit montant sur plusieurs titres.',
+      'Avec moins de 100 000 FCFA et sans versements réguliers, la diversification sera limitée : les OPCVM permettent de répartir un petit montant sur plusieurs titres.',
     )
   }
 
@@ -222,7 +223,7 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
   let portfolio: string
   if (profile === 'prudent') {
     portfolio =
-      beginner && answers.startingAmount === '50 000 FCFA' ? 'Portefeuille Débutant' : 'Portefeuille Défensif'
+      beginner && answers.startingAmount === SMALL_START ? 'Portefeuille Débutant' : 'Portefeuille Défensif'
   } else if (profile === 'équilibré') {
     portfolio =
       answers.objective === 'Recevoir des revenus' ? 'Portefeuille Rendement' : 'Portefeuille Équilibré'
@@ -244,7 +245,7 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
     profile === 'prudent'
       ? [
           'Comprendre le risque',
-          answers.startingAmount === '50 000 FCFA'
+          answers.startingAmount === SMALL_START
             ? 'Comment commencer avec 50 000 FCFA'
             : 'Investissement progressif',
           'Obligations et courbe des taux',

@@ -29,6 +29,8 @@ export function GlobalDiagnosticCta() {
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/register') ||
     location.pathname.startsWith('/diagnostic-investisseur') ||
+    // Pages de données (annuaire, fiches société) : le bouton masquerait les tableaux.
+    location.pathname.startsWith('/marches') ||
     (isHome && !pastHero)
 
   if (hidden) {
@@ -36,12 +38,16 @@ export function GlobalDiagnosticCta() {
   }
 
   return (
-    <Link
-      to="/diagnostic-investisseur"
-      className="focus-ring fixed inset-x-4 bottom-4 z-40 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink shadow-soft transition hover:bg-gold-deep hover:text-white md:hidden"
-    >
-      <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-      Faire mon diagnostic investisseur
-    </Link>
+    <>
+      {/* Réserve la place du bouton en bas de page pour ne pas cacher la fin du pied de page. */}
+      <style>{'@media (max-width: 767px) { body { padding-bottom: 5rem; } }'}</style>
+      <Link
+        to="/diagnostic-investisseur"
+        className="focus-ring fixed inset-x-4 bottom-4 z-40 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink shadow-soft transition hover:bg-gold-deep hover:text-white md:hidden"
+      >
+        <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+        Faire mon diagnostic investisseur
+      </Link>
+    </>
   )
 }
