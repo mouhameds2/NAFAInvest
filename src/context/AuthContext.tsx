@@ -9,8 +9,13 @@ import {
   updatePassword,
   type RegisterResult,
 } from '../lib/auth'
-import { clearPendingDiagnostic, readPendingDiagnostic, storePendingDiagnostic } from '../lib/diagnostic'
-import { saveDiagnostic } from '../lib/diagnosticStore'
+import {
+  clearPendingDiagnostic,
+  readPendingDiagnostic,
+  storePendingDiagnostic,
+  type DiagnosticAnswers,
+} from '../lib/diagnostic'
+import { getLatestAnswers, saveDiagnostic } from '../lib/diagnosticStore'
 import { isSupabaseConfigured, supabase, type SubscriptionPlan, type UserProfile } from '../lib/supabase'
 
 type SignInPayload = {
@@ -35,6 +40,10 @@ type AuthContextValue = {
   resetPassword: (email: string) => Promise<void>
   changePassword: (password: string) => Promise<void>
   refreshProfile: () => Promise<void>
+  /** Dernier diagnostic enregistré : undefined tant qu'il se charge, null s'il n'y en a pas. */
+  latestDiagnostic: DiagnosticAnswers | null | undefined
+  hasDiagnostic: boolean
+  refreshDiagnostic: () => Promise<void>
   setDemoPlan: (plan: SubscriptionPlan) => Promise<void>
 }
 
@@ -43,6 +52,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [latestDiagnostic, setLatestDiagnostic] = useState<DiagnosticAnswers | null | undefined>(undefined)
 
   const refreshProfile = useCallback(async () => {
     setLoading(true)
@@ -68,15 +78,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Diagnostic fait avant l'inscription : on l'enregistre dès que le membre est connecté.
   const profileId = profile?.id
+
+  const refreshDiagnostic = useCallback(async () => {
+    if (!profileId) {
+      setLatestDiagnostic(null)
+      return
+    }
+    try {
+      setLatestDiagnostic(await getLatestAnswers(profileId))
+    } catch {
+      setLatestDiagnostic(null)
+    }
+  }, [profileId])
+
+  // Dernier diagnostic du membre (pour ne plus lui proposer d'en faire un).
+  useEffect(() => {
+    if (loading) return
+    void refreshDiagnostic()
+  }, [loading, refreshDiagnostic])
+
+  // Diagnostic fait avant l'inscription : on l'enregistre dès que le membre est connecté.
   useEffect(() => {
     if (!profileId) return
     const pending = readPendingDiagnostic()
     if (!pending) return
     clearPendingDiagnostic()
     saveDiagnostic(profileId, pending)
-      .then(() => getCurrentProfile())
+      .then(() => {
+        setLatestDiagnostic(pending)
+        return getCurrentProfile()
+      })
       .then((updated) => {
         if (updated) setProfile(updated)
       })
@@ -130,9 +162,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       changePassword,
       refreshProfile,
+      latestDiagnostic,
+      hasDiagnostic: Boolean(profile && latestDiagnostic),
+      refreshDiagnostic,
       setDemoPlan,
     }),
-    [changePassword, loading, profile, refreshProfile, register, resetPassword, setDemoPlan, signIn, signOut],
+    [
+      changePassword,
+      latestDiagnostic,
+      loading,
+      profile,
+      refreshDiagnostic,
+      refreshProfile,
+      register,
+      resetPassword,
+      setDemoPlan,
+      signIn,
+      signOut,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

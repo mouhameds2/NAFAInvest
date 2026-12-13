@@ -1,46 +1,24 @@
 import {
-  Activity,
   ArrowRight,
-  Bot,
   BookOpenCheck,
-  BriefcaseBusiness,
   CheckCircle2,
   ClipboardCheck,
-  Crown,
-  CreditCard,
   Eye,
   GraduationCap,
   Handshake,
-  Mic2,
   PieChart,
   RefreshCw,
   Scale,
   ShieldCheck,
   TrendingUp,
-  Users,
-  Video,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { FounderSection } from '../components/FounderSection'
 import { Hero } from '../components/Hero'
-import { ModuleCard } from '../components/ModuleCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { WeeklyMarketSnapshot } from '../components/WeeklyMarketSnapshot'
-import { platformModules } from '../data/modules'
-import { portfolios } from '../data/portfolios'
 import { REGULATORY_NOTICE } from '../lib/disclaimers'
-
-const moduleIcons = [
-  GraduationCap,
-  Users,
-  Activity,
-  PieChart,
-  Bot,
-  CreditCard,
-  Crown,
-  BriefcaseBusiness,
-  Video,
-]
 
 const reasons = [
   {
@@ -80,7 +58,7 @@ const audiences = [
     title: 'Diaspora africaine',
     text: 'Comprendre comment investir sur la BRVM depuis l’étranger : passer par une SGI, gérer les transferts et le change, suivre ses placements à distance.',
     href: '/diagnostic-investisseur',
-    linkLabel: 'Faire mon diagnostic',
+    linkLabel: 'Mon diagnostic investisseur',
   },
 ]
 
@@ -152,71 +130,47 @@ const trustSignals = [
 ]
 
 export function HomePage() {
+  const { hasDiagnostic } = useAuth()
   return (
     <>
       <Hero />
 
-      <section className="border-y border-gold/30 bg-ink text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-semibold uppercase text-gold">Commencez en 3 minutes</p>
-            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
-              Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
-            </h2>
-            <p className="mt-4 text-sm leading-6 text-mist">
-              Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez
-              un profil et les contenus à lire en priorité.
-            </p>
+      {/* Invitation au diagnostic : masquée quand le membre l'a déjà fait. */}
+      {hasDiagnostic ? null : (
+        <section className="border-y border-gold/30 bg-ink text-white">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
+            <div>
+              <p className="text-sm font-semibold uppercase text-gold">Commencez en 3 minutes</p>
+              <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
+                Faites votre diagnostic, puis sauvegardez votre parcours dans l’espace membre.
+              </h2>
+              <p className="mt-4 text-sm leading-6 text-mist">
+                Quelques questions sur votre situation, votre horizon et votre rapport au risque. Vous obtenez
+                un profil et les contenus à lire en priorité.
+              </p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-5">
+              <ul className="grid gap-3">
+                {quickStartSteps.map((step) => (
+                  <li key={step} className="flex items-center gap-3 text-sm font-semibold text-white">
+                    <CheckCircle2 className="h-5 w-5 flex-none text-gold" aria-hidden="true" />
+                    {step}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/diagnostic-investisseur"
+                className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+              >
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                Faire mon diagnostic investisseur
+              </Link>
+            </div>
           </div>
-          <div className="rounded-lg border border-white/10 bg-white/5 p-5">
-            <ul className="grid gap-3">
-              {quickStartSteps.map((step) => (
-                <li key={step} className="flex items-center gap-3 text-sm font-semibold text-white">
-                  <CheckCircle2 className="h-5 w-5 flex-none text-gold" aria-hidden="true" />
-                  {step}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/diagnostic-investisseur"
-              className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
-            >
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Faire mon diagnostic investisseur
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <WeeklyMarketSnapshot />
-
-      <section className="border-y border-mist bg-paper">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
-          <SectionHeader
-            eyebrow="Présentation"
-            title="Une plateforme pour apprendre, décider et progresser avec méthode."
-            description="NAFA Invest aide les particuliers à comprendre les produits financiers d’Afrique de l’Ouest, à construire une culture d’investisseur et à suivre des analyses structurées."
-          />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">{platformModules.length}</p>
-              <p className="mt-2 text-sm text-graphite">modules, de l’académie aux analyses de marché</p>
-            </div>
-            <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">3</p>
-              <p className="mt-2 text-sm text-graphite">
-                niveaux pédagogiques pour avancer sans brûler les étapes
-              </p>
-            </div>
-            <div className="rounded-lg border border-mist bg-white p-5">
-              <p className="text-3xl font-semibold text-ink">{portfolios.length}</p>
-              <p className="mt-2 text-sm text-graphite">
-                portefeuilles modèles pédagogiques, du prudent au dynamique
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -257,30 +211,6 @@ export function HomePage() {
                 <p className="mt-3 text-sm leading-6 text-graphite">{reason.text}</p>
               </article>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-paper">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Modules"
-            title={`Les ${platformModules.length} modules de NAFA Invest.`}
-            description="Apprendre, échanger, suivre le marché, s’outiller, se former en direct et réviser en vidéo : chaque module répond à un besoin précis."
-          />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {platformModules.map((module, index) => {
-              const Icon = moduleIcons[index] ?? Mic2
-              return (
-                <ModuleCard
-                  key={module.title}
-                  title={module.title}
-                  description={module.description}
-                  href={module.href}
-                  icon={<Icon className="h-5 w-5" aria-hidden="true" />}
-                />
-              )
-            })}
           </div>
         </div>
       </section>
@@ -343,30 +273,32 @@ export function HomePage() {
 
       <FounderSection />
 
-      <section className="bg-ink text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <p className="text-sm font-semibold text-gold">Diagnostic investisseur</p>
-            <h2 className="mt-3 text-3xl font-semibold">
-              Commencez par clarifier votre profil et votre parcours.
-            </h2>
+      {hasDiagnostic ? null : (
+        <section className="bg-ink text-white">
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+            <div>
+              <p className="text-sm font-semibold text-gold">Diagnostic investisseur</p>
+              <h2 className="mt-3 text-3xl font-semibold">
+                Commencez par clarifier votre profil et votre parcours.
+              </h2>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/diagnostic-investisseur"
+                className="focus-ring inline-flex h-12 items-center justify-center rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+              >
+                Faire mon diagnostic investisseur
+              </Link>
+              <Link
+                to="/contact"
+                className="focus-ring inline-flex h-12 items-center justify-center rounded-md border border-white/25 px-6 font-semibold text-white transition hover:border-gold"
+              >
+                Rejoindre la liste d’attente
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              to="/diagnostic-investisseur"
-              className="focus-ring inline-flex h-12 items-center justify-center rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
-            >
-              Faire mon diagnostic investisseur
-            </Link>
-            <Link
-              to="/contact"
-              className="focus-ring inline-flex h-12 items-center justify-center rounded-md border border-white/25 px-6 font-semibold text-white transition hover:border-gold"
-            >
-              Rejoindre la liste d’attente
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }

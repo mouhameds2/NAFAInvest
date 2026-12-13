@@ -1,5 +1,5 @@
 import { ChevronDown, ClipboardCheck, Menu, ShieldCheck, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { BrandLogo } from './BrandLogo'
 import { useAuth } from '../context/AuthContext'
@@ -15,18 +15,40 @@ const navItems = [
   { label: 'Contact', href: '/contact' },
 ]
 
-const resourceItems = [
-  { label: 'NAFA Elite', href: '/elite' },
-  { label: 'Assistant IA', href: '/assistant-ia' },
-  { label: 'Private Equity Academy', href: '/private-equity-academy' },
-  { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy' },
-  { label: 'Cas pédagogiques', href: '/cas-pedagogiques' },
-  { label: 'Conférences', href: '/conferences' },
-  { label: 'Médias', href: '/medias' },
-  { label: 'Méthodologie', href: '/methodologie' },
-  { label: 'Sécurité & conformité', href: '/securite-conformite' },
-  { label: 'À propos', href: '/a-propos' },
+// Menu « Ressources », rangé par thème.
+const resourceGroups = [
+  {
+    title: 'Se former',
+    items: [
+      { label: 'Private Equity Academy', href: '/private-equity-academy' },
+      { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy' },
+      { label: 'Cas pédagogiques', href: '/cas-pedagogiques' },
+    ],
+  },
+  {
+    title: 'Outils et événements',
+    items: [
+      { label: 'Assistant IA', href: '/assistant-ia' },
+      { label: 'Conférences', href: '/conferences' },
+      { label: 'Podcasts et vidéos', href: '/medias' },
+      { label: 'NAFA Elite', href: '/elite' },
+    ],
+  },
+  {
+    title: 'NAFA Invest',
+    items: [
+      { label: 'Méthodologie', href: '/methodologie' },
+      { label: 'Sécurité & conformité', href: '/securite-conformite' },
+      { label: 'À propos', href: '/a-propos' },
+    ],
+  },
 ]
+
+const menuItemClass = ({ isActive }: { isActive: boolean }) =>
+  [
+    'focus-ring block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition',
+    isActive ? 'bg-gold text-ink' : 'text-graphite hover:bg-cloud hover:text-ink',
+  ].join(' ')
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -38,12 +60,31 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const location = useLocation()
-  const { profile, signOut, loading } = useAuth()
+  const { profile, signOut, loading, hasDiagnostic } = useAuth()
+
+  const resourcesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setOpen(false)
     setResourcesOpen(false)
   }, [location.pathname])
+
+  // Ferme le menu « Ressources » au clic à l'extérieur ou avec Échap.
+  useEffect(() => {
+    if (!resourcesOpen) return
+    const onClick = (event: MouseEvent) => {
+      if (!resourcesRef.current?.contains(event.target as Node)) setResourcesOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setResourcesOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [resourcesOpen])
 
   return (
     <header className="sticky top-0 z-50 border-b border-mist bg-white/95 backdrop-blur">
@@ -64,7 +105,7 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          <div className="relative">
+          <div className="relative" ref={resourcesRef}>
             <button
               type="button"
               onClick={() => setResourcesOpen((value) => !value)}
@@ -73,17 +114,27 @@ export function Header() {
               aria-haspopup="menu"
             >
               Ressources
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              <ChevronDown
+                className={['h-4 w-4 transition', resourcesOpen ? 'rotate-180' : ''].join(' ')}
+                aria-hidden="true"
+              />
             </button>
             {resourcesOpen ? (
               <div
-                className="absolute right-0 top-11 w-72 rounded-lg border border-mist bg-white p-2 shadow-soft"
+                className="absolute left-1/2 top-12 z-50 grid w-[620px] -translate-x-1/2 grid-cols-3 gap-4 rounded-lg border border-mist bg-white p-4 shadow-soft"
                 role="menu"
               >
-                {resourceItems.map((item) => (
-                  <NavLink key={item.href} to={item.href} className={navClass} role="menuitem">
-                    {item.label}
-                  </NavLink>
+                {resourceGroups.map((group) => (
+                  <div key={group.title}>
+                    <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-gold-deep">
+                      {group.title}
+                    </p>
+                    {group.items.map((item) => (
+                      <NavLink key={item.href} to={item.href} className={menuItemClass} role="menuitem">
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
                 ))}
               </div>
             ) : null}
@@ -93,10 +144,14 @@ export function Header() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             to="/diagnostic-investisseur"
-            className="focus-ring inline-flex h-10 items-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-gold-deep hover:text-white"
+            className="focus-ring inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-gold-deep hover:text-white"
           >
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-            Faire mon diagnostic investisseur
+            {/* Avec le menu complet (écrans larges), libellé court pour tenir sur une ligne. */}
+            <span className="hidden 2xl:inline">{hasDiagnostic ? 'Mon profil' : 'Mon diagnostic'}</span>
+            <span className="2xl:hidden">
+              {hasDiagnostic ? 'Mon profil investisseur' : 'Faire mon diagnostic investisseur'}
+            </span>
           </Link>
           {/* Pendant la vérification de la session, on réserve la place sans afficher
               « Connexion » à un membre déjà connecté. */}
@@ -206,7 +261,7 @@ export function Header() {
               className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink"
             >
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Faire mon diagnostic investisseur
+              {hasDiagnostic ? 'Mon profil investisseur' : 'Faire mon diagnostic investisseur'}
             </Link>
             <Link
               to="/abonnements"
@@ -239,11 +294,18 @@ export function Header() {
                 />
               </button>
               {resourcesOpen ? (
-                <div className="mt-1 grid gap-1 sm:grid-cols-2">
-                  {resourceItems.map((item) => (
-                    <NavLink key={item.href} to={item.href} className={navClass}>
-                      {item.label}
-                    </NavLink>
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  {resourceGroups.map((group) => (
+                    <div key={group.title}>
+                      <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-graphite">
+                        {group.title}
+                      </p>
+                      {group.items.map((item) => (
+                        <NavLink key={item.href} to={item.href} className={menuItemClass}>
+                          {item.label}
+                        </NavLink>
+                      ))}
+                    </div>
                   ))}
                 </div>
               ) : null}
