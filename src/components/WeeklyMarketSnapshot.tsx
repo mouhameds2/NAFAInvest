@@ -1,6 +1,10 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Instagram, Minus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, weeklySnapshot } from '../data/weeklySnapshot'
+import { listMarketClosings } from '../lib/marketClosings'
+import { supabase } from '../lib/supabase'
+import { buildWeeklyMarket, type WeeklyMarket } from '../lib/weeklyMarket'
 import { GLOBAL_EDUCATIONAL_DISCLAIMER } from '../lib/disclaimers'
 import { SectionHeader } from './SectionHeader'
 
@@ -13,7 +17,53 @@ const directionStyle = {
 
 /** Point marché de la semaine + extrait de l'analyse hebdo publiée sur Instagram. */
 export function WeeklyMarketSnapshot() {
-  const snapshot = weeklySnapshot
+  const editorial = weeklySnapshot
+  const [market, setMarket] = useState<WeeklyMarket | null>(null)
+
+  // Chiffres calculés à partir des dernières clôtures (mises à jour chaque soir).
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      const closings = await listMarketClosings(12)
+      const symbols = [...new Set(closings.flatMap((closing) => (closing.movers ?? []).map((m) => m.symbol)))]
+      const names: Record<string, string> = {}
+      if (supabase && symbols.length) {
+        const { data } = await supabase.from('listed_companies').select('symbol, name').in('symbol', symbols)
+        for (const row of data ?? []) names[row.symbol] = row.name
+      }
+      // Clôture de fin d'année précédente, pour « depuis janvier ».
+      let previousYearClose: number | null = null
+      const latestDate = closings[0]?.session_date
+      if (supabase && latestDate) {
+        const { data } = await supabase
+          .from('market_closings')
+          .select('composite')
+          .lt('session_date', `${latestDate.slice(0, 4)}-01-01`)
+          .not('composite', 'is', null)
+          .order('session_date', { ascending: false })
+          .limit(1)
+        previousYearClose = data?.[0]?.composite ? Number(data[0].composite) : null
+      }
+      if (!cancelled) setMarket(buildWeeklyMarket(closings, names, previousYearClose))
+    }
+    load().catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Sans clôture disponible, on garde les chiffres de la dernière analyse publiée.
+  const snapshot = {
+    period: market?.period ?? editorial.period,
+    asOf: market?.asOf ?? editorial.asOf,
+    composite: market?.composite ?? editorial.composite,
+    brvm30: market?.brvm30 ?? editorial.brvm30,
+    ytd: market ? (market.ytd ?? '—') : editorial.ytd,
+    highlight: market?.sessions
+      ? { label: 'Séance par séance', value: market.sessions }
+      : editorial.highlight,
+    topStock: market?.topStock ?? editorial.topStock,
+  }
   const direction = directionStyle[snapshot.composite.direction]
   const DirectionIcon = direction.icon
 
@@ -64,8 +114,8 @@ export function WeeklyMarketSnapshot() {
             </dl>
 
             <blockquote className="mt-5 border-l-4 border-gold pl-4 text-sm leading-6 text-graphite">
-              <p className="font-semibold text-ink">Extrait de l’analyse</p>
-              <p className="mt-1">{snapshot.takeaway}</p>
+              <p className="font-semibold text-ink">Extrait de l’analyse du {editorial.analysisDate}</p>
+              <p className="mt-1">{editorial.takeaway}</p>
             </blockquote>
 
             <p className="mt-5 text-xs leading-5 text-graphite">
@@ -100,8 +150,8 @@ export function WeeklyMarketSnapshot() {
             aria-label={`Voir cette analyse sur Instagram (${INSTAGRAM_HANDLE})`}
           >
             <img
-              src={snapshot.visual}
-              alt={`Visuel Instagram NAFA Invest : ${snapshot.period}, BRVM Composite ${snapshot.composite.close} (${snapshot.composite.change})`}
+              src={editorial.visual}
+              alt={`Visuel Instagram NAFA Invest : ${editorial.period}, BRVM Composite ${editorial.composite.close} (${editorial.composite.change})`}
               loading="lazy"
               width={1080}
               height={1350}
