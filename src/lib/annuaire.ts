@@ -251,3 +251,75 @@ export async function deleteDividend(id: number): Promise<void> {
   const { error } = await supabase.from('company_dividends').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
+
+// ---------------------------------------------------------------------------
+// Fiches détaillées des OPCVM (saisies par l'équipe d'après le DICI du fonds)
+// ---------------------------------------------------------------------------
+
+export type FundProfile = {
+  name: string
+  objective: string | null
+  benchmark: string | null
+  /** Indicateur de risque et de rendement du DICI, de 1 (faible) à 7 (élevé). */
+  risk_level: number | null
+  horizon_years: number | null
+  entry_fee: number | null
+  exit_fee: number | null
+  ongoing_fee: number | null
+  income_policy: 'Capitalisation' | 'Distribution' | 'Mixte' | null
+  approval: string | null
+  order_cutoff: string | null
+  nav: number | null
+  nav_date: string | null
+  perf_ytd: number | null
+  perf_1y: number | null
+  perf_3y: number | null
+  document_url: string | null
+  website: string | null
+}
+
+const FUND_PROFILE_COLUMNS =
+  'name, objective, benchmark, risk_level, horizon_years, entry_fee, exit_fee, ongoing_fee, income_policy, approval, order_cutoff, nav, nav_date, perf_ytd, perf_1y, perf_3y, document_url, website'
+
+const toNumber = (value: unknown) => (value === null || value === undefined ? null : Number(value))
+
+function normalizeFundProfile(row: Record<string, unknown>): FundProfile {
+  const profile = row as unknown as FundProfile
+  return {
+    ...profile,
+    entry_fee: toNumber(row.entry_fee),
+    exit_fee: toNumber(row.exit_fee),
+    ongoing_fee: toNumber(row.ongoing_fee),
+    nav: toNumber(row.nav),
+    perf_ytd: toNumber(row.perf_ytd),
+    perf_1y: toNumber(row.perf_1y),
+    perf_3y: toNumber(row.perf_3y),
+  }
+}
+
+/** Fiche d'un fonds, ou null si l'équipe ne l'a pas encore remplie. */
+export async function getFundProfile(name: string): Promise<FundProfile | null> {
+  if (!supabase) return null
+  const { data, error } = await supabase
+    .from('fund_profiles')
+    .select(FUND_PROFILE_COLUMNS)
+    .eq('name', name)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? normalizeFundProfile(data) : null
+}
+
+/** Noms des fonds qui ont une fiche détaillée (pour les signaler dans la liste). */
+export async function listFundProfileNames(): Promise<Set<string>> {
+  if (!supabase) return new Set()
+  const { data } = await supabase.from('fund_profiles').select('name')
+  return new Set((data ?? []).map((row) => row.name as string))
+}
+
+export async function saveFundProfile(profile: FundProfile): Promise<void> {
+  if (!supabase) throw new Error('Base de données indisponible.')
+  const { error } = await supabase
+    .from('fund_profiles')
+    .upsert({ ...profile, updated_at: new Date().toISOString() }, { onConflict: 'name' })
+  if (error) throw new Error(error.message)
+}

@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
 import { AutoSyncPanel } from '../../components/admin/AutoSyncPanel'
 import { CompanyProfilesEditor } from '../../components/admin/CompanyProfilesEditor'
+import { FundProfilesEditor } from '../../components/admin/FundProfilesEditor'
 import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
 import { InstrumentsEditor } from '../../components/admin/InstrumentsEditor'
 import { MarketClosingEditor } from '../../components/admin/MarketClosingEditor'
@@ -101,6 +102,7 @@ export function AdminPage() {
             <MarketClosingEditor />
             <InstrumentsEditor />
             <CompanyProfilesEditor />
+            <FundProfilesEditor />
           </>
         ) : null}
 
