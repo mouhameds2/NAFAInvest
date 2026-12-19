@@ -15,4 +15,7 @@ export const FUND_MANAGER_WEBSITES: Record<string, string> = {
   'NSIA AM': 'https://www.nsia-asset.com',
   'PhoenixAfrica Asset Management': 'https://phoenixafricaholding.com',
   'SOAGA-SA': 'https://www.soaga.org',
+  // Devenue Société Générale Capital Asset Management West Africa.
+  SOGESPAR:
+    'https://societegenerale.africa/fr/des-services-sur-mesure/une-expertise-marches-financiers/gestion-intermediation/',
 }
