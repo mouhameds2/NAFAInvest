@@ -4,6 +4,7 @@ import {
   Building2,
   ChevronRight,
   ExternalLink,
+  FileText,
   Globe,
   Landmark,
   Loader2,
@@ -20,12 +21,16 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountryFlag } from '../components/CountryFlag'
+import { FUND_MANAGER_WEBSITES } from '../data/fundManagers'
 import { PageHero } from '../components/PageHero'
 import {
+  getFundProfile,
+  listFundProfileNames,
   loadAnnuaire,
   normalize,
   type Annuaire,
   type Broker,
+  type FundProfile,
   type InvestmentFund,
   type ListedBond,
   type ListedCompany,
@@ -397,9 +402,301 @@ function BondDialog({ bond, onClose }: { bond: ListedBond; onClose: () => void }
   )
 }
 
-function FundsList({ items, query }: { items: InvestmentFund[]; query: string }) {
+// Ce que recouvre chaque catégorie d'OPCVM (explication pédagogique).
+const FUND_CATEGORY_NOTES: Record<string, string> = {
+  Actions:
+    'Fonds investi surtout en actions cotées à la BRVM. Il peut rapporter davantage sur le long terme, mais sa valeur varie fortement d’une semaine à l’autre : à réserver à un horizon de 5 ans ou plus.',
+  Obligataire:
+    'Fonds investi surtout en obligations (emprunts d’États et d’entreprises de l’UEMOA). Sa valeur progresse en général régulièrement grâce aux intérêts, avec des variations plus faibles qu’un fonds actions.',
+  Monétaire:
+    'Fonds placé en titres à très court terme et en liquidités. C’est le moins risqué : il sert surtout à placer une épargne de précaution ou une somme dont on aura besoin bientôt.',
+  Diversifié:
+    'Fonds qui mélange actions, obligations et liquidités selon les choix du gestionnaire. C’est un compromis entre le rendement des actions et la régularité des obligations.',
+}
+
+const RISK_LABELS = ['', 'Très faible', 'Faible', 'Modéré', 'Moyen', 'Assez élevé', 'Élevé', 'Très élevé']
+
+function percent(value: number | null) {
+  return value === null ? '—' : formatChange(value)
+}
+
+/** SGI dépositaire du fonds dans l'annuaire des SGI (pour son site internet). */
+function findDepositary(name: string | null, brokers: Broker[]): Broker | null {
+  if (!name) return null
+  const key = normalize(name.replace(/^SGI[- ]*/i, '').replace(/\s*S\.?A\.?$/i, ''))
+  if (key.length < 3) return null
+  return brokers.find((broker) => broker.website && normalize(broker.name).includes(key)) ?? null
+}
+
+function FundDialog({
+  fund,
+  brokers,
+  onClose,
+}: {
+  fund: InvestmentFund
+  brokers: Broker[]
+  onClose: () => void
+}) {
+  const [profile, setProfile] = useState<FundProfile | null | undefined>(undefined)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+    }
+  }, [onClose])
+
+  useEffect(() => {
+    getFundProfile(fund.name)
+      .then(setProfile)
+      .catch(() => setProfile(null))
+  }, [fund.name])
+
+  const rows: [string, string][] = [
+    ['Forme', fund.fund_type === 'FCP' ? 'FCP (fonds commun de placement)' : fund.fund_type],
+    ['Catégorie', fund.allocation ?? '—'],
+    ['Société de gestion', fund.manager || '—'],
+    ['Dépositaire', fund.depositary ?? '—'],
+    ['Pays du fonds', fund.fund_country ?? '—'],
+    [
+      'Valeur liquidative calculée',
+      fund.periodicity
+        ? fund.periodicity
+            .toLowerCase()
+            .replace('journalier', 'chaque jour')
+            .replace('hebdomadaire', 'chaque semaine')
+        : '—',
+    ],
+  ]
+  if (profile) {
+    if (profile.horizon_years !== null)
+      rows.push(['Durée de placement conseillée', `${profile.horizon_years} ans minimum`])
+    if (profile.income_policy)
+      rows.push([
+        'Revenus du fonds',
+        profile.income_policy === 'Capitalisation'
+          ? 'Réinvestis (capitalisation)'
+          : profile.income_policy === 'Distribution'
+            ? 'Versés aux porteurs (distribution)'
+            : 'Capitalisation et distribution',
+      ])
+    if (profile.order_cutoff) rows.push(['Souscription et rachat', profile.order_cutoff])
+    if (profile.approval) rows.push(['Agrément', profile.approval])
+  }
+  const fees: [string, number | null][] = profile
+    ? [
+        ['Frais d’entrée (maximum)', profile.entry_fee],
+        ['Frais de sortie (maximum)', profile.exit_fee],
+        ['Frais courants par an', profile.ongoing_fee],
+      ]
+    : []
+  const example = profile?.nav ? Math.floor(100000 / profile.nav) : null
+
+  // Où trouver les informations officielles du fonds.
+  const managerSite = profile?.website ?? FUND_MANAGER_WEBSITES[fund.manager] ?? null
+  const depositary = findDepositary(fund.depositary, brokers)
+  const links: { label: string; href: string; primary?: boolean }[] = []
+  if (profile?.document_url) {
+    links.push({ label: 'Document d’information du fonds (DICI)', href: profile.document_url, primary: true })
+  }
+  if (managerSite) {
+    links.push({ label: `Site de la société de gestion (${fund.manager})`, href: managerSite })
+  }
+  if (depositary?.website && depositary.website !== managerSite) {
+    links.push({ label: `Site de la SGI dépositaire (${fund.depositary})`, href: depositary.website })
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 p-0 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fund-title"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded bg-midnight px-2 py-0.5 text-xs font-bold text-violet-300">
+                {fund.fund_type}
+              </span>
+              {fund.allocation ? <Tag>{fund.allocation}</Tag> : null}
+              <CountryTag country={fund.fund_country} />
+            </p>
+            <h2 id="fund-title" className="mt-2 text-xl font-semibold leading-snug text-ink">
+              {fund.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="focus-ring rounded-md border border-mist p-1.5 text-graphite hover:text-ink"
+            aria-label="Fermer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {profile?.nav ? (
+          <div className="mt-5 rounded-lg bg-ink p-4 text-white">
+            <p className="text-xs font-semibold uppercase text-gold">Valeur liquidative (prix d’une part)</p>
+            <p className="mt-1 text-2xl font-semibold">{formatNumber(profile.nav)} F</p>
+            {profile.nav_date ? <p className="text-xs text-mist">au {fullDate(profile.nav_date)}</p> : null}
+            {profile.perf_ytd !== null || profile.perf_1y !== null || profile.perf_3y !== null ? (
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                {(
+                  [
+                    ['Depuis janvier', profile.perf_ytd],
+                    ['1 an', profile.perf_1y],
+                    ['3 ans', profile.perf_3y],
+                  ] as [string, number | null][]
+                ).map(([label, value]) => (
+                  <div key={label} className="rounded-md bg-white/10 p-2">
+                    <dt className="text-[11px] text-mist">{label}</dt>
+                    <dd
+                      className={[
+                        'text-sm font-semibold',
+                        value === null ? 'text-mist' : value >= 0 ? 'text-emerald-300' : 'text-red-300',
+                      ].join(' ')}
+                    >
+                      {percent(value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+        ) : null}
+
+        {profile?.objective ? (
+          <section className="mt-5">
+            <h3 className="text-sm font-semibold text-ink">Objectif et stratégie</h3>
+            <p className="mt-1 text-sm leading-6 text-graphite">{profile.objective}</p>
+            {profile.benchmark ? (
+              <p className="mt-2 text-xs text-graphite">
+                <strong className="text-ink">Indicateur de référence :</strong> {profile.benchmark}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        {profile?.risk_level ? (
+          <section className="mt-5">
+            <h3 className="text-sm font-semibold text-ink">
+              Niveau de risque : {profile.risk_level}/7 · {RISK_LABELS[profile.risk_level]}
+            </h3>
+            <div className="mt-2 grid grid-cols-7 gap-1" aria-hidden="true">
+              {[1, 2, 3, 4, 5, 6, 7].map((level) => (
+                <span
+                  key={level}
+                  className={[
+                    'rounded py-1 text-center text-xs font-semibold',
+                    level === profile.risk_level ? 'bg-gold text-ink' : 'bg-paper text-graphite',
+                  ].join(' ')}
+                >
+                  {level}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1 flex justify-between text-[11px] text-graphite">
+              <span>Risque et rendement plus faibles</span>
+              <span>plus élevés</span>
+            </p>
+          </section>
+        ) : null}
+
+        <dl className="mt-5 divide-y divide-mist rounded-lg border border-mist">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+              <dt className="text-graphite">{label}</dt>
+              <dd className="text-right font-semibold text-ink">{value}</dd>
+            </div>
+          ))}
+          {fees
+            .filter(([, value]) => value !== null)
+            .map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+                <dt className="text-graphite">{label}</dt>
+                <dd className="text-right font-semibold text-ink">{formatNumber(value)} %</dd>
+              </div>
+            ))}
+        </dl>
+
+        {fund.allocation && FUND_CATEGORY_NOTES[fund.allocation] ? (
+          <p className="mt-4 text-sm leading-6 text-graphite">{FUND_CATEGORY_NOTES[fund.allocation]}</p>
+        ) : null}
+        <p className="mt-3 rounded-md bg-gold/10 p-3 text-sm leading-6 text-ink">
+          <strong>Comment ça marche :</strong> on achète des « parts » du fonds au prix de la valeur
+          liquidative, auprès de la société de gestion ou d’une SGI.
+          {example
+            ? ` Avec 100 000 F, on obtient environ ${formatNumber(example)} part${example > 1 ? 's' : ''} à ce prix (hors frais).`
+            : ''}{' '}
+          Si la valeur des placements du fonds monte, la valeur de chaque part monte aussi, et inversement.
+        </p>
+
+        {profile === null ? (
+          <p className="mt-3 text-sm leading-6 text-graphite">
+            Les frais, le niveau de risque et la stratégie figurent dans le document d’information clé (DICI)
+            du fonds, disponible auprès de la société de gestion ou de la SGI dépositaire.
+          </p>
+        ) : null}
+
+        {links.length ? (
+          <div className="mt-4 grid gap-2">
+            {links.map((link) => (
+              <a
+                key={link.href + link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={[
+                  'focus-ring inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold',
+                  link.primary
+                    ? 'bg-ink text-white hover:bg-midnight'
+                    : 'border border-mist text-ink hover:border-gold',
+                ].join(' ')}
+              >
+                {link.primary ? (
+                  <FileText className="h-4 w-4 flex-none" aria-hidden="true" />
+                ) : (
+                  <ExternalLink className="h-4 w-4 flex-none" aria-hidden="true" />
+                )}
+                {link.label}
+              </a>
+            ))}
+          </div>
+        ) : null}
+
+        <p className="mt-4 text-xs text-graphite">
+          Information pédagogique, sans recommandation. Les performances passées ne préjugent pas des
+          performances futures. Sources : BRVM{profile ? ', document d’information du fonds' : ''}.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function FundsList({ items, brokers, query }: { items: InvestmentFund[]; brokers: Broker[]; query: string }) {
   const [allocation, setAllocation] = useState('')
   const [country, setCountry] = useState('')
+  const [open, setOpen] = useState<InvestmentFund | null>(null)
+  const [detailed, setDetailed] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    listFundProfileNames()
+      .then(setDetailed)
+      .catch(() => undefined)
+  }, [])
+
   const shown = items.filter(
     (item) =>
       (!allocation || item.allocation === allocation) &&
@@ -424,36 +721,44 @@ function FundsList({ items, query }: { items: InvestmentFund[]; query: string })
       </div>
       <Results count={shown.length} noun="fonds" invariable>
         {shown.map((item) => (
-          <Card key={item.id}>
-            <p className="flex flex-wrap gap-1.5">
-              <span className="rounded bg-midnight px-2 py-0.5 text-xs font-bold text-violet-300">
-                {item.fund_type}
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => setOpen(item)}
+              className="focus-ring group flex h-full w-full flex-col rounded-lg border border-mist bg-white p-4 text-left shadow-sm transition hover:border-gold"
+            >
+              <span className="flex flex-wrap gap-1.5">
+                <span className="rounded bg-midnight px-2 py-0.5 text-xs font-bold text-violet-300">
+                  {item.fund_type}
+                </span>
+                {item.allocation ? <Tag>{item.allocation}</Tag> : null}
+                <CountryTag country={item.fund_country} />
               </span>
-              {item.allocation ? <Tag>{item.allocation}</Tag> : null}
-              <CountryTag country={item.fund_country} />
-            </p>
-            <p className="mt-2 font-semibold leading-snug text-ink">{item.name}</p>
-            <dl className="mt-2 grid gap-0.5 text-sm text-graphite">
-              {item.manager ? (
-                <div>
-                  <dt className="inline font-medium text-ink">Gestionnaire : </dt>
-                  <dd className="inline">{item.manager}</dd>
-                </div>
-              ) : null}
-              {item.depositary ? (
-                <div>
-                  <dt className="inline font-medium text-ink">Dépositaire : </dt>
-                  <dd className="inline">{item.depositary}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="inline font-medium text-ink">Valeur liquidative : </dt>
-                <dd className="inline">{item.periodicity?.toLowerCase() ?? 'non précisée'}</dd>
-              </div>
-            </dl>
-          </Card>
+              <span className="mt-2 font-semibold leading-snug text-ink">{item.name}</span>
+              <span className="mt-2 grid gap-0.5 text-sm text-graphite">
+                {item.manager ? (
+                  <span>
+                    <span className="font-medium text-ink">Gestionnaire : </span>
+                    {item.manager}
+                  </span>
+                ) : null}
+                <span>
+                  <span className="font-medium text-ink">Valeur liquidative : </span>
+                  {item.periodicity?.toLowerCase() ?? 'non précisée'}
+                </span>
+              </span>
+              <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-gold-deep">
+                {detailed.has(item.name) ? 'Voir la fiche détaillée' : 'Voir le détail'}
+                <ChevronRight
+                  className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          </li>
         ))}
       </Results>
+      {open ? <FundDialog fund={open} brokers={brokers} onClose={() => setOpen(null)} /> : null}
     </>
   )
 }
@@ -793,7 +1098,7 @@ export function MarketDirectoryPage() {
             ) : tab === 'titres' ? (
               <SecuritiesList query={query} />
             ) : tab === 'opcvm' ? (
-              <FundsList items={data.funds} query={query} />
+              <FundsList items={data.funds} brokers={data.brokers} query={query} />
             ) : (
               <BrokersList items={data.brokers} query={query} />
             )}
