@@ -21,6 +21,7 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountryFlag } from '../components/CountryFlag'
+import { FUND_MANAGER_WEBSITES } from '../data/fundManagers'
 import { PageHero } from '../components/PageHero'
 import {
   getFundProfile,
@@ -419,7 +420,23 @@ function percent(value: number | null) {
   return value === null ? '—' : formatChange(value)
 }
 
-function FundDialog({ fund, onClose }: { fund: InvestmentFund; onClose: () => void }) {
+/** SGI dépositaire du fonds dans l'annuaire des SGI (pour son site internet). */
+function findDepositary(name: string | null, brokers: Broker[]): Broker | null {
+  if (!name) return null
+  const key = normalize(name.replace(/^SGI[- ]*/i, '').replace(/\s*S\.?A\.?$/i, ''))
+  if (key.length < 3) return null
+  return brokers.find((broker) => broker.website && normalize(broker.name).includes(key)) ?? null
+}
+
+function FundDialog({
+  fund,
+  brokers,
+  onClose,
+}: {
+  fund: InvestmentFund
+  brokers: Broker[]
+  onClose: () => void
+}) {
   const [profile, setProfile] = useState<FundProfile | null | undefined>(undefined)
 
   useEffect(() => {
@@ -478,6 +495,20 @@ function FundDialog({ fund, onClose }: { fund: InvestmentFund; onClose: () => vo
       ]
     : []
   const example = profile?.nav ? Math.floor(100000 / profile.nav) : null
+
+  // Où trouver les informations officielles du fonds.
+  const managerSite = profile?.website ?? FUND_MANAGER_WEBSITES[fund.manager] ?? null
+  const depositary = findDepositary(fund.depositary, brokers)
+  const links: { label: string; href: string; primary?: boolean }[] = []
+  if (profile?.document_url) {
+    links.push({ label: 'Document d’information du fonds (DICI)', href: profile.document_url, primary: true })
+  }
+  if (managerSite) {
+    links.push({ label: `Site de la société de gestion (${fund.manager})`, href: managerSite })
+  }
+  if (depositary?.website && depositary.website !== managerSite) {
+    links.push({ label: `Site de la SGI dépositaire (${fund.depositary})`, href: depositary.website })
+  }
 
   return (
     <div
@@ -615,34 +646,33 @@ function FundDialog({ fund, onClose }: { fund: InvestmentFund; onClose: () => vo
         {profile === null ? (
           <p className="mt-3 text-sm leading-6 text-graphite">
             Les frais, le niveau de risque et la stratégie figurent dans le document d’information clé (DICI)
-            du fonds, disponible auprès de {fund.manager || 'la société de gestion'}.
+            du fonds, disponible auprès de la société de gestion ou de la SGI dépositaire.
           </p>
         ) : null}
 
-        {profile?.document_url || profile?.website ? (
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            {profile.document_url ? (
+        {links.length ? (
+          <div className="mt-4 grid gap-2">
+            {links.map((link) => (
               <a
-                href={profile.document_url}
+                key={link.href + link.label}
+                href={link.href}
                 target="_blank"
                 rel="noreferrer"
-                className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-midnight"
+                className={[
+                  'focus-ring inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold',
+                  link.primary
+                    ? 'bg-ink text-white hover:bg-midnight'
+                    : 'border border-mist text-ink hover:border-gold',
+                ].join(' ')}
               >
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                Document d’information (DICI)
+                {link.primary ? (
+                  <FileText className="h-4 w-4 flex-none" aria-hidden="true" />
+                ) : (
+                  <ExternalLink className="h-4 w-4 flex-none" aria-hidden="true" />
+                )}
+                {link.label}
               </a>
-            ) : null}
-            {profile.website ? (
-              <a
-                href={profile.website}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink hover:border-gold"
-              >
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                Site du gestionnaire
-              </a>
-            ) : null}
+            ))}
           </div>
         ) : null}
 
@@ -655,7 +685,7 @@ function FundDialog({ fund, onClose }: { fund: InvestmentFund; onClose: () => vo
   )
 }
 
-function FundsList({ items, query }: { items: InvestmentFund[]; query: string }) {
+function FundsList({ items, brokers, query }: { items: InvestmentFund[]; brokers: Broker[]; query: string }) {
   const [allocation, setAllocation] = useState('')
   const [country, setCountry] = useState('')
   const [open, setOpen] = useState<InvestmentFund | null>(null)
@@ -728,7 +758,7 @@ function FundsList({ items, query }: { items: InvestmentFund[]; query: string })
           </li>
         ))}
       </Results>
-      {open ? <FundDialog fund={open} onClose={() => setOpen(null)} /> : null}
+      {open ? <FundDialog fund={open} brokers={brokers} onClose={() => setOpen(null)} /> : null}
     </>
   )
 }
@@ -1068,7 +1098,7 @@ export function MarketDirectoryPage() {
             ) : tab === 'titres' ? (
               <SecuritiesList query={query} />
             ) : tab === 'opcvm' ? (
-              <FundsList items={data.funds} query={query} />
+              <FundsList items={data.funds} brokers={data.brokers} query={query} />
             ) : (
               <BrokersList items={data.brokers} query={query} />
             )}
