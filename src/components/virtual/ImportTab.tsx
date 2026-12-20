@@ -2,7 +2,13 @@ import { Download, Loader2, Lock, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toFrenchError } from '../../lib/errors'
-import { parsePositionsCsv, type ImportedLine, type Market } from '../../lib/virtualPortfolio'
+import {
+  cashShortfall,
+  parsePositionsCsv,
+  type ImportedLine,
+  type Market,
+  type VirtualTransaction,
+} from '../../lib/virtualPortfolio'
 import { addTransactions, type NewTransaction, type VirtualPortfolio } from '../../lib/virtualPortfolioApi'
 import { dateFr, inputClass, money } from './shared'
 
@@ -14,16 +20,18 @@ export function ImportTab({
   portfolio,
   market,
   allowed,
+  existing,
   onImported,
 }: {
   portfolio: VirtualPortfolio
   market: Market
   allowed: boolean
+  /** Opérations déjà enregistrées dans ce portefeuille. */
+  existing: VirtualTransaction[]
   onImported: () => void
 }) {
   const [text, setText] = useState('')
   const [defaultDate, setDefaultDate] = useState(portfolio.started_on)
-  const [addDeposit, setAddDeposit] = useState(true)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
@@ -83,7 +91,14 @@ export function ImportTab({
         trade_date: line.date ?? defaultDate,
         note: 'Import du relevé',
       }))
-      if (addDeposit && total > 0) {
+      // Les achats importés ne peuvent pas dépasser les liquidités : le versement
+      // manquant est ajouté à la date du premier achat.
+      const asRows = (list: NewTransaction[]) =>
+        list.map(
+          (item, index) => ({ ...item, id: `import-${index}`, created_at: '9999' }) as VirtualTransaction,
+        )
+      const missing = Math.ceil(cashShortfall(existing, [...existing, ...asRows(transactions)]))
+      if (missing > 0) {
         const first = transactions.map((transaction) => transaction.trade_date).sort()[0] ?? defaultDate
         transactions.unshift({
           kind: 'versement',
@@ -93,7 +108,7 @@ export function ImportTab({
           quantity: null,
           price: null,
           fees: 0,
-          amount: Math.round(total),
+          amount: missing,
           trade_date: first,
           note: 'Versement correspondant au relevé importé',
         })
@@ -210,16 +225,11 @@ export function ImportTab({
 
       {valid.length ? (
         <>
-          <label className="flex items-start gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              checked={addDeposit}
-              onChange={(event) => setAddDeposit(event.target.checked)}
-              className="mt-1"
-            />
-            Ajouter un versement de {money(total)} (le montant de ces achats), pour que les liquidités restent
-            justes.
-          </label>
+          <p className="text-sm text-ink">
+            Montant des achats importés : <strong>{money(total)}</strong>. Si les liquidités du portefeuille
+            ne suffisent pas, un versement du montant manquant est ajouté automatiquement à la date du premier
+            achat : on ne peut investir que l’argent disponible.
+          </p>
           <p className="text-xs text-graphite">
             Les lignes en rouge seront ignorées. Une date d’achat antérieure à un fractionnement (ex. Sonatel,
             le 26/10/2026) est convertie automatiquement à l’action d’aujourd’hui.

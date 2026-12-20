@@ -2,6 +2,7 @@ import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { toFrenchError } from '../../lib/errors'
 import {
+  cashShortfall,
   heldQuantity,
   INSTRUMENT_LABELS,
   type Instrument,
@@ -178,9 +179,6 @@ export function OperationForm({
       } else {
         const a = parse(amount)
         if (!a || Number.isNaN(a) || a <= 0) throw new Error('Indiquez un montant positif.')
-        if (kind === 'retrait' && a > summary.cash + 1e-6) {
-          throw new Error(`Liquidités disponibles : ${money(summary.cash)}.`)
-        }
         transaction = {
           kind,
           instrument: null,
@@ -192,6 +190,16 @@ export function OperationForm({
           amount: a,
           trade_date: date,
           note: note.trim() || null,
+        }
+      }
+      // On n'investit (ni ne retire) que l'argent disponible à la date de l'opération.
+      if (kind === 'achat' || kind === 'retrait' || kind === 'frais') {
+        const pending = { ...transaction, id: 'nouvelle', created_at: '9999' } as VirtualTransaction
+        const missing = cashShortfall(transactions, [...transactions, pending])
+        if (missing > 0) {
+          throw new Error(
+            `Liquidités insuffisantes : il manque ${money(missing)} (disponible : ${money(Math.max(0, summary.cash))}). Enregistre d’abord un versement d’argent, à une date antérieure ou égale à celle de l’ordre.`,
+          )
         }
       }
       setBusy(true)
@@ -360,7 +368,11 @@ export function OperationForm({
         <p className="text-sm text-graphite">
           {kind === 'achat' ? 'Montant débité' : 'Montant crédité'} :{' '}
           <strong className="text-ink">{money(total)}</strong> · Liquidités disponibles :{' '}
-          {money(summary.cash)}
+          <span
+            className={kind === 'achat' && total > summary.cash + 0.5 ? 'font-semibold text-red-700' : ''}
+          >
+            {money(summary.cash)}
+          </span>
         </p>
       ) : null}
 
@@ -395,9 +407,7 @@ export function OperationForm({
 /** Garde nos propres messages (déjà en français), traduit le reste. */
 function toFrenchErrorOr(error: unknown) {
   return error instanceof Error &&
-    /^(Choisissez|Indiquez|Vous ne détenez|Liquidités disponibles|Frais invalides|Sans abonnement)/.test(
-      error.message,
-    )
+    /^(Choisissez|Indiquez|Vous ne détenez|Liquidités|Frais invalides|Sans abonnement)/.test(error.message)
     ? error.message
     : toFrenchError(error)
 }

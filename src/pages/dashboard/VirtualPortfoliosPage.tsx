@@ -1,6 +1,6 @@
 import { AlertTriangle, Loader2, Plus, Settings, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { IdeasTab } from '../../components/virtual/IdeasTab'
 import { ImportTab } from '../../components/virtual/ImportTab'
 import { OperationForm, type OperationPreset } from '../../components/virtual/OperationForm'
@@ -9,6 +9,7 @@ import { inputClass, Panel } from '../../components/virtual/shared'
 import { useAuth } from '../../context/AuthContext'
 import { toFrenchError } from '../../lib/errors'
 import {
+  cashShortfall,
   companyHealth,
   computePortfolio,
   type CompanyFacts,
@@ -68,6 +69,19 @@ export function VirtualPortfoliosPage() {
   const [error, setError] = useState('')
 
   const selected = portfolios?.find((portfolio) => portfolio.id === selectedId) ?? null
+
+  // Arrivée depuis une fiche société : ?ordre=achat|vente&titre=CODE&portefeuille=ID
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    const order = searchParams.get('ordre')
+    const symbol = searchParams.get('titre')
+    if (!portfolios || (order !== 'achat' && order !== 'vente') || !symbol) return
+    const wanted = searchParams.get('portefeuille')
+    if (wanted && portfolios.some((portfolio) => portfolio.id === wanted)) setSelectedId(wanted)
+    setPreset({ kind: order, instrument: 'action', symbol })
+    setTab('operations')
+    setSearchParams({}, { replace: true })
+  }, [portfolios, searchParams, setSearchParams])
 
   const refreshPortfolios = useCallback(async (keep?: string) => {
     const list = await listPortfolios()
@@ -141,6 +155,14 @@ export function VirtualPortfoliosPage() {
   )
 
   const removeTransaction = async (transaction: VirtualTransaction) => {
+    const remaining = transactions.filter((item) => item.id !== transaction.id)
+    if (cashShortfall(transactions, remaining) > 0) {
+      setError(
+        'Suppression impossible : sans cette opération, les achats enregistrés dépasseraient les liquidités disponibles. Supprime d’abord les achats concernés.',
+      )
+      return
+    }
+    setError('')
     try {
       await deleteTransaction(transaction.id)
       await refreshTransactions()
@@ -338,6 +360,7 @@ export function VirtualPortfoliosPage() {
               portfolio={selected}
               market={market}
               allowed={fullAccess}
+              existing={transactions}
               onImported={() => {
                 void refreshTransactions()
                 setTab('synthese')

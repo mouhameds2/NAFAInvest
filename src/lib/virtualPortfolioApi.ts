@@ -2,6 +2,7 @@
 
 import type { CompanyRatio, FundNav, IdeasData } from './investmentIdeas'
 import { supabase } from './supabase'
+import { heldQuantity } from './virtualPortfolio'
 import type {
   CompanyFacts,
   Market,
@@ -231,4 +232,49 @@ export async function loadIdeasData(): Promise<IdeasData> {
     })),
     navs: new Map((navs.data ?? []).map((row) => [row.name, { ...row, nav: Number(row.nav) } as FundNav])),
   }
+}
+
+export type SymbolHolding = { portfolio: VirtualPortfolio; quantity: number }
+
+/** Portefeuilles virtuels de la personne connectée et quantité détenue d'une action. */
+export async function loadSymbolHoldings(symbol: string): Promise<SymbolHolding[]> {
+  const db = client()
+  const [portfolios, rows, splits] = await Promise.all([
+    listPortfolios(),
+    db
+      .from('virtual_transactions')
+      .select(
+        'id, portfolio_id, kind, instrument, symbol, quantity, price, fees, amount, trade_date, created_at',
+      )
+      .eq('symbol', symbol)
+      .eq('instrument', 'action'),
+    db.from('company_splits').select('effective_date, ratio').eq('symbol', symbol),
+  ])
+  if (rows.error) fail(rows.error)
+  const market: Market = {
+    companies: new Map(),
+    bonds: new Map(),
+    funds: new Map(),
+    splits: new Map([
+      [
+        symbol,
+        (splits.data ?? []).map((row) => ({ effective_date: row.effective_date, ratio: Number(row.ratio) })),
+      ],
+    ]),
+  }
+  return portfolios.map((portfolio) => {
+    const transactions = (rows.data ?? [])
+      .filter((row) => row.portfolio_id === portfolio.id)
+      .map(
+        (row) =>
+          ({
+            ...row,
+            quantity: row.quantity === null ? null : Number(row.quantity),
+            price: row.price === null ? null : Number(row.price),
+            fees: Number(row.fees ?? 0),
+            amount: row.amount === null ? null : Number(row.amount),
+          }) as unknown as VirtualTransaction,
+      )
+    return { portfolio, quantity: heldQuantity(transactions, symbol, market) }
+  })
 }

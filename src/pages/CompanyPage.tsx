@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Donut, PriceChart } from '../components/charts'
 import { CountryFlag } from '../components/CountryFlag'
+import { CompanyOrderBox } from '../components/virtual/CompanyOrderBox'
 import { loadCompany, type CompanyDetail } from '../lib/annuaire'
 import { formatChange, formatNumber, formatSessionDate } from '../lib/marketClosings'
 
@@ -156,6 +157,7 @@ export function CompanyPage() {
               </div>
             ) : null}
           </div>
+          <CompanyOrderBox symbol={company.symbol} />
         </div>
       </section>
 

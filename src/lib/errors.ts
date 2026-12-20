@@ -41,7 +41,7 @@ export function toFrenchError(
 ): string {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
   // Messages déjà rédigés en français par la base (limites des comptes gratuits).
-  if (/^Sans abonnement/.test(message)) return message
+  if (/^(Sans abonnement|Liquidités insuffisantes)/.test(message)) return message
   for (const [pattern, translation] of translations) {
     if (pattern.test(message)) return translation
   }
