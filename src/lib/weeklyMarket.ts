@@ -8,7 +8,7 @@ import { formatChange } from './marketClosings'
  * Clôture du BRVM Composite au 31 décembre de chaque année (source : BRVM),
  * pour la performance « depuis janvier ». À compléter chaque début d'année.
  */
-const COMPOSITE_YEAR_END: Record<number, number> = {
+export const COMPOSITE_YEAR_END: Record<number, number> = {
   2025: 345.75,
 }
 

@@ -476,7 +476,7 @@ export function companyHealth(
     const yieldPct = (adjusted(dividends[0], facts?.splits ?? []) / position.price) * 100
     if (yieldPct < 25) {
       signals.push({
-        label: 'Rendement du dernier dividende',
+        label: `Rendement du dernier dividende (exercice ${dividends[0].fiscal_year})`,
         value: `${pct(yieldPct)} au cours actuel (${pct((adjusted(dividends[0], facts?.splits ?? []) / position.averageCost) * 100)} sur votre prix de revient)`,
         tone: 'neutral',
       })
@@ -486,7 +486,7 @@ export function companyHealth(
   if (position.gainPct !== null) {
     signals.push({
       label: 'Cours face à votre prix de revient',
-      value: `${position.gainPct >= 0 ? '+' : ''}${pct(position.gainPct)}`,
+      value: `${position.gainPct >= 0 ? '+' : '−'}${pct(Math.abs(position.gainPct))}`,
       tone: position.gainPct >= 0 ? 'positive' : position.gainPct < -20 ? 'warning' : 'neutral',
     })
   }
@@ -556,19 +556,59 @@ const parseDate = (value: string | undefined): string | null => {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
 }
 
+// Noms courts utilisés par les SGI et les sites boursiers → code BRVM.
+const NAME_ALIASES: Record<string, string> = {
+  'AFRICA GLOBAL LOGISTICS': 'SDSC',
+  AGL: 'SDSC',
+  BICICI: 'BICC',
+  'BICI CI': 'BICC',
+  'ETI TG': 'ETIT',
+  ECOBANK: 'ETIT',
+  'ECOBANK TRANSNATIONAL': 'ETIT',
+  'CROWN SIEM': 'SEMC',
+  ORAGROUP: 'ORGT',
+  'TOTALENERGIES CI': 'TTLC',
+  'TOTAL CI': 'TTLC',
+  'VIVO ENERGY': 'SHEC',
+  'SODE CI': 'SDCC',
+  'SOCIETE GENERALE CI': 'SGBC',
+  'SGB CI': 'SGBC',
+  'ORANGE CI': 'ORAC',
+  ONATEL: 'ONTBF',
+  'ONATEL BF': 'ONTBF',
+}
+
+// Abréviations de pays en fin de nom (« NESTLE CI », « CORIS BANK INTERNATIONAL BF »).
+const COUNTRY_SUFFIXES: [RegExp, string][] = [
+  [/ CI$/, ' COTE D IVOIRE'],
+  [/ SN$/, ' SENEGAL'],
+  [/ BF$/, ' BURKINA FASO'],
+  [/ (BN|BE|BJ)$/, ' BENIN'],
+  [/ ML$/, ' MALI'],
+  [/ NG$/, ' NIGER'],
+  [/ TG$/, ' TOGO'],
+]
+
 /** Retrouve un titre par son code, son nom ou un nom approchant (ex. « BANK OF AFRICA BE »). */
 export function matchInstrument(
   text: string,
   market: Market,
 ): { instrument: Instrument; symbol: string; name: string } | null {
-  const key = normalizeText(text)
-  if (!key) return null
-  const company = market.companies.get(key.replace(/ /g, ''))
+  const raw = normalizeText(text)
+  if (!raw) return null
+  const alias = NAME_ALIASES[raw]
+  if (alias && market.companies.get(alias)) {
+    const company = market.companies.get(alias)!
+    return { instrument: 'action', symbol: company.symbol, name: company.name }
+  }
+  const expanded = COUNTRY_SUFFIXES.reduce((value, [pattern, full]) => value.replace(pattern, full), raw)
+  const key = expanded
+  const company = market.companies.get(raw.replace(/ /g, ''))
   if (company) return { instrument: 'action', symbol: company.symbol, name: company.name }
   const bond = market.bonds.get(text.trim().toUpperCase())
   if (bond) return { instrument: 'obligation', symbol: bond.code, name: bond.name }
   for (const fund of market.funds.values()) {
-    if (normalizeText(fund.name) === key) return { instrument: 'opcvm', symbol: fund.name, name: fund.name }
+    if (normalizeText(fund.name) === raw) return { instrument: 'opcvm', symbol: fund.name, name: fund.name }
   }
   // Nom de société : correspondance exacte, puis début de nom (au moins 6 caractères).
   const companies = [...market.companies.values()]

@@ -18,6 +18,7 @@ import {
   type Position,
   type VirtualTransaction,
 } from '../../lib/virtualPortfolio'
+import { COMPOSITE_YEAR_END } from '../../lib/weeklyMarket'
 import { Bars, dateFr, money, Panel, percent, signedMoney, Stat, tone } from './shared'
 
 const SOURCE_LABELS: Record<Position['priceSource'], string> = {
@@ -214,7 +215,14 @@ export function AnalysisTab({
   ]
   const totalWithCash = withCash.reduce((sum, slice) => sum + slice.value, 0)
   for (const slice of withCash) slice.share = totalWithCash > 0 ? (slice.value / totalWithCash) * 100 : 0
-  const composite = benchmark ? (benchmark.end / benchmark.start - 1) * 100 : null
+  // Les clôtures ne sont enregistrées que depuis décembre 2026 : si elles ne couvrent pas
+  // le début du portefeuille, on compare plutôt l'indice depuis le 1er janvier.
+  const since = summary.firstDate
+  const covers =
+    benchmark && since ? Date.parse(benchmark.startDate) - Date.parse(since) <= 7 * 86_400_000 : false
+  const composite = benchmark && covers ? (benchmark.end / benchmark.start - 1) * 100 : null
+  const yearBase = benchmark ? COMPOSITE_YEAR_END[Number(benchmark.endDate.slice(0, 4)) - 1] : undefined
+  const compositeYtd = benchmark && yearBase ? (benchmark.end / yearBase - 1) * 100 : null
 
   if (!positions.length) {
     return (
@@ -249,6 +257,13 @@ export function AnalysisTab({
                   BRVM Composite du {dateFr(benchmark.startDate)} au {dateFr(benchmark.endDate)}
                 </dt>
                 <dd className={['font-semibold', tone(composite)].join(' ')}>{percent(composite)}</dd>
+              </div>
+            ) : benchmark && compositeYtd !== null ? (
+              <div className="flex justify-between gap-3">
+                <dt className="text-graphite">
+                  BRVM Composite depuis le 1er janvier (au {dateFr(benchmark.endDate)})
+                </dt>
+                <dd className={['font-semibold', tone(compositeYtd)].join(' ')}>{percent(compositeYtd)}</dd>
               </div>
             ) : (
               <p className="text-graphite">
