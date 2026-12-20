@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Info, Lightbulb, X } from 'lucide-react'
+import { Check, ExternalLink, Info, Lightbulb, Lock, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { computeDiagnostic, type DiagnosticAnswers } from '../../lib/diagnostic'
@@ -98,15 +98,40 @@ function StockCard({ idea }: { idea: StockIdea }) {
   )
 }
 
-export function IdeasTab({
-  market,
-  summary,
-  diagnostic,
-}: {
+type IdeasProps = {
   market: Market
   summary: PortfolioSummary | null
   diagnostic: DiagnosticAnswers | null | undefined
-}) {
+  /** Réservé aux abonnés et à l'équipe. */
+  allowed: boolean
+}
+
+export function IdeasTab({ allowed, ...props }: IdeasProps) {
+  if (!allowed) {
+    return (
+      <div className="rounded-lg border border-gold/40 bg-gold/10 p-6">
+        <p className="flex items-center gap-2 font-semibold text-ink">
+          <Lock className="h-5 w-5 text-gold-deep" aria-hidden="true" />
+          Les pistes à étudier sont réservées aux abonnés.
+        </p>
+        <p className="mt-2 text-sm leading-6 text-graphite">
+          Avec un abonnement, retrouve les actions, obligations et OPCVM de la BRVM qui correspondent aux
+          critères de ton profil : PER, rendement net, régularité du dividende, échéance et catégorie de
+          fonds, mis à jour chaque soir de séance.
+        </p>
+        <Link
+          to="/dashboard/abonnement"
+          className="focus-ring mt-4 inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-midnight"
+        >
+          Voir les abonnements
+        </Link>
+      </div>
+    )
+  }
+  return <IdeasContent {...props} />
+}
+
+function IdeasContent({ market, summary, diagnostic }: Omit<IdeasProps, 'allowed'>) {
   const declared = useMemo<IdeaProfile | null>(
     () => (diagnostic ? computeDiagnostic(diagnostic).profile : null),
     [diagnostic],

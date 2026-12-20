@@ -331,7 +331,7 @@ export function VirtualPortfoliosPage() {
           {tab === 'analyse' ? <AnalysisTab summary={summary} benchmark={benchmark} /> : null}
           {tab === 'societes' ? <CompaniesTab health={health} loading={factsLoading} /> : null}
           {tab === 'pistes' && market ? (
-            <IdeasTab market={market} summary={summary} diagnostic={latestDiagnostic} />
+            <IdeasTab market={market} summary={summary} diagnostic={latestDiagnostic} allowed={fullAccess} />
           ) : null}
           {tab === 'import' ? (
             <ImportTab
