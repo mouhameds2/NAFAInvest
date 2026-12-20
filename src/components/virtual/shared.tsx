@@ -38,7 +38,7 @@ export function Panel({
   action?: ReactNode
 }) {
   return (
-    <section className="rounded-lg border border-mist bg-white p-5 shadow-sm sm:p-6">
+    <section className="min-w-0 rounded-lg border border-mist bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gold pb-3">
         <div>
           {eyebrow ? (

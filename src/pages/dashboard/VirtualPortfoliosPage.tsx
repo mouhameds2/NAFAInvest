@@ -162,7 +162,8 @@ export function VirtualPortfoliosPage() {
   const canCreate = fullAccess || portfolios.length === 0
 
   return (
-    <div className="grid gap-6">
+    // min-w-0 : un tableau large défile dans son cadre au lieu d’élargir la page (mobile).
+    <div className="grid min-w-0 gap-6 [&>*]:min-w-0">
       <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase text-gold-deep">Portefeuilles virtuels</p>
         <h1 className="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
@@ -293,7 +294,7 @@ export function VirtualPortfoliosPage() {
             />
           ) : null}
           {tab === 'operations' ? (
-            <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0">
               <Panel title="Nouvelle opération">
                 <OperationForm
                   portfolio={selected}

@@ -113,7 +113,7 @@ export function ImportTab({
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5 [&>*]:min-w-0">
       <div className="rounded-lg border border-mist bg-white p-5 text-sm leading-6 text-graphite shadow-sm">
         <p className="font-semibold text-ink">Importer les positions de votre compte-titres</p>
         <ol className="mt-2 list-decimal pl-5">

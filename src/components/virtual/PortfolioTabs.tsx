@@ -36,7 +36,7 @@ export function SummaryTab({
 }) {
   const s = summary
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6 [&>*]:min-w-0">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Valeur totale"
@@ -232,8 +232,8 @@ export function AnalysisTab({
     )
   }
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid min-w-0 gap-6 [&>*]:min-w-0">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Panel title="Répartition du portefeuille" eyebrow="Liquidités comprises">
           <Bars slices={withCash} />
         </Panel>
