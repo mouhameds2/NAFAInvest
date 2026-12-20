@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, Plus, Settings, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { IdeasTab } from '../../components/virtual/IdeasTab'
 import { ImportTab } from '../../components/virtual/ImportTab'
 import { OperationForm, type OperationPreset } from '../../components/virtual/OperationForm'
 import { AnalysisTab, CompaniesTab, HistoryList, SummaryTab } from '../../components/virtual/PortfolioTabs'
@@ -28,13 +29,14 @@ import {
   type VirtualPortfolio,
 } from '../../lib/virtualPortfolioApi'
 
-type Tab = 'synthese' | 'operations' | 'analyse' | 'societes' | 'import'
+type Tab = 'synthese' | 'operations' | 'analyse' | 'societes' | 'pistes' | 'import'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'synthese', label: 'Synthèse' },
   { id: 'operations', label: 'Passer un ordre' },
   { id: 'analyse', label: 'Analyse' },
   { id: 'societes', label: 'Santé des sociétés' },
+  { id: 'pistes', label: 'Pistes à étudier' },
   { id: 'import', label: 'Importer' },
 ]
 
@@ -46,7 +48,7 @@ const parseAmount = (value: string) => {
 }
 
 export function VirtualPortfoliosPage() {
-  const { profile } = useAuth()
+  const { profile, latestDiagnostic } = useAuth()
   // Abonnés et équipe : illimité. Comptes gratuits : 1 portefeuille, 3 titres, pas d'import.
   const fullAccess = Boolean(
     profile && ((profile.roles?.length ?? 0) > 0 || profile.subscription_plan !== 'free'),
@@ -284,6 +286,18 @@ export function VirtualPortfoliosPage() {
             ))}
           </nav>
 
+          {tab === 'synthese' && summary.cash > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/60 bg-gold/10 px-4 py-3 text-sm text-ink">
+              <span>Ce portefeuille a des liquidités non placées.</span>
+              <button
+                type="button"
+                onClick={() => setTab('pistes')}
+                className="focus-ring rounded-md bg-ink px-3 py-1.5 font-semibold text-white hover:bg-midnight"
+              >
+                Voir les pistes à étudier
+              </button>
+            </div>
+          ) : null}
           {tab === 'synthese' ? (
             <SummaryTab
               summary={summary}
@@ -316,6 +330,9 @@ export function VirtualPortfoliosPage() {
           ) : null}
           {tab === 'analyse' ? <AnalysisTab summary={summary} benchmark={benchmark} /> : null}
           {tab === 'societes' ? <CompaniesTab health={health} loading={factsLoading} /> : null}
+          {tab === 'pistes' && market ? (
+            <IdeasTab market={market} summary={summary} diagnostic={latestDiagnostic} allowed={fullAccess} />
+          ) : null}
           {tab === 'import' ? (
             <ImportTab
               portfolio={selected}

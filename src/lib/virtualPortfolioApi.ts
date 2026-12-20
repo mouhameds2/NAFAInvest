@@ -1,5 +1,6 @@
 // Accès aux données des portefeuilles virtuels (Supabase).
 
+import type { CompanyRatio, FundNav, IdeasData } from './investmentIdeas'
 import { supabase } from './supabase'
 import type {
   CompanyFacts,
@@ -205,5 +206,29 @@ export async function loadBenchmark(
     startDate: start.session_date,
     end: Number(end.composite),
     endDate: end.session_date,
+  }
+}
+
+/** Données des « Pistes à étudier » : ratios du BOC, années de dividende, VL des OPCVM. */
+export async function loadIdeasData(): Promise<IdeasData> {
+  const db = client()
+  const [ratios, dividends, navs] = await Promise.all([
+    db.from('company_ratios').select('symbol, session_date, per, net_yield'),
+    db.from('company_dividends').select('symbol, fiscal_year'),
+    db.from('fund_navs').select('name, nav, nav_date'),
+  ])
+  const num = (value: unknown) => (value === null || value === undefined ? null : Number(value))
+  return {
+    ratios: new Map(
+      (ratios.data ?? []).map((row) => [
+        row.symbol,
+        { ...row, per: num(row.per), net_yield: num(row.net_yield) } as CompanyRatio,
+      ]),
+    ),
+    dividends: (dividends.data ?? []).map((row) => ({
+      symbol: row.symbol,
+      fiscal_year: Number(row.fiscal_year),
+    })),
+    navs: new Map((navs.data ?? []).map((row) => [row.name, { ...row, nav: Number(row.nav) } as FundNav])),
   }
 }
