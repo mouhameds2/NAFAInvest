@@ -297,6 +297,64 @@ export function computePortfolio(transactions: VirtualTransaction[], market: Mar
   }
 }
 
+/** Effet d'une opération sur les liquidités (achat : montant brut + frais). */
+function cashEffect(tx: VirtualTransaction): number {
+  const amount = tx.amount ?? 0
+  const gross = (tx.quantity ?? 0) * (tx.price ?? 0)
+  switch (tx.kind) {
+    case 'versement':
+    case 'dividende':
+      return amount
+    case 'retrait':
+    case 'frais':
+      return -amount
+    case 'achat':
+      return -(gross + tx.fees)
+    case 'vente':
+      return gross - tx.fees
+    default:
+      return 0
+  }
+}
+
+/**
+ * Point le plus bas des liquidités au fil des opérations (ordre chronologique).
+ * Sert à refuser un achat ou un retrait qui dépasserait l'argent disponible
+ * à sa date, même si un versement arrive plus tard.
+ */
+export function lowestCash(transactions: VirtualTransaction[]): {
+  min: number
+  date: string | null
+  final: number
+} {
+  let cash = 0
+  let min = 0
+  let date: string | null = null
+  for (const tx of [...transactions].sort(byDate)) {
+    cash += cashEffect(tx)
+    if (cash < min - 1e-6) {
+      min = cash
+      date = tx.trade_date
+    }
+  }
+  return { min, date, final: cash }
+}
+
+/**
+ * Message d'erreur si une modification fait passer les liquidités sous zéro
+ * (ou plus bas qu'elles ne l'étaient déjà pour un ancien portefeuille).
+ */
+export function cashShortfall(before: VirtualTransaction[], after: VirtualTransaction[]): number {
+  const previous = lowestCash(before)
+  const next = lowestCash(after)
+  // Au fil du temps : jamais plus bas que zéro (ou que le point bas d'un ancien portefeuille).
+  const timeline = Math.min(0, previous.min) - next.min
+  // Aujourd'hui : les liquidités finales ne doivent pas devenir (plus) négatives.
+  const today = next.final < -0.5 && next.final < previous.final - 0.5 ? -next.final : 0
+  const missing = Math.max(timeline, today)
+  return missing > 0.5 ? missing : 0
+}
+
 /** Quantité détenue d'un titre (pour contrôler une vente). */
 export function heldQuantity(transactions: VirtualTransaction[], symbol: string, market: Market): number {
   return transactions.reduce((total, tx) => {
