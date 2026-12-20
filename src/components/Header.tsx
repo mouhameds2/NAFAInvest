@@ -53,7 +53,7 @@ const menuItemClass = ({ isActive }: { isActive: boolean }) =>
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   [
-    'focus-ring rounded-md px-2.5 py-2 text-sm font-medium transition',
+    'focus-ring whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition min-[1700px]:px-2.5',
     isActive ? 'bg-gold text-ink' : 'text-graphite hover:bg-cloud hover:text-ink',
   ].join(' ')
 
@@ -94,7 +94,7 @@ export function Header() {
           <BrandLogo size="md" />
           <span className="min-w-0">
             <span className="block whitespace-nowrap text-lg font-bold text-ink">NAFA Invest</span>
-            <span className="hidden whitespace-nowrap text-xs font-medium text-graphite min-[400px]:block">
+            <span className="hidden whitespace-nowrap text-xs font-medium text-graphite min-[400px]:block 2xl:hidden min-[1700px]:block">
               Marchés financiers UEMOA
             </span>
           </span>
