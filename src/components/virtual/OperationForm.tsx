@@ -196,7 +196,7 @@ export function OperationForm({
       }
       setBusy(true)
       await addTransactions(portfolio.id, [transaction])
-      setMessage({ type: 'success', text: 'Opération enregistrée.' })
+      setMessage({ type: 'success', text: 'Ordre enregistré.' })
       setQuantity('')
       setAmount('')
       setFees('')
@@ -386,7 +386,7 @@ export function OperationForm({
         ) : (
           <Plus className="h-4 w-4" aria-hidden="true" />
         )}
-        Enregistrer l’opération
+        Enregistrer l’ordre
       </button>
     </form>
   )

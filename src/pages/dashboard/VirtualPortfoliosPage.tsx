@@ -32,7 +32,7 @@ type Tab = 'synthese' | 'operations' | 'analyse' | 'societes' | 'import'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'synthese', label: 'Synthèse' },
-  { id: 'operations', label: 'Opérations' },
+  { id: 'operations', label: 'Passer un ordre' },
   { id: 'analyse', label: 'Analyse' },
   { id: 'societes', label: 'Santé des sociétés' },
   { id: 'import', label: 'Importer' },
@@ -295,7 +295,7 @@ export function VirtualPortfoliosPage() {
           ) : null}
           {tab === 'operations' ? (
             <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0">
-              <Panel title="Nouvelle opération">
+              <Panel title="Nouvel ordre">
                 <OperationForm
                   portfolio={selected}
                   market={market}
