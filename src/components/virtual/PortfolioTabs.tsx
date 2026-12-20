@@ -162,7 +162,7 @@ export function SummaryTab({
           </div>
         ) : (
           <p className="text-sm text-graphite">
-            Aucune position. Enregistrez un versement puis vos achats dans l’onglet « Opérations ».
+            Aucune position. Enregistrez un versement puis vos achats dans l’onglet « Passer un ordre ».
           </p>
         )}
       </Panel>
