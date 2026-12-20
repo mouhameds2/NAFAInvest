@@ -9,6 +9,7 @@ import {
   PieChart,
   ShieldCheck,
   TrendingUp,
+  Wallet,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -27,6 +28,12 @@ const dashboardCards = [
     text: 'Plan actuel, avantages et changement d’offre.',
     href: '/dashboard/abonnement',
     icon: CreditCard,
+  },
+  {
+    title: 'Mes portefeuilles virtuels',
+    text: 'Vos positions réelles, valorisées et analysées.',
+    href: '/dashboard/portefeuilles-virtuels',
+    icon: Wallet,
   },
   {
     title: 'Mon portefeuille recommandé',

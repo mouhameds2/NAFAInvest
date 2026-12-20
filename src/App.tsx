@@ -49,6 +49,9 @@ const EliteDashboardPage = lazy(() =>
 const PortfolioDashboardPage = lazy(() =>
   import('./pages/dashboard/PortfolioDashboardPage').then((m) => ({ default: m.PortfolioDashboardPage })),
 )
+const VirtualPortfoliosPage = lazy(() =>
+  import('./pages/dashboard/VirtualPortfoliosPage').then((m) => ({ default: m.VirtualPortfoliosPage })),
+)
 const SubscriptionPage = lazy(() =>
   import('./pages/dashboard/SubscriptionPage').then((m) => ({ default: m.SubscriptionPage })),
 )
@@ -140,6 +143,7 @@ function App() {
                   <Route path="assistant-ia" element={<AssistantAIPage />} />
                   <Route path="abonnement" element={<SubscriptionPage />} />
                   <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
+                  <Route path="portefeuilles-virtuels" element={<VirtualPortfoliosPage />} />
                   <Route path="elite" element={<EliteDashboardPage />} />
                 </Route>
 

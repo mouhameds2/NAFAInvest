@@ -11,6 +11,7 @@ import {
   PieChart,
   Settings,
   ShieldCheck,
+  Wallet,
 } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -24,6 +25,7 @@ const sidebarItems = [
   { label: 'Private Equity Academy', href: '/private-equity-academy', icon: BriefcaseBusiness },
   { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy', icon: CreditCard },
   { label: 'Cas pédagogiques', href: '/cas-pedagogiques', icon: BookOpen },
+  { label: 'Mes portefeuilles virtuels', href: '/dashboard/portefeuilles-virtuels', icon: Wallet },
   { label: 'Portefeuilles modèles', href: '/dashboard/portefeuilles', icon: PieChart },
   { label: 'Analyses premium', href: '/analyses', icon: BarChart3 },
   { label: 'Assistant IA', href: '/dashboard/assistant-ia', icon: Bot },
