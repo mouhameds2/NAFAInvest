@@ -1,7 +1,14 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Instagram, Minus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, weeklySnapshot } from '../data/weeklySnapshot'
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  analysisDate,
+  analysisVisual,
+  changeDirection,
+  latestAnalysis,
+} from '../data/weeklySnapshot'
 import { listMarketClosings } from '../lib/marketClosings'
 import { supabase } from '../lib/supabase'
 import { buildWeeklyMarket, type WeeklyMarket } from '../lib/weeklyMarket'
@@ -17,7 +24,7 @@ const directionStyle = {
 
 /** Point marché de la semaine + extrait de l'analyse hebdo publiée sur Instagram. */
 export function WeeklyMarketSnapshot() {
-  const editorial = weeklySnapshot
+  const editorial = latestAnalysis
   const [market, setMarket] = useState<WeeklyMarket | null>(null)
 
   // Chiffres calculés à partir des dernières clôtures (mises à jour chaque soir).
@@ -54,15 +61,20 @@ export function WeeklyMarketSnapshot() {
 
   // Sans clôture disponible, on garde les chiffres de la dernière analyse publiée.
   const snapshot = {
-    period: market?.period ?? editorial.period,
-    asOf: market?.asOf ?? editorial.asOf,
-    composite: market?.composite ?? editorial.composite,
+    period: market?.period ?? `Semaine BRVM · ${editorial.period}`,
+    asOf: market?.asOf ?? `Données de clôture du ${analysisDate(editorial)}`,
+    composite: market?.composite ?? {
+      close: editorial.close,
+      change: editorial.change,
+      changeLabel: editorial.changeLabel,
+      direction: changeDirection(editorial.change),
+    },
     brvm30: market?.brvm30 ?? editorial.brvm30,
     ytd: market ? (market.ytd ?? '—') : editorial.ytd,
     highlight: market?.sessions
       ? { label: 'Séance par séance', value: market.sessions }
-      : editorial.highlight,
-    topStock: market?.topStock ?? editorial.topStock,
+      : { label: 'Fait marquant', value: editorial.highlight },
+    topStock: market?.topStock ?? { label: 'Plus forte hausse', value: editorial.topStock },
   }
   const direction = directionStyle[snapshot.composite.direction]
   const DirectionIcon = direction.icon
@@ -114,7 +126,7 @@ export function WeeklyMarketSnapshot() {
             </dl>
 
             <blockquote className="mt-5 border-l-4 border-gold pl-4 text-sm leading-6 text-graphite">
-              <p className="font-semibold text-ink">Extrait de l’analyse du {editorial.analysisDate}</p>
+              <p className="font-semibold text-ink">Extrait de l’analyse du {analysisDate(editorial)}</p>
               <p className="mt-1">{editorial.takeaway}</p>
             </blockquote>
 
@@ -124,7 +136,7 @@ export function WeeklyMarketSnapshot() {
 
             <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
               <Link
-                to="/analyses"
+                to="/analyses#dernieres-analyses"
                 className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-5 text-sm font-semibold text-white transition hover:bg-midnight"
               >
                 Voir les analyses
@@ -150,8 +162,8 @@ export function WeeklyMarketSnapshot() {
             aria-label={`Voir cette analyse sur Instagram (${INSTAGRAM_HANDLE})`}
           >
             <img
-              src={editorial.visual}
-              alt={`Visuel Instagram NAFA Invest : ${editorial.period}, BRVM Composite ${editorial.composite.close} (${editorial.composite.change})`}
+              src={analysisVisual(editorial)}
+              alt={`Visuel Instagram NAFA Invest : ${editorial.period}, BRVM Composite ${editorial.close} (${editorial.change})`}
               loading="lazy"
               width={1080}
               height={1350}

@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { MarketAnalysisCard } from '../components/MarketAnalysisCard'
 import { PageHero } from '../components/PageHero'
+import { PublishedAnalyses } from '../components/PublishedAnalyses'
 import { SectionHeader } from '../components/SectionHeader'
 import { WeeklyMarketSnapshot } from '../components/WeeklyMarketSnapshot'
 import { marketAnalyses } from '../data/marketAnalyses'
@@ -17,7 +18,9 @@ export function MarketPage() {
 
       <WeeklyMarketSnapshot />
 
-      <section className="bg-paper">
+      <PublishedAnalyses />
+
+      <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-10 rounded-lg border border-gold/40 bg-gold/10 p-5">
             <p className="flex gap-3 text-sm leading-6 text-ink">
