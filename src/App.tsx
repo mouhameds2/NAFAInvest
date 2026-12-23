@@ -58,6 +58,10 @@ const SubscriptionPage = lazy(() =>
 const DiagnosticInvestorPage = lazy(() =>
   import('./pages/DiagnosticInvestorPage').then((m) => ({ default: m.DiagnosticInvestorPage })),
 )
+const ForumPage = lazy(() => import('./pages/dashboard/ForumPage').then((m) => ({ default: m.ForumPage })))
+const ForumQuestionPage = lazy(() =>
+  import('./pages/dashboard/ForumQuestionPage').then((m) => ({ default: m.ForumQuestionPage })),
+)
 const ElitePage = lazy(() => import('./pages/ElitePage').then((m) => ({ default: m.ElitePage })))
 const EventsPage = lazy(() => import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })))
 const CompanyPage = lazy(() => import('./pages/CompanyPage').then((m) => ({ default: m.CompanyPage })))
@@ -144,6 +148,8 @@ function App() {
                   <Route path="abonnement" element={<SubscriptionPage />} />
                   <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
                   <Route path="portefeuilles-virtuels" element={<VirtualPortfoliosPage />} />
+                  <Route path="entraide" element={<ForumPage />} />
+                  <Route path="entraide/:id" element={<ForumQuestionPage />} />
                   <Route path="elite" element={<EliteDashboardPage />} />
                 </Route>
 

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Wallet,
+  MessageCircle,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -76,6 +77,12 @@ const dashboardCards = [
     text: 'Questions pédagogiques sur BRVM, obligations et OPCVM.',
     href: '/dashboard/assistant-ia',
     icon: Bot,
+  },
+  {
+    title: 'Entraide',
+    text: 'Vos questions, et les réponses des membres et de l’équipe.',
+    href: '/dashboard/entraide',
+    icon: MessageCircle,
   },
   {
     title: 'NAFA Elite',

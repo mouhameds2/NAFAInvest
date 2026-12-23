@@ -96,6 +96,23 @@ export function ClubPage() {
         </div>
       </section>
 
+      <section className="bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <SectionHeader
+            eyebrow="Entraide, ouverte à tous les inscrits"
+            title="Une question ? La communauté répond."
+            description="Posez vos questions sur la BRVM, lisez celles des autres et partagez votre expérience. Il suffit d’un compte gratuit et d’un pseudo."
+          />
+          <Link
+            to="/dashboard/entraide"
+            className="focus-ring inline-flex h-12 flex-none items-center justify-center gap-2 rounded-md bg-ink px-6 font-semibold text-white transition hover:bg-midnight"
+          >
+            Accéder à l’entraide
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="max-w-3xl">

@@ -42,6 +42,10 @@ export function toFrenchError(
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
   // Messages déjà rédigés en français par la base (limites des comptes gratuits).
   if (/^(Sans abonnement|Liquidités insuffisantes)/.test(message)) return message
+  if (message.startsWith('Entraide : ')) {
+    const text = message.slice('Entraide : '.length)
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  }
   for (const [pattern, translation] of translations) {
     if (pattern.test(message)) return translation
   }

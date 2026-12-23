@@ -40,6 +40,7 @@ npm run format
 - Private Equity Academy premium
 - Crédit Lombard Academy premium
 - Bibliothèque de cas pédagogiques premium
+- Entraide : questions et réponses entre membres, avec modération (`/dashboard/entraide`)
 - NAFA Elite (rencontre annuelle à Dakar)
 - Dashboard Elite
 - Admin protégé
