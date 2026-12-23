@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ConfirmButton,
+  EditTeamPostForm,
   ErrorMessage,
   fieldClass,
+  linkButton,
   Loading,
   PostingGate,
   PostMeta,
@@ -40,6 +42,7 @@ export function ForumQuestionPage() {
   const [asTeam, setAsTeam] = useState(false)
   const [busy, setBusy] = useState(false)
   const [replyError, setReplyError] = useState('')
+  const [editing, setEditing] = useState<string | null>(null)
   const isModerator = hasRole(profile, 'moderator')
 
   const load = useCallback(async () => {
@@ -88,6 +91,14 @@ export function ForumQuestionPage() {
     }
   }
 
+  const finishEditing = async () => {
+    await load()
+    setEditing(null)
+  }
+  /** L'équipe corrige les messages publiés au nom de NAFA Invest, jamais ceux des membres. */
+  const canEdit = (post: { id: string; as_team: boolean }) =>
+    post.as_team && isStaff(profile) && editing !== post.id
+
   const back = (
     <Link
       to="/dashboard/entraide"
@@ -127,15 +138,29 @@ export function ForumQuestionPage() {
             pseudo={question.author?.pseudo}
             asTeam={question.as_team}
             date={question.created_at}
+            edited={question.edited_at}
             status={question.status}
           />
         </div>
-        {question.body ? (
+        {editing === question.id ? (
+          <EditTeamPostForm
+            target={{ kind: 'question', id: question.id }}
+            title={question.title}
+            body={question.body}
+            onDone={finishEditing}
+            onCancel={() => setEditing(null)}
+          />
+        ) : question.body ? (
           <p className="mt-5 whitespace-pre-line break-words text-base leading-7 text-ink">{question.body}</p>
         ) : null}
         <div className="mt-4 flex flex-wrap items-center gap-x-5">
           {!isMine && forumProfile && !forumProfile.suspended ? (
             <ReportButton target={{ kind: 'question', id: question.id }} />
+          ) : null}
+          {canEdit(question) ? (
+            <button type="button" className={linkButton} onClick={() => setEditing(question.id)}>
+              Modifier
+            </button>
           ) : null}
           {isMine && question.answer_count === 0 && question.status === 'visible' ? (
             <ConfirmButton
@@ -193,14 +218,29 @@ export function ForumQuestionPage() {
                 pseudo={answer.author?.pseudo}
                 asTeam={answer.as_team}
                 date={answer.created_at}
+                edited={answer.edited_at}
                 status={answer.status}
               />
-              <p className="mt-3 whitespace-pre-line break-words text-base leading-7 text-ink">
-                {answer.body}
-              </p>
+              {editing === answer.id ? (
+                <EditTeamPostForm
+                  target={{ kind: 'answer', id: answer.id }}
+                  body={answer.body}
+                  onDone={finishEditing}
+                  onCancel={() => setEditing(null)}
+                />
+              ) : (
+                <p className="mt-3 whitespace-pre-line break-words text-base leading-7 text-ink">
+                  {answer.body}
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-x-5">
                 {!mine && forumProfile && !forumProfile.suspended ? (
                   <ReportButton target={{ kind: 'answer', id: answer.id }} />
+                ) : null}
+                {canEdit(answer) ? (
+                  <button type="button" className={linkButton} onClick={() => setEditing(answer.id)}>
+                    Modifier
+                  </button>
                 ) : null}
                 {mine && answer.status === 'visible' ? (
                   <ConfirmButton

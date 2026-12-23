@@ -33,6 +33,7 @@ type Post = {
   as_team: boolean
   status: ForumStatus
   created_at: string
+  edited_at: string | null
   author: Pick<ForumProfile, 'pseudo' | 'suspended'> | null
 }
 export type ForumQuestion = Post & {
@@ -46,8 +47,8 @@ export type ForumAnswer = Post & { question_id: string }
 export type ForumTarget = { kind: 'question' | 'answer'; id: string }
 
 const AUTHOR = 'forum_profiles!author_id(pseudo, suspended)'
-const QUESTION = `id, author_id, topic, title, body, as_team, status, answer_count, best_answer_id, created_at, last_activity_at, author:${AUTHOR}`
-const ANSWER = `id, question_id, author_id, body, as_team, status, created_at, author:${AUTHOR}`
+const QUESTION = `id, author_id, topic, title, body, as_team, status, answer_count, best_answer_id, created_at, edited_at, last_activity_at, author:${AUTHOR}`
+const ANSWER = `id, question_id, author_id, body, as_team, status, created_at, edited_at, author:${AUTHOR}`
 
 function db() {
   if (!supabase) throw new Error('Entraide : cet espace est indisponible pour le moment.')
@@ -146,6 +147,14 @@ export async function deletePost(target: ForumTarget): Promise<void> {
   const { data, error } = await db().from(table(target)).delete().eq('id', target.id).select('id')
   check(error)
   if (!data?.length) throw new Error('Entraide : ce message ne peut plus être supprimé.')
+}
+
+/** Corrige un message publié au nom de NAFA Invest (équipe uniquement). */
+export async function editTeamPost(target: ForumTarget, body: string, title?: string): Promise<void> {
+  const changes = { body: body.trim(), ...(title === undefined ? {} : { title: title.trim() }) }
+  const { data, error } = await db().from(table(target)).update(changes).eq('id', target.id).select('id')
+  check(error)
+  if (!data?.length) throw new Error('Entraide : ce message ne peut plus être modifié.')
 }
 
 export async function reportPost(target: ForumTarget, reason: ReportReason): Promise<void> {

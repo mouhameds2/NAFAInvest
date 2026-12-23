@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { toFrenchError } from '../../lib/errors'
 import {
   createForumProfile,
+  editTeamPost,
   getMyForumProfile,
   reportPost,
   reportReasons,
@@ -19,7 +20,7 @@ export const primaryButton =
   'focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-ink px-5 text-sm font-semibold text-white transition hover:bg-midnight disabled:opacity-60'
 export const secondaryButton =
   'focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-mist bg-white px-4 text-sm font-semibold text-ink transition hover:border-gold disabled:opacity-60'
-const linkButton =
+export const linkButton =
   'focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-graphite transition hover:text-ink disabled:opacity-60'
 
 const charter = [
@@ -52,11 +53,13 @@ export function PostMeta({
   pseudo,
   asTeam,
   date,
+  edited = null,
   status,
 }: {
   pseudo?: string
   asTeam: boolean
   date: string
+  edited?: string | null
   status: ForumStatus
 }) {
   return (
@@ -71,6 +74,7 @@ export function PostMeta({
       )}
       <span aria-hidden="true">·</span>
       <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
+      {edited ? <span>(modifié le {dateFormat.format(new Date(edited))})</span> : null}
       {status === 'masqué' ? (
         <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -306,5 +310,75 @@ export function TeamCheckbox({
       />
       Publier au nom de l’équipe NAFA Invest
     </label>
+  )
+}
+
+/** Correction d'un message publié au nom de NAFA Invest (titre pour une question seulement). */
+export function EditTeamPostForm({
+  target,
+  title,
+  body,
+  onDone,
+  onCancel,
+}: {
+  target: ForumTarget
+  title?: string
+  body: string
+  onDone: () => Promise<void>
+  onCancel: () => void
+}) {
+  const [nextTitle, setNextTitle] = useState(title)
+  const [nextBody, setNextBody] = useState(body)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await editTeamPost(target, nextBody, nextTitle)
+      await onDone()
+    } catch (caught) {
+      setError(toFrenchError(caught))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="mt-4 grid gap-4" onSubmit={(event) => void submit(event)}>
+      {nextTitle === undefined ? null : (
+        <label className="grid gap-2 text-sm font-semibold text-ink">
+          Question
+          <input
+            className={`${fieldClass} h-11`}
+            value={nextTitle}
+            onChange={(event) => setNextTitle(event.target.value)}
+            minLength={10}
+            maxLength={150}
+            required
+          />
+        </label>
+      )}
+      <label className="grid gap-2 text-sm font-semibold text-ink">
+        Texte
+        <textarea
+          className={`${fieldClass} min-h-48 py-3`}
+          value={nextBody}
+          onChange={(event) => setNextBody(event.target.value)}
+          maxLength={4000}
+          required={nextTitle === undefined}
+        />
+      </label>
+      <ErrorMessage>{error}</ErrorMessage>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy} className={primaryButton}>
+          Enregistrer
+        </button>
+        <button type="button" className={secondaryButton} onClick={onCancel}>
+          Annuler
+        </button>
+      </div>
+    </form>
   )
 }

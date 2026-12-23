@@ -59,7 +59,7 @@ select t.essai('un membre ne supprime pas la question d''un autre', $$delete fro
 select t.essai('compteur à 1', $$select 1 from forum_questions where answer_count = 1$$, 1);
 select t.moi(1);
 select t.essai('question avec réponse non supprimable', $$delete from forum_questions$$, 0);
-select t.essai('modifier son texte refusé', $$update forum_questions set body='x'$$, -1);
+select t.essai('modifier son texte refusé', $$update forum_questions set body='x'$$, 0);
 
 select t.moi(6);
 select t.essai('modérateur choisit la meilleure réponse', $$update forum_questions set best_answer_id = (select id from forum_answers limit 1)$$, 1);
@@ -67,6 +67,16 @@ select t.moi(7);
 select t.essai('éditeur ne modère pas', $$update forum_answers set status='masqué'$$, 0);
 select t.essai('éditeur répond au nom de NAFA', $$insert into forum_answers (question_id,body,as_team) select id,'Voir la liste des SGI agréées.',true from forum_questions$$, 1);
 
+select t.essai('éditeur corrige une réponse de l''équipe', $$update forum_answers set body='Voir la liste des SGI sur brvm.org.' where as_team$$, 1);
+select t.essai('la correction est datée', $$select 1 from forum_answers where as_team and edited_at is not null$$, 1);
+select t.essai('éditeur ne masque pas un message de l''équipe', $$update forum_answers set status='masqué' where as_team$$, -1);
+select t.essai('éditeur ne modifie pas un membre', $$update forum_answers set body='x y' where not as_team$$, 0);
+select t.essai('éditeur ne falsifie pas la date', $$update forum_answers set edited_at=null where as_team$$, -1);
+select t.moi(6);
+select t.essai('modérateur ne modifie pas la réponse d''un membre', $$update forum_answers set body='x y' where not as_team$$, -1);
+select t.essai('modérateur ne modifie pas la question d''un membre', $$update forum_questions set title='Titre remplacé ici'$$, -1);
+select t.moi(2);
+select t.essai('un membre ne modifie pas l''équipe', $$update forum_answers set body='x y' where as_team$$, 0);
 select t.moi(1); select t.essai('signalement 1', $$insert into forum_reports (answer_id,reason) select id,'arnaque' from forum_answers where not as_team$$, 1);
 select t.essai('double signalement refusé', $$insert into forum_reports (answer_id,reason) select id,'arnaque' from forum_answers where not as_team$$, -1);
 select t.moi(3); select t.essai('signalement 2', $$insert into forum_reports (answer_id,reason) select id,'arnaque' from forum_answers where not as_team$$, 1);
