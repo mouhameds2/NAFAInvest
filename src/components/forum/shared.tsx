@@ -48,6 +48,13 @@ export function Loading() {
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+/** Date et heure dans le fuseau du lecteur, ex. « 23 déc. 2026 à 02:11 ». */
+function formatDateTime(iso: string) {
+  const date = new Date(iso)
+  return `${dateFormat.format(date)} à ${timeFormat.format(date)}`
+}
 
 export function PostMeta({
   pseudo,
@@ -73,8 +80,8 @@ export function PostMeta({
         <span className="font-semibold text-ink">{pseudo ?? 'Membre'}</span>
       )}
       <span aria-hidden="true">·</span>
-      <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
-      {edited ? <span>(modifié le {dateFormat.format(new Date(edited))})</span> : null}
+      <time dateTime={date}>{formatDateTime(date)}</time>
+      {edited ? <span>(modifié le {formatDateTime(edited)})</span> : null}
       {status === 'masqué' ? (
         <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
           <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
