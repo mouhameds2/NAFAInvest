@@ -16,6 +16,12 @@ const navItems = [
   { label: 'Contact', href: '/contact' },
 ]
 
+const forumItem = { label: 'Entraide', href: '/dashboard/entraide' }
+
+// Sur téléphone, « Entraide » est directement dans la liste, après « Club ».
+// Sur ordinateur, la barre est pleine : il est dans le menu « Ressources ».
+const mobileNavItems = navItems.flatMap((item) => (item.href === '/club' ? [item, forumItem] : [item]))
+
 // Menu « Ressources », rangé par thème.
 const resourceGroups = [
   {
@@ -29,6 +35,7 @@ const resourceGroups = [
   {
     title: 'Outils et événements',
     items: [
+      forumItem,
       { label: 'Assistant IA', href: '/assistant-ia' },
       { label: 'Conférences', href: '/conferences' },
       { label: 'Podcasts et vidéos', href: '/medias' },
@@ -276,7 +283,7 @@ export function Header() {
             className="mx-auto mt-4 grid max-w-7xl gap-1 border-t border-mist pt-3 sm:grid-cols-2 md:mt-0 md:border-t-0 md:pt-0"
             aria-label="Navigation mobile"
           >
-            {navItems.map((item) => (
+            {mobileNavItems.map((item) => (
               <NavLink key={item.href} to={item.href} className={navClass} end={item.href === '/'}>
                 {item.label}
               </NavLink>
@@ -301,11 +308,13 @@ export function Header() {
                       <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-graphite">
                         {group.title}
                       </p>
-                      {group.items.map((item) => (
-                        <NavLink key={item.href} to={item.href} className={menuItemClass}>
-                          {item.label}
-                        </NavLink>
-                      ))}
+                      {group.items
+                        .filter((item) => item !== forumItem)
+                        .map((item) => (
+                          <NavLink key={item.href} to={item.href} className={menuItemClass}>
+                            {item.label}
+                          </NavLink>
+                        ))}
                     </div>
                   ))}
                 </div>
