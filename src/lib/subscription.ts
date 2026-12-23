@@ -79,41 +79,23 @@ export const subscriptionPlans: PlanDefinition[] = [
       { label: 'Accès prioritaire', included: true },
     ],
   },
-  {
-    id: 'elite',
-    label: 'Elite',
-    price: '50 000 FCFA/mois ou 500 000 FCFA/an',
-    description: 'NAFA Circle, le cercle privé des investisseurs, dirigeants et entrepreneurs.',
-    stripePriceId: import.meta.env.VITE_STRIPE_ELITE_PRICE_ID,
-    features: [
-      { label: 'NAFA Circle', included: true },
-      { label: 'Événements trimestriels à Dakar', included: true },
-      { label: 'Webinaires privés et replays réservés', included: true },
-      { label: 'Annuaire privé et mise en relation', included: true },
-      { label: 'Accès sur candidature ou invitation', included: true },
-    ],
-  },
-  {
-    id: 'founder',
-    label: 'Elite Founders Club',
-    price: '1 000 000 FCFA/an',
-    description: 'Accès limité aux 100 premiers membres fondateurs de NAFA Circle.',
-    stripePriceId: import.meta.env.VITE_STRIPE_ELITE_FOUNDERS_PRICE_ID,
-    features: [
-      { label: 'Événements privés exclusifs', included: true },
-      { label: 'Accès prioritaire aux rencontres restreintes', included: true },
-      { label: 'Accès direct à certains experts', included: true },
-      { label: 'Reconnaissance de membre fondateur', included: true },
-      { label: 'Candidature validée manuellement', included: true },
-    ],
-  },
 ]
+
+/** Statut attribué par l'équipe aux participants de la rencontre NAFA Elite (non vendu en ligne). */
+const elitePlan: PlanDefinition = {
+  id: 'elite',
+  label: 'Elite',
+  price: 'Sur candidature',
+  description: 'La rencontre annuelle entre porteurs de projets et investisseurs, à Dakar.',
+  features: [{ label: 'Rencontre annuelle à Dakar', included: true }],
+}
 
 export function hasPlanAccess(currentPlan: SubscriptionPlan, requiredPlan: SubscriptionPlan) {
   return planOrder[currentPlan] >= planOrder[requiredPlan]
 }
 
 export function getPlanDefinition(plan: SubscriptionPlan) {
+  if (plan === 'elite' || plan === 'founder') return elitePlan
   return subscriptionPlans.find((item) => item.id === plan) ?? subscriptionPlans[0]
 }
 

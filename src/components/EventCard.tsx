@@ -1,4 +1,5 @@
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { Event } from '../data/events'
 
 type EventCardProps = {
@@ -26,12 +27,12 @@ export function EventCard({ event }: EventCardProps) {
           {event.price}
         </p>
       </div>
-      <button
-        type="button"
+      <Link
+        to="/contact"
         className="focus-ring mt-6 inline-flex h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
       >
         Inscription
-      </button>
+      </Link>
     </article>
   )
 }

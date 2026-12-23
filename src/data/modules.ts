@@ -12,7 +12,7 @@ export const platformModules: PlatformModule[] = [
   },
   {
     title: 'Club privé',
-    description: 'Une communauté d’investisseurs avec rendez-vous, échanges et alertes.',
+    description: 'Une communauté pour apprendre toute l’année : analyses, échanges et questions/réponses.',
     href: '/club',
   },
   {
@@ -37,7 +37,7 @@ export const platformModules: PlatformModule[] = [
   },
   {
     title: 'NAFA Elite',
-    description: 'Un cercle privé pour connecter investisseurs, dirigeants, entrepreneurs et experts.',
+    description: 'La rencontre annuelle entre porteurs de projets et investisseurs, à Dakar.',
     href: '/elite',
   },
   {

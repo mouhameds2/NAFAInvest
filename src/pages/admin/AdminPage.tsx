@@ -33,7 +33,7 @@ const roleTools: Record<AppRole, { label: string; ready: boolean }[]> = {
   ],
   moderator: [
     { label: 'Valider les inscriptions aux événements', ready: false },
-    { label: 'Gérer les membres et statuts NAFA Circle', ready: false },
+    { label: 'Gérer les membres et statuts NAFA Elite', ready: false },
     { label: 'Modérer les messages des groupes', ready: false },
   ],
   support: [

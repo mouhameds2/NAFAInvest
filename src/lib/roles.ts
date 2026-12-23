@@ -5,15 +5,15 @@ export const STAFF_ROLES: AppRole[] = ['admin', 'editor', 'moderator', 'support'
 export const roleLabels: Record<AppRole, string> = {
   admin: 'Administrateur',
   editor: 'Éditeur',
-  moderator: 'Modérateur NAFA Circle',
+  moderator: 'Modérateur NAFA Elite',
   support: 'Support',
 }
 
 export const roleDescriptions: Record<AppRole, string> = {
-  admin: 'Accès complet : membres, rôles de l’équipe, abonnements, contenus et NAFA Circle.',
-  editor: 'Rédige et publie les analyses et le contenu premium. Ne voit pas les données personnelles des membres.',
-  moderator:
-    'Anime NAFA Circle : membres du cercle, événements, inscriptions et modération des messages.',
+  admin: 'Accès complet : membres, rôles de l’équipe, abonnements, contenus et NAFA Elite.',
+  editor:
+    'Rédige et publie les analyses et le contenu premium. Ne voit pas les données personnelles des membres.',
+  moderator: 'Anime NAFA Elite : membres du cercle, événements, inscriptions et modération des messages.',
   support: 'Consulte les comptes et les abonnements pour aider les membres, sans rien modifier.',
 }
 

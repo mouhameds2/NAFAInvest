@@ -1,5 +1,6 @@
 import { CheckCircle2, Loader2, Mail, MessageCircle } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
@@ -31,10 +32,47 @@ const profiles: { value: ContactProfile; label: string }[] = [
   { value: 'entreprise', label: 'Entreprise ou organisation' },
 ]
 
-const inputClass = 'focus-ring h-11 rounded-md border border-mist bg-white px-3 font-normal text-ink'
+type ContactTopic = {
+  title: string
+  description: string
+  /** Ajouté en tête du message, pour que l'équipe reconnaisse les candidatures. */
+  tag: string
+  profile: ContactProfile
+  messageLabel: string
+  template: string
+}
+
+// Formulaire prérempli depuis la page NAFA Elite (/contact?sujet=…).
+const topics: Record<string, ContactTopic> = {
+  'rencontre-projet': {
+    title: 'Proposer mon projet pour la rencontre de Dakar.',
+    description:
+      'Présentez votre projet en quelques lignes. N’envoyez pas de document confidentiel à cette étape.',
+    tag: '[Rencontre NAFA Elite · Porteur de projet]',
+    profile: 'entreprise',
+    messageLabel: 'Votre projet',
+    template:
+      'Nom du projet :\nSecteur et pays :\nOù en est le projet :\nMontant ou partenariat recherché :\nLe projet en quelques phrases :',
+  },
+  'rencontre-investisseur': {
+    title: 'Participer à la rencontre de Dakar comme investisseur.',
+    description:
+      'Dites-nous quels projets vous intéressent. Votre demande ne vous engage à aucun investissement.',
+    tag: '[Rencontre NAFA Elite · Investisseur]',
+    profile: 'investisseur',
+    messageLabel: 'Ce que vous recherchez',
+    template: 'Secteurs qui m’intéressent :\nPays :\nForme de partenariat envisagée :\nMon expérience :',
+  },
+}
+
+const inputClass =
+  'focus-ring h-11 w-full min-w-0 rounded-md border border-mist bg-white px-3 font-normal text-ink'
 
 export function ContactPage() {
   const { profile } = useAuth()
+  const [searchParams] = useSearchParams()
+  const topicKey = searchParams.get('sujet') ?? ''
+  const topic = Object.keys(topics).includes(topicKey) ? topics[topicKey] : null
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -47,6 +85,7 @@ export function ContactPage() {
       setSent(true)
       return
     }
+    const message = String(form.get('message') ?? '')
     setError('')
     setBusy(true)
     try {
@@ -56,7 +95,7 @@ export function ContactPage() {
         phone: String(form.get('phone') ?? ''),
         country: String(form.get('country') ?? ''),
         profile: String(form.get('profile') ?? 'débutant') as ContactProfile,
-        message: String(form.get('message') ?? ''),
+        message: topic ? `${topic.tag}\n${message}` : message,
       })
       setSent(true)
     } catch (caughtError) {
@@ -74,9 +113,12 @@ export function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title="Rejoindre la liste d’attente ou nous poser une question."
-        description="Laissez vos coordonnées pour être prévenu des nouveautés (club, analyses, abonnements) ou écrivez-nous directement."
+        eyebrow={topic ? 'NAFA Elite' : 'Contact'}
+        title={topic?.title ?? 'Rejoindre la liste d’attente ou nous poser une question.'}
+        description={
+          topic?.description ??
+          'Laissez vos coordonnées pour être prévenu des nouveautés (club, analyses, abonnements) ou écrivez-nous directement.'
+        }
       />
 
       <section className="bg-paper">
@@ -88,13 +130,16 @@ export function ContactPage() {
               </div>
               <h2 className="mt-5 text-2xl font-semibold text-ink">Message bien reçu, merci !</h2>
               <p className="mt-3 text-sm leading-6 text-graphite">
-                Vous êtes inscrit sur la liste d’attente. Nous vous répondrons par e-mail. Pour une question
-                urgente, écrivez-nous sur WhatsApp.
+                {topic
+                  ? 'Votre candidature est enregistrée. L’équipe la lira et vous répondra par e-mail.'
+                  : 'Vous êtes inscrit sur la liste d’attente. Nous vous répondrons par e-mail.'}{' '}
+                Pour une question urgente, écrivez-nous sur WhatsApp.
               </p>
             </div>
           ) : (
             <form
-              className="rounded-lg border border-mist bg-white p-6 shadow-sm"
+              key={topicKey}
+              className="min-w-0 rounded-lg border border-mist bg-white p-6 shadow-sm"
               onSubmit={(event) => void handleSubmit(event)}
             >
               <SectionHeader
@@ -103,7 +148,7 @@ export function ContactPage() {
                 description="Ces informations servent uniquement à vous répondre et à vous prévenir des nouveautés. Elles ne sont ni vendues ni partagées."
               />
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                <label className="grid gap-2 text-sm font-semibold text-ink">
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink">
                   Nom
                   <input
                     className={inputClass}
@@ -114,7 +159,7 @@ export function ContactPage() {
                     defaultValue={profile?.full_name ?? ''}
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-ink">
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink">
                   E-mail
                   <input
                     className={inputClass}
@@ -126,11 +171,11 @@ export function ContactPage() {
                     defaultValue={profile?.email ?? ''}
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-ink">
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink">
                   Téléphone ou WhatsApp (facultatif)
                   <input className={inputClass} name="phone" type="tel" maxLength={40} autoComplete="tel" />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-ink">
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink">
                   Pays
                   <select className={inputClass} name="country" defaultValue={profile?.country ?? ''}>
                     <option value="">Choisir…</option>
@@ -146,9 +191,14 @@ export function ContactPage() {
                     </optgroup>
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink sm:col-span-2">
                   Vous êtes
-                  <select className={inputClass} name="profile" defaultValue="débutant" required>
+                  <select
+                    className={inputClass}
+                    name="profile"
+                    defaultValue={topic?.profile ?? 'débutant'}
+                    required
+                  >
                     {profiles.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
@@ -156,12 +206,15 @@ export function ContactPage() {
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-ink sm:col-span-2">
-                  Message (facultatif)
+                <label className="grid min-w-0 gap-2 text-sm font-semibold text-ink sm:col-span-2">
+                  {topic?.messageLabel ?? 'Message (facultatif)'}
                   <textarea
-                    className="focus-ring min-h-36 rounded-md border border-mist px-3 py-3 font-normal text-ink"
+                    className="focus-ring min-h-36 w-full min-w-0 rounded-md border border-mist px-3 py-3 font-normal text-ink"
                     name="message"
-                    maxLength={3000}
+                    maxLength={2900}
+                    rows={topic ? 9 : undefined}
+                    required={Boolean(topic)}
+                    defaultValue={topic?.template ?? ''}
                   />
                 </label>
                 <label className="hidden" aria-hidden="true">
@@ -185,7 +238,7 @@ export function ContactPage() {
             </form>
           )}
 
-          <aside className="space-y-5">
+          <aside className="min-w-0 space-y-5">
             <SectionHeader
               eyebrow="Coordonnées"
               title="Nous écrire directement."

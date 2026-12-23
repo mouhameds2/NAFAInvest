@@ -1,4 +1,5 @@
-import { Bell, MessageCircle, Presentation, Users } from 'lucide-react'
+import { ArrowRight, Bell, MessageCircle, Presentation, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { SectionHeader } from '../components/SectionHeader'
 
@@ -39,9 +40,17 @@ export function ClubPage() {
     <>
       <PageHero
         eyebrow="Club privé"
-        title="Un cercle d’apprentissage et de veille pour investisseurs sérieux."
+        title="Apprendre et suivre le marché, ensemble, toute l’année."
         description="Le club NAFA Invest réunit analyses, webinaires, questions/réponses, alertes et discussions entre membres pour progresser avec régularité."
-      />
+      >
+        <Link
+          to="/contact"
+          className="focus-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white sm:w-fit"
+        >
+          Rejoindre la liste d’attente
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </PageHero>
 
       <section className="bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:px-8">
@@ -84,6 +93,28 @@ export function ClubPage() {
               )
             })}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-ink text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase text-gold">Une fois par an : NAFA Elite</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
+              Des projets, des investisseurs, à Dakar.
+            </h2>
+            <p className="mt-4 text-base leading-7 text-mist">
+              Le Club sert à apprendre toute l’année. NAFA Elite est la rencontre annuelle, sur candidature,
+              où des porteurs de projets se présentent à des investisseurs.
+            </p>
+          </div>
+          <Link
+            to="/elite"
+            className="focus-ring inline-flex h-12 flex-none items-center justify-center gap-2 rounded-md bg-gold px-6 font-semibold text-ink transition hover:bg-white"
+          >
+            Découvrir la rencontre
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </>

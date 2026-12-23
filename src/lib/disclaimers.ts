@@ -11,7 +11,7 @@ export const AI_EDUCATIONAL_REMINDER =
   'Cette réponse est fournie à des fins éducatives et informatives uniquement.'
 
 export const ELITE_COMPLIANCE_DISCLAIMER =
-  "NAFA Invest fournit des contenus éducatifs et informatifs. Les contenus diffusés au sein de NAFA Circle ne constituent ni un conseil personnalisé ni une recommandation d'investissement."
+  "NAFA Invest fournit des contenus éducatifs et informatifs. Les contenus du Club et les projets présentés lors des rencontres NAFA Elite ne constituent ni un conseil personnalisé ni une recommandation d'investissement."
 
 /** Statut réglementaire de NAFA Invest, affiché sur toutes les pages (pied de page). */
 export const REGULATORY_NOTICE =

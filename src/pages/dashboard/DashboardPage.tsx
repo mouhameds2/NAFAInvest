@@ -78,8 +78,8 @@ const dashboardCards = [
     icon: Bot,
   },
   {
-    title: 'Dashboard Elite',
-    text: 'NAFA Circle, invitations, événements privés et annuaire.',
+    title: 'NAFA Elite',
+    text: 'La rencontre annuelle projets et investisseurs à Dakar.',
     href: '/dashboard/elite',
     icon: Crown,
   },
@@ -91,7 +91,7 @@ const dashboardCards = [
   },
   {
     title: 'Mes prochains événements',
-    text: 'Webinaires et masterclass à venir.',
+    text: 'Webinaires, masterclass et rencontre de Dakar.',
     href: '/conferences',
     icon: CalendarDays,
   },

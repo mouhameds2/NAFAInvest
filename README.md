@@ -40,7 +40,7 @@ npm run format
 - Private Equity Academy premium
 - Crédit Lombard Academy premium
 - Bibliothèque de cas pédagogiques premium
-- NAFA Elite / NAFA Circle
+- NAFA Elite (rencontre annuelle à Dakar)
 - Dashboard Elite
 - Admin protégé
 - Pages paiement success/cancel
@@ -58,7 +58,7 @@ Le logo utilisé dans le header et le footer est disponible dans `public/logo-na
 
 Supabase, Stripe et l’endpoint IA sont préparés via `.env.example`. Sans variables configurées, l’application fonctionne en mode démonstration local.
 
-Les modules Private Equity, Crédit Lombard, bibliothèque de cas et IA pédagogique avancée sont préparés comme contenus Premium. NAFA Elite ajoute une couche club privé avec NAFA Circle, événements, webinaires, experts fictifs, communauté et dashboard dédié. Les exemples restent strictement éducatifs et informatifs.
+Les modules Private Equity, Crédit Lombard, bibliothèque de cas et IA pédagogique avancée sont préparés comme contenus Premium. NAFA Elite est la rencontre annuelle à Dakar entre porteurs de projets et investisseurs, sur candidature (formulaire `/contact?sujet=…`). La date et le lieu se renseignent dans `src/data/elite.ts` (`eliteEdition`). Les exemples restent strictement éducatifs et informatifs.
 
 Variables nécessaires :
 

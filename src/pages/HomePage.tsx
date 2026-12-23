@@ -50,7 +50,7 @@ const audiences = [
   },
   {
     title: 'Experts',
-    text: 'Aller plus loin avec le Private Equity, le crédit Lombard, des études de cas détaillées et les échanges du cercle NAFA Circle.',
+    text: 'Aller plus loin avec le Private Equity, le crédit Lombard, des études de cas détaillées et la rencontre annuelle entre projets et investisseurs à Dakar.',
     href: '/elite',
     linkLabel: 'Découvrir NAFA Elite',
   },

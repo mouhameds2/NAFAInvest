@@ -29,7 +29,7 @@ const sidebarItems = [
   { label: 'Portefeuilles modèles', href: '/dashboard/portefeuilles', icon: PieChart },
   { label: 'Analyses premium', href: '/analyses', icon: BarChart3 },
   { label: 'Assistant IA', href: '/dashboard/assistant-ia', icon: Bot },
-  { label: 'Dashboard Elite', href: '/dashboard/elite', icon: Crown },
+  { label: 'NAFA Elite', href: '/dashboard/elite', icon: Crown },
   { label: 'Abonnement', href: '/dashboard/abonnement', icon: CreditCard },
   { label: 'Paramètres', href: '/dashboard', icon: Settings },
 ]
