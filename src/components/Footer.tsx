@@ -17,6 +17,7 @@ const footerLinks = [
     title: 'Plateforme',
     links: [
       { label: 'Académie', href: '/academie' },
+      { label: 'Guide BRVM', href: '/guide' },
       { label: 'Club privé', href: '/club' },
       { label: 'Entraide', href: '/dashboard/entraide' },
       { label: 'Annuaire du marché', href: '/marches' },

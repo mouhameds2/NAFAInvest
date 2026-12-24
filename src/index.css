@@ -87,3 +87,30 @@
     font-size: 16px !important;
   }
 }
+
+/* Texte du guide, chargé depuis la base. */
+.guide-text {
+  @apply text-base leading-8 text-graphite;
+}
+.guide-text p {
+  @apply mt-4;
+}
+.guide-text h3 {
+  @apply mt-8 text-xl font-semibold text-ink;
+}
+.guide-text a {
+  @apply font-semibold text-gold-deep underline;
+}
+.guide-text table {
+  @apply mt-4 w-full border-collapse text-left text-sm leading-6;
+}
+.guide-text th,
+.guide-text td {
+  @apply border-b border-mist p-2 align-top;
+}
+.guide-text th {
+  @apply font-semibold text-ink;
+}
+.guide-text .call {
+  @apply mt-6 rounded-lg bg-cloud p-5 text-ink;
+}

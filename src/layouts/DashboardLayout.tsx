@@ -23,6 +23,7 @@ import { getPlanDefinition } from '../lib/subscription'
 
 const sidebarItems = [
   { label: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Guide BRVM', href: '/dashboard/guide', icon: BookOpen },
   { label: 'Entraide', href: '/dashboard/entraide', icon: MessageCircle },
   { label: 'Diagnostic investisseur', href: '/dashboard/diagnostic', icon: ShieldCheck },
   { label: 'Académie', href: '/academie', icon: BookOpen },

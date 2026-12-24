@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock3, Crown, Headphones, PenSquare, Users } from 'lucide-react'
 import { AutoSyncPanel } from '../../components/admin/AutoSyncPanel'
 import { CompanyProfilesEditor } from '../../components/admin/CompanyProfilesEditor'
+import { GuideOrdersPanel } from '../../components/admin/GuideOrdersPanel'
 import { ForumModerationPanel } from '../../components/admin/ForumModerationPanel'
 import { FundProfilesEditor } from '../../components/admin/FundProfilesEditor'
 import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
@@ -109,7 +110,12 @@ export function AdminPage() {
 
         {hasRole(profile, 'moderator') && isSupabaseConfigured ? <ForumModerationPanel /> : null}
 
-        {hasRole(profile, 'support') && isSupabaseConfigured ? <ContactRequestsPanel /> : null}
+        {hasRole(profile, 'support') && isSupabaseConfigured ? (
+          <>
+            <GuideOrdersPanel isAdmin={hasRole(profile, 'admin')} />
+            <ContactRequestsPanel />
+          </>
+        ) : null}
 
         {hasRole(profile, 'admin') ? (
           isSupabaseConfigured ? (

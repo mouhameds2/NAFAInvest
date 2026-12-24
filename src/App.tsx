@@ -62,6 +62,10 @@ const ForumPage = lazy(() => import('./pages/dashboard/ForumPage').then((m) => (
 const ForumQuestionPage = lazy(() =>
   import('./pages/dashboard/ForumQuestionPage').then((m) => ({ default: m.ForumQuestionPage })),
 )
+const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })))
+const GuideReaderPage = lazy(() =>
+  import('./pages/dashboard/GuideReaderPage').then((m) => ({ default: m.GuideReaderPage })),
+)
 const ElitePage = lazy(() => import('./pages/ElitePage').then((m) => ({ default: m.ElitePage })))
 const EventsPage = lazy(() => import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })))
 const CompanyPage = lazy(() => import('./pages/CompanyPage').then((m) => ({ default: m.CompanyPage })))
@@ -108,6 +112,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/academie" element={<AcademyPage />} />
+                <Route path="/guide" element={<GuidePage />} />
                 <Route path="/club" element={<ClubPage />} />
                 <Route path="/analyses" element={<MarketPage />} />
                 <Route path="/marches" element={<MarketDirectoryPage />} />
@@ -148,6 +153,7 @@ function App() {
                   <Route path="abonnement" element={<SubscriptionPage />} />
                   <Route path="portefeuilles" element={<PortfolioDashboardPage />} />
                   <Route path="portefeuilles-virtuels" element={<VirtualPortfoliosPage />} />
+                  <Route path="guide" element={<GuideReaderPage />} />
                   <Route path="entraide" element={<ForumPage />} />
                   <Route path="entraide/:id" element={<ForumQuestionPage />} />
                   <Route path="elite" element={<EliteDashboardPage />} />
