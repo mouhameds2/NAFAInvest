@@ -35,6 +35,8 @@ export function GlobalDiagnosticCta() {
     location.pathname.startsWith('/diagnostic-investisseur') ||
     // Pages de données (annuaire, fiches société) : le bouton masquerait les tableaux.
     location.pathname.startsWith('/marches') ||
+    // Page du guide : le bouton masquerait le formulaire.
+    location.pathname === '/guide' ||
     (isHome && !pastHero)
 
   if (hidden) {
