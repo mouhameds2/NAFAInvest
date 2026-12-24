@@ -62,6 +62,7 @@ export const subscriptionPlans: PlanDefinition[] = [
       { label: 'Zones détaillées', included: true },
       { label: 'Analyses premium', included: true },
       { label: 'Alertes principales', included: true },
+      { label: 'Guide BRVM', included: true },
     ],
   },
   {
@@ -71,6 +72,7 @@ export const subscriptionPlans: PlanDefinition[] = [
     description: 'Accès complet, IA avancée, alertes et analyse de portefeuille.',
     stripePriceId: import.meta.env.VITE_STRIPE_PREMIUM_PRICE_ID,
     features: [
+      { label: 'Guide BRVM', included: true },
       { label: 'Private Equity Academy', included: true },
       { label: 'Crédit Lombard Academy', included: true },
       { label: 'Bibliothèque de cas pédagogiques', included: true },
@@ -87,7 +89,10 @@ const elitePlan: PlanDefinition = {
   label: 'Elite',
   price: 'Sur candidature',
   description: 'La rencontre annuelle entre porteurs de projets et investisseurs, à Dakar.',
-  features: [{ label: 'Rencontre annuelle à Dakar', included: true }],
+  features: [
+    { label: 'Rencontre annuelle à Dakar', included: true },
+    { label: 'Guide BRVM', included: true },
+  ],
 }
 
 export function hasPlanAccess(currentPlan: SubscriptionPlan, requiredPlan: SubscriptionPlan) {

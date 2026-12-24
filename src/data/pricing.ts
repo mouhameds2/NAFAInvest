@@ -24,7 +24,13 @@ export const pricingPlans: PricingPlan[] = [
     price: '10 000 FCFA/mois',
     description: 'L’offre centrale pour suivre le marché et structurer son portefeuille.',
     highlighted: true,
-    features: ['Accès club privé', 'Analyses hebdomadaires', 'Portefeuilles modèles', 'Alertes principales'],
+    features: [
+      'Accès club privé',
+      'Analyses hebdomadaires',
+      'Portefeuilles modèles',
+      'Alertes principales',
+      'Guide BRVM inclus',
+    ],
   },
   {
     name: 'Premium',
@@ -32,6 +38,7 @@ export const pricingPlans: PricingPlan[] = [
     description: 'Accompagnement avancé pour les profils qui veulent aller plus loin.',
     features: [
       'Tous les modules',
+      'Guide BRVM inclus',
       'Assistant IA avancé',
       'Analyse de portefeuille',
       'Webinaires',

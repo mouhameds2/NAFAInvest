@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext'
 import { GUIDE_PAYMENT_ACCOUNTS, GUIDE_PRICE_FCFA, guideOutline, guideSalesOpen } from '../data/guide'
 import { sendContactRequest } from '../lib/contactRequests'
 import { toFrenchError } from '../lib/errors'
+import { hasRole } from '../lib/roles'
+import { hasPlanAccess } from '../lib/subscription'
 import { declareGuidePayment, getMyGuideOrder, type GuideOrder } from '../lib/guide'
 
 const price = `${GUIDE_PRICE_FCFA.toLocaleString('fr-FR')} FCFA`
@@ -157,6 +159,9 @@ function Checkout({ userId }: { userId: string }) {
 
 export function GuidePage() {
   const { profile } = useAuth()
+  // Affichage seulement : c'est la base qui autorise la lecture.
+  const included =
+    profile !== null && (hasPlanAccess(profile.subscription_plan, 'investor') || hasRole(profile, 'admin'))
   return (
     <>
       <PageHero
@@ -191,7 +196,14 @@ export function GuidePage() {
             <p className="mb-6 mt-1 text-sm text-graphite">
               Paiement unique, lecture dans votre espace membre.
             </p>
-            {!guideSalesOpen ? (
+            {included ? (
+              <>
+                <p className="mb-4 font-semibold text-sage">Le guide est inclus dans votre accès.</p>
+                <Link to="/dashboard/guide" className={buttonClass}>
+                  Lire mon guide
+                </Link>
+              </>
+            ) : !guideSalesOpen ? (
               <WaitingList />
             ) : profile ? (
               <Checkout userId={profile.id} />
@@ -200,12 +212,19 @@ export function GuidePage() {
                 Se connecter pour acheter
               </Link>
             )}
-            <Link
-              to="/dashboard/guide"
-              className="focus-ring mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-mist px-5 text-sm font-semibold text-ink hover:border-gold"
-            >
-              Lire le chapitre 1 gratuitement
-            </Link>
+            {included ? null : (
+              <>
+                <Link
+                  to="/dashboard/guide"
+                  className="focus-ring mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-mist px-5 text-sm font-semibold text-ink hover:border-gold"
+                >
+                  Lire le chapitre 1 gratuitement
+                </Link>
+                <p className="mt-4 text-sm leading-6 text-graphite">
+                  Le guide est inclus dans les plans Investisseur, Premium et Elite.
+                </p>
+              </>
+            )}
           </aside>
         </div>
       </section>
