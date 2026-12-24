@@ -224,7 +224,7 @@ export function GuideToolView({ chapter }: { chapter: GuideChapter }) {
             { label: 'Prix d’une action (FCFA)', value: 5000 },
             { label: 'Quantité', value: 4 },
             { label: 'Courtage de la SGI (%)', value: 1 },
-            { label: 'Courtage minimum par ordre (FCFA)', value: 1000 },
+            { label: 'Courtage minimum par ordre (FCFA)', value: 0 },
           ]}
           result={([price, quantity, rate, minimum]) => {
             const amount = price * quantity

@@ -114,3 +114,16 @@
 .guide-text .call {
   @apply mt-6 rounded-lg bg-cloud p-5 text-ink;
 }
+.guide-text ul,
+.guide-text ol {
+  @apply mt-4 space-y-2 pl-6;
+}
+.guide-text ul {
+  @apply list-disc;
+}
+.guide-text ol {
+  @apply list-decimal;
+}
+.guide-text .checks {
+  list-style-type: '☐  ';
+}
