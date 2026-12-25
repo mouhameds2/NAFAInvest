@@ -7,6 +7,8 @@ export type StockRatios = {
   per: number | null
   net_yield: number | null
   last_dividend: number | null
+  /** Variation depuis le début de l'année, en %. */
+  ytd: number | null
 }
 
 export type FundNav = { name: string; nav: number; nav_date: string }
@@ -71,6 +73,10 @@ export function parseBocStocks(text: string, symbols: string[]): StockRatios[] {
     let dividend: number | null = null
 
     const date = DATE.exec(segment)
+    // Variation annuelle : 2e pourcentage de la ligne, avant la date du dividende.
+    const beforeDividend = date ? segment.slice(0, date.index) : segment
+    const percents = [...beforeDividend.matchAll(/(-?\d+,\d+)\s*%/g)]
+    const ytd = percents.length >= 2 ? num(percents[1][1]) : null
     if (date) {
       const before = segment.slice(0, date.index).trim().split(' ')
       dividend = num(before[before.length - 1])
@@ -94,7 +100,7 @@ export function parseBocStocks(text: string, symbols: string[]): StockRatios[] {
       if (/^\d+,\d{2}$/.test(last) && tail.length > 3) per = num(last)
     }
     if (per !== null && (per <= 0 || per > 5000)) per = null
-    return { symbol, per, net_yield: netYield, last_dividend: dividend }
+    return { symbol, per, net_yield: netYield, last_dividend: dividend, ytd }
   })
 }
 
@@ -168,4 +174,41 @@ export function parseBocFunds(text: string, fundNames: string[]): FundNav[] {
     found.set(fund.name, { name: fund.name, nav, nav_date: toIso(date) })
   }
   return [...found.values()]
+}
+
+/** Cellules texte des lignes d'un tableau HTML. */
+function htmlRows(html: string): string[][] {
+  return [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((row) =>
+    [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) =>
+      cell[1]
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;|&#160;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    ),
+  )
+}
+
+/** Page « Capitalisations » de brvm.org : nombre de titres par société. */
+export function parseShares(html: string, symbols: string[]): Map<string, number> {
+  const known = new Set(symbols)
+  const shares = new Map<string, number>()
+  for (const cells of htmlRows(html)) {
+    if (cells.length < 4 || !known.has(cells[0])) continue
+    const count = Number(cells[2].replace(/[^\d]/g, ''))
+    if (Number.isFinite(count) && count > 0) shares.set(cells[0], count)
+  }
+  return shares
+}
+
+/** Page « Liste des sociétés » du BRVM Prestige : symboles du tableau. */
+export function parsePrestige(html: string, symbols: string[]): string[] {
+  const known = new Set(symbols)
+  const found = new Set<string>()
+  for (const cells of htmlRows(html)) {
+    // Le tableau de la liste a 7 colonnes (symbole, émetteur, cours, var, YTD, PER, capitalisation) ;
+    // les petits tableaux Top 5 / Flop 5 en ont 3.
+    if (cells.length >= 6 && known.has(cells[0])) found.add(cells[0])
+  }
+  return [...found]
 }

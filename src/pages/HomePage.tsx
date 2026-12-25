@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { FounderSection } from '../components/FounderSection'
 import { Hero } from '../components/Hero'
+import { IndexCompanies } from '../components/IndexCompanies'
 import { SectionHeader } from '../components/SectionHeader'
 import { WeeklyMarketSnapshot } from '../components/WeeklyMarketSnapshot'
 import { REGULATORY_NOTICE } from '../lib/disclaimers'
@@ -171,6 +172,8 @@ export function HomePage() {
       )}
 
       <WeeklyMarketSnapshot />
+
+      <IndexCompanies />
 
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">

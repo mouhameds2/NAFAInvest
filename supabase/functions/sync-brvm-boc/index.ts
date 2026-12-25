@@ -8,10 +8,12 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { extractText, getDocumentProxy } from 'npm:unpdf@0.12.1'
-import { parseBocDate, parseBocFunds, parseBocStocks } from './parse.ts'
+import { parseBocDate, parseBocFunds, parseBocStocks, parsePrestige, parseShares } from './parse.ts'
 
 const LISTING_URL = 'https://www.brvm.org/fr/bulletins-officiels-de-la-cote'
 const FILES_PREFIX = 'https://www.brvm.org/sites/default/files/'
+const SHARES_URL = 'https://www.brvm.org/fr/capitalisations/0'
+const PRESTIGE_URL = 'https://www.brvm.org/fr/liste-des-societes-prestige'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +70,49 @@ async function latestBocUrl(): Promise<string | null> {
   if (!links.length) return null
   links.sort((a, b) => b.date.localeCompare(a.date) || b.suffix - a.suffix)
   return FILES_PREFIX + links[0].file
+}
+
+/** Nombre de titres (page Capitalisations) et composition du BRVM Prestige. */
+async function syncSharesAndPrestige(symbols: string[]): Promise<string> {
+  const notes: string[] = []
+  try {
+    const response = await fetch(SHARES_URL, fetchOptions)
+    const shares = response.ok ? parseShares(await response.text(), symbols) : new Map<string, number>()
+    for (const [symbol, count] of shares) {
+      await admin.from('listed_companies').update({ shares: count }).eq('symbol', symbol)
+    }
+    notes.push(`${shares.size} nombres de titres.`)
+  } catch {
+    notes.push('Nombres de titres non lus.')
+  }
+  try {
+    const response = await fetch(PRESTIGE_URL, fetchOptions)
+    const members = response.ok ? parsePrestige(await response.text(), symbols) : []
+    // Garde-fou : on ne remplace la composition que si la liste paraît complète.
+    if (members.length >= 10 && members.length <= 15) {
+      await admin
+        .from('index_members')
+        .delete()
+        .eq('index_code', 'prestige')
+        .not('symbol', 'in', `(${members.join(',')})`)
+      await admin
+        .from('index_members')
+        .upsert(
+          members.map((symbol) => ({
+            index_code: 'prestige',
+            symbol,
+            source: 'brvm',
+            updated_at: new Date().toISOString(),
+          })),
+        )
+      notes.push(`BRVM Prestige : ${members.length} valeurs.`)
+    } else {
+      notes.push(`BRVM Prestige non modifié (${members.length} valeurs lues).`)
+    }
+  } catch {
+    notes.push('BRVM Prestige non lu.')
+  }
+  return notes.join(' ')
 }
 
 Deno.serve(async (req) => {
@@ -147,9 +192,11 @@ Deno.serve(async (req) => {
       if (navError) throw new Error(navError.message)
     }
 
-    const message = `BOC du ${sessionDate} : ${summary.stocks} actions (${summary.withPer} PER), ${summary.funds} OPCVM.`
+    const extras = await syncSharesAndPrestige((companies ?? []).map((row) => row.symbol))
+
+    const message = `BOC du ${sessionDate} : ${summary.stocks} actions (${summary.withPer} PER), ${summary.funds} OPCVM. ${extras}`
     await log('ok', message, sessionDate)
-    return json({ status: 'ok', ...summary })
+    return json({ status: 'ok', ...summary, extras })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Erreur inconnue.'
     await log('erreur', `BOC : ${message}`)

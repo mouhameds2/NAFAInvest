@@ -4,6 +4,7 @@ import { CompanyProfilesEditor } from '../../components/admin/CompanyProfilesEdi
 import { GuideOrdersPanel } from '../../components/admin/GuideOrdersPanel'
 import { ForumModerationPanel } from '../../components/admin/ForumModerationPanel'
 import { FundProfilesEditor } from '../../components/admin/FundProfilesEditor'
+import { IndexMembersEditor } from '../../components/admin/IndexMembersEditor'
 import { ContactRequestsPanel } from '../../components/admin/ContactRequestsPanel'
 import { InstrumentsEditor } from '../../components/admin/InstrumentsEditor'
 import { MarketClosingEditor } from '../../components/admin/MarketClosingEditor'
@@ -105,6 +106,7 @@ export function AdminPage() {
             <InstrumentsEditor />
             <CompanyProfilesEditor />
             <FundProfilesEditor />
+            <IndexMembersEditor />
           </>
         ) : null}
 
