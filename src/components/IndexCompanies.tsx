@@ -208,7 +208,7 @@ export function IndexCompanies() {
                           <button
                             type="button"
                             onClick={() => toggleSort(column.key, column.numeric)}
-                            className="focus-ring inline-flex items-center gap-1 rounded uppercase"
+                            className="focus-ring inline-flex items-center gap-1 whitespace-nowrap rounded uppercase"
                           >
                             {column.label}
                             <Icon className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
@@ -237,13 +237,13 @@ export function IndexCompanies() {
                           {row.name}
                         </Link>
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-ink">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-ink">
                         {fmt(row.price)}
                       </td>
                       <td className="px-3 py-2.5 text-right">
                         <span
                           className={[
-                            'inline-block rounded px-2 py-0.5 font-semibold tabular-nums',
+                            'inline-block whitespace-nowrap rounded px-2 py-0.5 font-semibold tabular-nums',
                             tone(row.change),
                           ].join(' ')}
                         >
@@ -253,15 +253,17 @@ export function IndexCompanies() {
                       <td className="px-3 py-2.5 text-right">
                         <span
                           className={[
-                            'inline-block rounded px-2 py-0.5 font-semibold tabular-nums',
+                            'inline-block whitespace-nowrap rounded px-2 py-0.5 font-semibold tabular-nums',
                             tone(row.ytd),
                           ].join(' ')}
                         >
                           {percent(row.ytd)}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-ink">{fmt(row.per, 2)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-ink">
+                        {fmt(row.per, 2)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-ink">
                         {fmt(row.capitalisation)}
                       </td>
                     </tr>
