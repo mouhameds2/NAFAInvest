@@ -2,7 +2,9 @@ import { ArrowDownRight, ArrowUpRight, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { islamicIssue, wantsIslamicFinance } from '../../lib/islamicScreening'
 import { loadSymbolHoldings, type SymbolHolding } from '../../lib/virtualPortfolioApi'
+import { IslamicWarning } from './IslamicWarning'
 
 const PAGE = '/dashboard/portefeuilles-virtuels'
 
@@ -15,8 +17,16 @@ const orderLink = (kind: 'achat' | 'vente', symbol: string, portfolioId?: string
 const qty = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 4 })
 
 /** Sur une fiche société : passer un ordre dans un portefeuille virtuel (personne connectée). */
-export function CompanyOrderBox({ symbol }: { symbol: string }) {
-  const { isAuthenticated } = useAuth()
+export function CompanyOrderBox({
+  symbol,
+  name,
+  sector,
+}: {
+  symbol: string
+  name: string
+  sector: string | null
+}) {
+  const { isAuthenticated, latestDiagnostic } = useAuth()
   const [holdings, setHoldings] = useState<SymbolHolding[] | null>(null)
 
   useEffect(() => {
@@ -33,6 +43,9 @@ export function CompanyOrderBox({ symbol }: { symbol: string }) {
   if (!isAuthenticated || holdings === null) return null
 
   const held = holdings.filter((holding) => holding.quantity > 1e-9)
+  const islamic = wantsIslamicFinance(latestDiagnostic)
+    ? islamicIssue({ instrument: 'action', symbol, sector, name })
+    : null
   const first = holdings[0]?.portfolio.id
 
   return (
@@ -57,6 +70,11 @@ export function CompanyOrderBox({ symbol }: { symbol: string }) {
             : 'Crée un portefeuille virtuel pour simuler tes ordres sur cette action.'}
         </p>
       )}
+      {islamic ? (
+        <div className="mt-3">
+          <IslamicWarning reason={`${islamic} Tu as choisi la finance islamique dans ton diagnostic.`} />
+        </div>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           to={orderLink('achat', symbol, held[0]?.portfolio.id ?? first)}

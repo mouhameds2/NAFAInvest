@@ -157,7 +157,7 @@ export function CompanyPage() {
               </div>
             ) : null}
           </div>
-          <CompanyOrderBox symbol={company.symbol} />
+          <CompanyOrderBox symbol={company.symbol} name={company.name} sector={company.sector} />
         </div>
       </section>
 

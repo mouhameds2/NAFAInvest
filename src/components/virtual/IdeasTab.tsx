@@ -13,6 +13,7 @@ import {
   type StockIdea,
 } from '../../lib/investmentIdeas'
 import type { Market, PortfolioSummary } from '../../lib/virtualPortfolio'
+import { IslamicWarning } from './IslamicWarning'
 import { loadIdeasData } from '../../lib/virtualPortfolioApi'
 import { dateFr, money, Panel } from './shared'
 
@@ -76,6 +77,7 @@ function StockCard({ idea }: { idea: StockIdea }) {
           <dd className="font-semibold text-ink">{idea.dividendYears}/5 ans</dd>
         </div>
       </dl>
+      {idea.islamicIssue ? <IslamicWarning reason={idea.islamicIssue} compact /> : null}
       <ul className="mt-3 grid gap-1 text-xs">
         {idea.checks.map((check) => (
           <li
@@ -155,6 +157,7 @@ function IdeasContent({
   const [showBonds, setShowBonds] = useState(STEP)
   const [showFunds, setShowFunds] = useState(STEP)
   const [showNear, setShowNear] = useState(false)
+  const [showExcluded, setShowExcluded] = useState(false)
 
   useEffect(() => {
     if (declared && !initialProfile) setProfile(declared)
@@ -289,8 +292,8 @@ function IdeasContent({
             {islamicOnly ? (
               <li className="flex gap-1.5">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Filtre simplifié : banques, assurances et alcool écartés. La conformité d’une action à la
-                charia se vérifie auprès d’un comité spécialisé.
+                Filtre simplifié : banques, assurances, crédit, tabac, alcool et jeux de hasard écartés. La
+                conformité d’une action à la charia se vérifie auprès d’un comité spécialisé.
               </li>
             ) : null}
           </ul>
@@ -344,6 +347,26 @@ function IdeasContent({
             {showNear ? (
               <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
                 {ideas.nearMisses.map((idea) => (
+                  <StockCard key={idea.symbol} idea={idea} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {ideas.islamicExcluded.length ? (
+          <div className="mt-5 border-t border-mist pt-4">
+            <button
+              type="button"
+              onClick={() => setShowExcluded((value) => !value)}
+              aria-expanded={showExcluded}
+              className="focus-ring text-sm font-semibold text-ink hover:text-gold-deep"
+            >
+              {showExcluded ? 'Masquer' : 'Voir'} les {ideas.islamicExcluded.length} actions écartées par le
+              filtre islamique
+            </button>
+            {showExcluded ? (
+              <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+                {ideas.islamicExcluded.map((idea) => (
                   <StockCard key={idea.symbol} idea={idea} />
                 ))}
               </div>

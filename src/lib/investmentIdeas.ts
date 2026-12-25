@@ -4,6 +4,7 @@
 // investissement : aucun montant, aucun ordre suggéré, seulement des titres
 // qui remplissent des critères affichés.
 
+import { islamicIssue, isIslamicName } from './islamicScreening'
 import type { Market, PortfolioSummary } from './virtualPortfolio'
 
 export type IdeaProfile = 'prudent' | 'équilibré' | 'dynamique' | 'horizon court'
@@ -72,11 +73,7 @@ export function horizonYears(horizon: string | undefined): number {
   return 10
 }
 
-const ISLAMIC = /\b(BARAKA|SALAM|ISLAM\w*|CHARIA|SHARIA|SUKUK|IJARA|HALAL)\b/i
-export const isIslamic = (name: string) => ISLAMIC.test(name)
-/** Filtre simplifié, à confirmer auprès d'un comité de conformité charia. */
-export const ISLAMIC_EXCLUDED_SECTOR = 'Services financiers'
-export const ISLAMIC_EXCLUDED = new Set(['SLBC'])
+export const isIslamic = isIslamicName
 
 export type Check = { label: string; ok: boolean }
 
@@ -92,6 +89,8 @@ export type StockIdea = {
   checks: Check[]
   held: boolean
   newSector: boolean
+  /** Raison de non-conformité à la finance islamique (mode islamique). */
+  islamicIssue?: string
 }
 
 export type BondIdea = {
@@ -117,6 +116,8 @@ export type Ideas = {
   stocks: StockIdea[]
   /** Titres proches qui ratent un seul critère (pour la transparence). */
   nearMisses: StockIdea[]
+  /** Titres qui remplissent les critères financiers mais pas le filtre islamique. */
+  islamicExcluded: StockIdea[]
   bonds: BondIdea[]
   funds: FundIdea[]
   islamicOnly: boolean
@@ -155,13 +156,20 @@ export function buildIdeas(options: {
   // --- Actions (pas pour un horizon de moins d'un an) ---
   const stocks: StockIdea[] = []
   const nearMisses: StockIdea[] = []
+  const islamicExcluded: StockIdea[] = []
   if (profile !== 'horizon court') {
     const criteria = STOCK_CRITERIA[profile]
     for (const company of market.companies.values()) {
-      // Filtre islamique simplifié : banques et assurances écartées, ainsi que
-      // les sociétés listées dans ISLAMIC_EXCLUDED (alcool).
-      if (islamicOnly && (company.sector === ISLAMIC_EXCLUDED_SECTOR || ISLAMIC_EXCLUDED.has(company.symbol)))
-        continue
+      // Filtre islamique simplifié : les titres non conformes ne sont pas des pistes,
+      // mais restent visibles à part, avec la raison.
+      const issue = islamicOnly
+        ? islamicIssue({
+            instrument: 'action',
+            symbol: company.symbol,
+            sector: company.sector,
+            name: company.name,
+          })
+        : null
       const ratio = data.ratios.get(company.symbol)
       if (!ratio) continue
       const years = paidYears.get(company.symbol)?.size ?? 0
@@ -196,15 +204,19 @@ export function buildIdeas(options: {
         checks,
         held: held.has(company.symbol),
         newSector: !heldSectors.has(company.sector ?? '—'),
+        islamicIssue: issue ?? undefined,
       }
       const failed = checks.filter((check) => !check.ok).length
-      if (failed === 0) stocks.push(idea)
+      if (issue) {
+        if (failed === 0) islamicExcluded.push(idea)
+      } else if (failed === 0) stocks.push(idea)
       else if (failed === 1 && per !== null && per >= MIN_PER) nearMisses.push(idea)
     }
     // Ordre : rendement puis PER (plus bas d'abord), sans notion de « meilleur ».
     const order = (a: StockIdea, b: StockIdea) =>
       (b.netYield ?? 0) - (a.netYield ?? 0) || (a.per ?? 99) - (b.per ?? 99)
     stocks.sort(order)
+    islamicExcluded.sort(order)
     nearMisses.sort(order)
   }
 
@@ -248,5 +260,5 @@ export function buildIdeas(options: {
       .sort()
       .at(-1) ?? null
 
-  return { sessionDate, stocks, nearMisses, bonds, funds, islamicOnly }
+  return { sessionDate, stocks, nearMisses, islamicExcluded, bonds, funds, islamicOnly }
 }
