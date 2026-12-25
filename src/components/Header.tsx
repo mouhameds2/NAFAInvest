@@ -61,7 +61,7 @@ const menuItemClass = ({ isActive }: { isActive: boolean }) =>
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   [
-    'focus-ring whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition min-[1700px]:px-2.5',
+    'focus-ring whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium transition min-[1700px]:px-2.5 min-[1700px]:text-sm',
     isActive ? 'bg-gold text-ink' : 'text-graphite hover:bg-cloud hover:text-ink',
   ].join(' ')
 
@@ -119,7 +119,10 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 2xl:flex" aria-label="Navigation principale">
+        <nav
+          className="hidden items-center gap-0.5 2xl:flex min-[1700px]:gap-1"
+          aria-label="Navigation principale"
+        >
           {navItems.map((item) => (
             <NavLink key={item.href} to={item.href} className={navClass} end={item.href === '/'}>
               {item.label}
@@ -129,7 +132,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setResourcesOpen((value) => !value)}
-              className="focus-ring inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium text-graphite transition hover:bg-cloud hover:text-ink"
+              className="focus-ring inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium text-graphite transition hover:bg-cloud hover:text-ink min-[1700px]:px-2.5 min-[1700px]:text-sm"
               aria-expanded={resourcesOpen}
               aria-haspopup="menu"
             >
@@ -170,7 +173,7 @@ export function Header() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             to="/diagnostic-investisseur"
-            className="focus-ring inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-gold-deep hover:text-white"
+            className="focus-ring inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md bg-gold px-4 text-sm 2xl:px-3 min-[1700px]:px-4 font-semibold text-ink transition hover:bg-gold-deep hover:text-white"
           >
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             {/* Avec le menu complet (écrans larges), libellé court pour tenir sur une ligne. */}
@@ -182,12 +185,12 @@ export function Header() {
           {/* Pendant la vérification de la session, on réserve la place sans afficher
               « Connexion » à un membre déjà connecté. */}
           <div
-            className={['flex items-center gap-3', loading ? 'invisible' : ''].join(' ')}
+            className={['flex items-center gap-2', loading ? 'invisible' : ''].join(' ')}
             aria-hidden={loading}
           >
             <Link
               to={profile ? '/dashboard' : '/login'}
-              className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-mist px-4 text-sm font-semibold text-ink transition hover:border-gold"
+              className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-mist px-4 text-sm 2xl:px-3 min-[1700px]:px-4 font-semibold text-ink transition hover:border-gold"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               {profile ? 'Dashboard' : 'Connexion'}
@@ -196,14 +199,14 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm 2xl:px-3 min-[1700px]:px-4 font-semibold text-white transition hover:bg-midnight"
               >
                 Déconnexion
               </button>
             ) : (
               <Link
                 to="/register"
-                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-semibold text-white transition hover:bg-midnight"
+                className="focus-ring inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm 2xl:px-3 min-[1700px]:px-4 font-semibold text-white transition hover:bg-midnight"
               >
                 Inscription
               </Link>
