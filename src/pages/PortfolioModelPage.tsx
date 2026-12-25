@@ -119,9 +119,7 @@ export function PortfolioModelPage() {
             Portefeuilles modèles
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <span
-              className={['rounded-md px-3 py-1 text-xs font-semibold', riskClass[portfolio.risk]].join(' ')}
-            >
+            <span className="rounded-md bg-white px-3 py-1 text-xs font-semibold text-ink">
               Risque {portfolio.risk.toLowerCase()}
             </span>
             <span className="text-sm text-mist">Horizon : {portfolio.horizon}</span>
