@@ -204,9 +204,9 @@ export function GuideToolView({ chapter }: { chapter: GuideChapter }) {
           title="PER et rendement du dividende"
           note="Exemple fictif. Un PER faible n’est pas automatiquement une opportunité."
           fields={[
-            { label: 'Cours (FCFA)', value: 6000 },
+            { label: 'Cours (FCFA)', value: 5000 },
             { label: 'Bénéfice par action (FCFA)', value: 500 },
-            { label: 'Dividende net par action (FCFA)', value: 350 },
+            { label: 'Dividende net par action (FCFA)', value: 300 },
           ]}
           result={([price, eps, dividend]) =>
             price > 0
