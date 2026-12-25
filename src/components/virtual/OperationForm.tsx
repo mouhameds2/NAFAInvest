@@ -1,6 +1,8 @@
 import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import { toFrenchError } from '../../lib/errors'
+import { islamicIssue, wantsIslamicFinance } from '../../lib/islamicScreening'
 import {
   cashShortfall,
   heldQuantity,
@@ -12,6 +14,7 @@ import {
   type VirtualTransaction,
 } from '../../lib/virtualPortfolio'
 import { addTransactions, type NewTransaction, type VirtualPortfolio } from '../../lib/virtualPortfolioApi'
+import { IslamicWarning } from './IslamicWarning'
 import { inputClass, money } from './shared'
 
 const KINDS: { value: TransactionKind; label: string }[] = [
@@ -65,6 +68,9 @@ export function OperationForm({
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
+  const [islamicConfirmed, setIslamicConfirmed] = useState(false)
+  const { latestDiagnostic } = useAuth()
+  const islamicChoice = wantsIslamicFinance(latestDiagnostic)
 
   useEffect(() => {
     if (!preset) return
@@ -74,6 +80,19 @@ export function OperationForm({
   }, [preset])
 
   const isTrade = kind === 'achat' || kind === 'vente'
+
+  // Finance islamique choisie au diagnostic : avertir avant un achat non conforme.
+  const islamicWarning = useMemo(() => {
+    if (!islamicChoice || kind !== 'achat' || !symbol) return null
+    if (instrument === 'action') {
+      const company = market.companies.get(symbol)
+      return islamicIssue({ instrument, symbol, sector: company?.sector, name: company?.name })
+    }
+    const name = instrument === 'obligation' ? (market.bonds.get(symbol)?.name ?? symbol) : symbol
+    return islamicIssue({ instrument, name })
+  }, [instrument, islamicChoice, kind, market, symbol])
+
+  useEffect(() => setIslamicConfirmed(false), [instrument, kind, symbol])
   const held = summary.positions
 
   // Titres proposés : tout le marché pour un achat, les titres détenus pour une vente.
@@ -140,6 +159,9 @@ export function OperationForm({
       let transaction: NewTransaction
       if (isTrade) {
         if (!symbol) throw new Error('Choisissez un titre.')
+        if (islamicWarning && !islamicConfirmed) {
+          throw new Error('Confirme l’ordre sous l’avertissement « finance islamique » pour l’enregistrer.')
+        }
         if (!q || q <= 0 || Number.isNaN(q)) throw new Error('Indiquez une quantité positive.')
         if (p === null || Number.isNaN(p) || p < 0) throw new Error('Indiquez le prix unitaire.')
         if (Number.isNaN(f) || f < 0) throw new Error('Frais invalides.')
@@ -376,6 +398,23 @@ export function OperationForm({
         </p>
       ) : null}
 
+      {islamicWarning ? (
+        <div className="grid gap-2">
+          <IslamicWarning
+            reason={`${islamicWarning} Tu as choisi la finance islamique dans ton diagnostic.`}
+          />
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={islamicConfirmed}
+              onChange={(event) => setIslamicConfirmed(event.target.checked)}
+              className="mt-1 h-4 w-4 accent-midnight"
+            />
+            Je confirme cet ordre malgré tout.
+          </label>
+        </div>
+      ) : null}
+
       {message ? (
         <p
           role={message.type === 'error' ? 'alert' : 'status'}
@@ -407,7 +446,9 @@ export function OperationForm({
 /** Garde nos propres messages (déjà en français), traduit le reste. */
 function toFrenchErrorOr(error: unknown) {
   return error instanceof Error &&
-    /^(Choisissez|Indiquez|Vous ne détenez|Liquidités|Frais invalides|Sans abonnement)/.test(error.message)
+    /^(Choisissez|Indiquez|Vous ne détenez|Liquidités|Frais invalides|Sans abonnement|Confirme)/.test(
+      error.message,
+    )
     ? error.message
     : toFrenchError(error)
 }
