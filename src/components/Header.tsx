@@ -9,7 +9,7 @@ const navItems = [
   { label: 'Académie', href: '/academie' },
   { label: 'Marchés', href: '/marches' },
   { label: 'Analyses', href: '/analyses' },
-  { label: 'Portefeuilles', href: '/portefeuilles' },
+  { label: 'Portefeuilles modèles', href: '/portefeuilles' },
   { label: 'Portefeuilles virtuels', href: '/dashboard/portefeuilles-virtuels' },
   { label: 'Club', href: '/club' },
   { label: 'Tarifs', href: '/abonnements' },

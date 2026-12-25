@@ -84,6 +84,9 @@ const PaymentCancelPage = lazy(() =>
 const PaymentSuccessPage = lazy(() =>
   import('./pages/payment/PaymentSuccessPage').then((m) => ({ default: m.PaymentSuccessPage })),
 )
+const PortfolioModelPage = lazy(() =>
+  import('./pages/PortfolioModelPage').then((m) => ({ default: m.PortfolioModelPage })),
+)
 const PortfoliosPage = lazy(() =>
   import('./pages/PortfoliosPage').then((m) => ({ default: m.PortfoliosPage })),
 )
@@ -118,6 +121,7 @@ function App() {
                 <Route path="/marches" element={<MarketDirectoryPage />} />
                 <Route path="/marches/actions/:symbol" element={<CompanyPage />} />
                 <Route path="/portefeuilles" element={<PortfoliosPage />} />
+                <Route path="/portefeuilles/:slug" element={<PortfolioModelPage />} />
                 <Route path="/assistant-ia" element={<AiToolsPage />} />
                 <Route path="/private-equity-academy" element={<PrivateEquityAcademyPage />} />
                 <Route path="/credit-lombard-academy" element={<CreditLombardAcademyPage />} />

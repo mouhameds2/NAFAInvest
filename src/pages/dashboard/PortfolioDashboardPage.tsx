@@ -1,16 +1,14 @@
 import { AlertTriangle } from 'lucide-react'
-import { PremiumGate } from '../../components/PremiumGate'
 import { PortfolioCard } from '../../components/PortfolioCard'
-import { useAuth } from '../../context/AuthContext'
-import { portfolios } from '../../data/portfolios'
-import { getPortfolioContent } from '../../lib/portfolioContent'
-import { usePremiumContentGroup } from '../../lib/premiumContent'
-import { canAccessPortfolio, canSeePortfolioZones } from '../../lib/subscription'
+import { usePortfolioModels } from '../../lib/usePortfolioModels'
 
 export function PortfolioDashboardPage() {
-  const { profile } = useAuth()
-  const plan = profile?.subscription_plan ?? 'free'
-  const premium = usePremiumContentGroup<unknown>('portfolio-')
+  const models = usePortfolioModels()
+  const ordered = [
+    ...models.filter((model) => model.highlighted === 'principal'),
+    ...models.filter((model) => model.highlighted === 'secondaire'),
+    ...models.filter((model) => !model.highlighted),
+  ]
 
   return (
     <div>
@@ -25,42 +23,18 @@ export function PortfolioDashboardPage() {
       </div>
 
       <div className="mt-6 rounded-lg border border-mist bg-white p-6 shadow-sm">
-        <p className="text-sm font-semibold uppercase text-gold-deep">Portefeuilles modèles premium</p>
+        <p className="text-sm font-semibold uppercase text-gold-deep">Portefeuilles modèles</p>
         <h1 className="mt-3 text-3xl font-semibold text-ink">Accès selon votre plan membre.</h1>
         <p className="mt-4 text-sm leading-6 text-graphite">
-          Gratuit et Starter affichent un accès limité. Investisseur et Premium débloquent les zones d’entrée,
-          vigilance, critique et sortie.
+          Starter débloque le premier modèle. Investisseur et Premium débloquent les huit modèles et leurs
+          points d’attention : notion clé, éléments à surveiller, signal de risque et moments pour réexaminer.
         </p>
       </div>
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-2">
-        {portfolios.map((portfolio, index) =>
-          canAccessPortfolio(plan, index) ? (
-            <PortfolioCard
-              key={portfolio.name}
-              portfolio={portfolio}
-              {...getPortfolioContent(premium, index)}
-              showZones={canSeePortfolioZones(plan)}
-            />
-          ) : (
-            <PremiumGate
-              key={portfolio.name}
-              requiredPlan={index === 0 ? 'starter' : 'investor'}
-              title={
-                index === 0
-                  ? `${portfolio.name} est réservé au plan Starter`
-                  : `${portfolio.name} est réservé aux plans Investisseur et Premium`
-              }
-              description={
-                index === 0
-                  ? 'Passez Starter pour accéder au premier portefeuille modèle. Les zones détaillées restent réservées au plan Investisseur.'
-                  : 'Passez à un plan supérieur pour accéder à tous les portefeuilles modèles et à leurs zones détaillées.'
-              }
-            >
-              <PortfolioCard portfolio={portfolio} />
-            </PremiumGate>
-          ),
-        )}
+      <div className="mt-6 grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
+        {ordered.map((model) => (
+          <PortfolioCard key={model.portfolio.slug} {...model} />
+        ))}
       </div>
     </div>
   )

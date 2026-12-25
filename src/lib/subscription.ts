@@ -34,7 +34,7 @@ export const subscriptionPlans: PlanDefinition[] = [
       { label: 'Diagnostic investisseur simple', included: true },
       { label: 'Quelques cours publics', included: true },
       { label: 'Portefeuilles modèles détaillés', included: false },
-      { label: 'Zones détaillées', included: false },
+      { label: 'Points d’attention des modèles', included: false },
       { label: 'Analyses premium et IA avancée', included: false },
     ],
   },
@@ -59,7 +59,7 @@ export const subscriptionPlans: PlanDefinition[] = [
     stripePriceId: import.meta.env.VITE_STRIPE_INVESTOR_PRICE_ID,
     features: [
       { label: 'Tous les portefeuilles modèles', included: true },
-      { label: 'Zones détaillées', included: true },
+      { label: 'Points d’attention des modèles', included: true },
       { label: 'Analyses premium', included: true },
       { label: 'Alertes principales', included: true },
       { label: 'Guide BRVM', included: true },

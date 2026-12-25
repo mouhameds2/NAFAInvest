@@ -1,19 +1,21 @@
-import { AlertTriangle } from 'lucide-react'
-import { PremiumGate } from '../components/PremiumGate'
+import { AlertTriangle, ClipboardCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { PortfolioCard } from '../components/PortfolioCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { useAuth } from '../context/AuthContext'
-import { portfolios } from '../data/portfolios'
 import { GLOBAL_EDUCATIONAL_DISCLAIMER, REGULATORY_NOTICE } from '../lib/disclaimers'
-import { getPortfolioContent } from '../lib/portfolioContent'
-import { usePremiumContentGroup } from '../lib/premiumContent'
-import { canAccessPortfolio, canSeePortfolioZones } from '../lib/subscription'
+import { usePortfolioModels } from '../lib/usePortfolioModels'
 
 export function PortfoliosPage() {
-  const { profile } = useAuth()
-  const plan = profile?.subscription_plan ?? 'free'
-  const premium = usePremiumContentGroup<unknown>('portfolio-')
+  const { hasDiagnostic } = useAuth()
+  const models = usePortfolioModels()
+  // Le modèle proche du profil passe en tête.
+  const ordered = [
+    ...models.filter((model) => model.highlighted === 'principal'),
+    ...models.filter((model) => model.highlighted === 'secondaire'),
+    ...models.filter((model) => !model.highlighted),
+  ]
 
   return (
     <>
@@ -37,32 +39,28 @@ export function PortfoliosPage() {
           <SectionHeader
             eyebrow="Modèles"
             title="Huit portefeuilles, du plus prudent au plus dynamique."
-            description="Chaque portefeuille indique son objectif, son horizon et son niveau de risque. Le détail (allocation, produits, zones de vigilance) est réservé aux membres abonnés."
+            description="Chaque modèle montre comment on répartit son argent entre actions, obligations, OPCVM et liquidités selon son profil. Le détail explique le rôle de chaque famille de produits et ce qu’il faut surveiller."
           />
-          <div className="mt-10 grid gap-5 xl:grid-cols-2">
-            {portfolios.map((portfolio, index) =>
-              canAccessPortfolio(plan, index) ? (
-                <PortfolioCard
-                  key={portfolio.name}
-                  portfolio={portfolio}
-                  {...getPortfolioContent(premium, index)}
-                  showZones={canSeePortfolioZones(plan)}
-                />
-              ) : (
-                <PremiumGate
-                  key={portfolio.name}
-                  requiredPlan={index === 0 ? 'starter' : 'investor'}
-                  title={`${portfolio.name} est un contenu premium`}
-                  description={
-                    index === 0
-                      ? 'Le plan gratuit donne accès au diagnostic simple et à quelques cours. Passez Starter pour débloquer le premier portefeuille modèle.'
-                      : 'Passez au plan Investisseur ou Premium pour débloquer tous les portefeuilles modèles et leurs zones détaillées.'
-                  }
-                >
-                  <PortfolioCard portfolio={portfolio} />
-                </PremiumGate>
-              ),
-            )}
+
+          {!hasDiagnostic ? (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-mist bg-white p-5">
+              <p className="text-sm text-ink">
+                Fais le diagnostic investisseur pour voir quel modèle est le plus proche de ton profil.
+              </p>
+              <Link
+                to="/diagnostic-investisseur"
+                className="focus-ring inline-flex h-10 items-center gap-2 rounded-md bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-deep hover:text-white"
+              >
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                Faire le diagnostic
+              </Link>
+            </div>
+          ) : null}
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {ordered.map((model) => (
+              <PortfolioCard key={model.portfolio.slug} {...model} />
+            ))}
           </div>
         </div>
       </section>

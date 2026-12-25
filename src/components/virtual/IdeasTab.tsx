@@ -104,6 +104,9 @@ type IdeasProps = {
   diagnostic: DiagnosticAnswers | null | undefined
   /** Réservé aux abonnés et à l'équipe. */
   allowed: boolean
+  /** Réglages de départ (arrivée depuis un portefeuille modèle). */
+  initialProfile?: IdeaProfile
+  initialIslamic?: boolean
 }
 
 export function IdeasTab({ allowed, ...props }: IdeasProps) {
@@ -131,14 +134,20 @@ export function IdeasTab({ allowed, ...props }: IdeasProps) {
   return <IdeasContent {...props} />
 }
 
-function IdeasContent({ market, summary, diagnostic }: Omit<IdeasProps, 'allowed'>) {
+function IdeasContent({
+  market,
+  summary,
+  diagnostic,
+  initialProfile,
+  initialIslamic,
+}: Omit<IdeasProps, 'allowed'>) {
   const declared = useMemo<IdeaProfile | null>(
     () => (diagnostic ? computeDiagnostic(diagnostic).profile : null),
     [diagnostic],
   )
-  const [profile, setProfile] = useState<IdeaProfile>(declared ?? 'équilibré')
+  const [profile, setProfile] = useState<IdeaProfile>(initialProfile ?? declared ?? 'équilibré')
   const [islamicOnly, setIslamicOnly] = useState(
-    Boolean(diagnostic?.products.includes('Portefeuille islamique')),
+    initialIslamic ?? Boolean(diagnostic?.products.includes('Portefeuille islamique')),
   )
   const [data, setData] = useState<IdeasData | null>(null)
   const [failed, setFailed] = useState(false)
@@ -148,8 +157,8 @@ function IdeasContent({ market, summary, diagnostic }: Omit<IdeasProps, 'allowed
   const [showNear, setShowNear] = useState(false)
 
   useEffect(() => {
-    if (declared) setProfile(declared)
-  }, [declared])
+    if (declared && !initialProfile) setProfile(declared)
+  }, [declared, initialProfile])
 
   useEffect(() => {
     loadIdeasData()

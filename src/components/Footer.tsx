@@ -22,7 +22,7 @@ const footerLinks = [
       { label: 'Entraide', href: '/dashboard/entraide' },
       { label: 'Annuaire du marché', href: '/marches' },
       { label: 'Analyses', href: '/analyses' },
-      { label: 'Portefeuilles', href: '/portefeuilles' },
+      { label: 'Portefeuilles modèles', href: '/portefeuilles' },
       { label: 'Diagnostic investisseur', href: '/diagnostic-investisseur' },
       { label: 'NAFA Elite', href: '/elite' },
       { label: 'Private Equity Academy', href: '/private-equity-academy' },
