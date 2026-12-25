@@ -2,6 +2,7 @@ import { AlertTriangle, Loader2, Plus, Settings, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IdeasTab } from '../../components/virtual/IdeasTab'
+import { PROFILE_LABELS, type IdeaProfile } from '../../lib/investmentIdeas'
 import { ImportTab } from '../../components/virtual/ImportTab'
 import { OperationForm, type OperationPreset } from '../../components/virtual/OperationForm'
 import { AnalysisTab, CompaniesTab, HistoryList, SummaryTab } from '../../components/virtual/PortfolioTabs'
@@ -64,6 +65,7 @@ export function VirtualPortfoliosPage() {
   const [benchmark, setBenchmark] = useState<Awaited<ReturnType<typeof loadBenchmark>>>(null)
   const [tab, setTab] = useState<Tab>('synthese')
   const [preset, setPreset] = useState<OperationPreset>(null)
+  const [ideasPreset, setIdeasPreset] = useState<{ profile?: IdeaProfile; islamic?: boolean }>({})
   const [creating, setCreating] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [error, setError] = useState('')
@@ -72,14 +74,24 @@ export function VirtualPortfoliosPage() {
 
   // Arrivée depuis une fiche société : ?ordre=achat|vente&titre=CODE&portefeuille=ID
   const [searchParams, setSearchParams] = useSearchParams()
+  // ou depuis un portefeuille modèle : ?portefeuille=ID&onglet=pistes&profil=…&islamique=1
   useEffect(() => {
+    if (!portfolios || searchParams.size === 0) return
     const order = searchParams.get('ordre')
     const symbol = searchParams.get('titre')
-    if (!portfolios || (order !== 'achat' && order !== 'vente') || !symbol) return
     const wanted = searchParams.get('portefeuille')
     if (wanted && portfolios.some((portfolio) => portfolio.id === wanted)) setSelectedId(wanted)
-    setPreset({ kind: order, instrument: 'action', symbol })
-    setTab('operations')
+    if ((order === 'achat' || order === 'vente') && symbol) {
+      setPreset({ kind: order, instrument: 'action', symbol })
+      setTab('operations')
+    } else if (searchParams.get('onglet') === 'pistes') {
+      const profile = searchParams.get('profil')
+      setIdeasPreset({
+        profile: profile && profile in PROFILE_LABELS ? (profile as IdeaProfile) : undefined,
+        islamic: searchParams.get('islamique') === '1' ? true : undefined,
+      })
+      setTab('pistes')
+    }
     setSearchParams({}, { replace: true })
   }, [portfolios, searchParams, setSearchParams])
 
@@ -353,7 +365,14 @@ export function VirtualPortfoliosPage() {
           {tab === 'analyse' ? <AnalysisTab summary={summary} benchmark={benchmark} /> : null}
           {tab === 'societes' ? <CompaniesTab health={health} loading={factsLoading} /> : null}
           {tab === 'pistes' && market ? (
-            <IdeasTab market={market} summary={summary} diagnostic={latestDiagnostic} allowed={fullAccess} />
+            <IdeasTab
+              market={market}
+              summary={summary}
+              diagnostic={latestDiagnostic}
+              allowed={fullAccess}
+              initialProfile={ideasPreset.profile}
+              initialIslamic={ideasPreset.islamic}
+            />
           ) : null}
           {tab === 'import' ? (
             <ImportTab

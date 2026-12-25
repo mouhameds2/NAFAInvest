@@ -1,62 +1,79 @@
-import { AlertTriangle, ArrowRight, Target } from 'lucide-react'
-import type { Portfolio, PortfolioDetails, PortfolioZones, ProductStatus } from '../data/portfolios'
-import type { PremiumContentState } from '../lib/premiumContent'
+import { ArrowRight, Lock, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { AllocationLine, AssetKind, Portfolio, ProductRole } from '../data/portfolios'
+import type { PortfolioContent } from '../lib/portfolioContent'
 import { PremiumContentStatus } from './PremiumContentStatus'
 
-const riskClass = {
+export const riskClass = {
   Faible: 'bg-sage/10 text-sage',
   Modéré: 'bg-gold/15 text-gold-deep',
   Élevé: 'bg-red-50 text-red-700',
 }
 
-const statusClass: Record<ProductStatus, string> = {
-  "Zone d'entrée": 'bg-sage/10 text-sage',
-  'Maintien éducatif': 'bg-cloud text-ink',
-  Surveillance: 'bg-gold/15 text-gold-deep',
-  'Réduction pédagogique': 'bg-orange-50 text-orange-700',
-  'Sortie pédagogique': 'bg-red-50 text-red-700',
+export const kindColor: Record<AssetKind, string> = {
+  actions: 'bg-midnight',
+  obligations: 'bg-gold',
+  opcvm: 'bg-sage',
+  liquidites: 'bg-mist',
 }
 
-const zoneStyles = [
-  {
-    label: 'Zone d’entrée',
-    key: 'entry',
-    className: 'border-sage bg-sage/10',
-    labelClass: 'text-sage',
-  },
-  {
-    label: 'Zone de vigilance',
-    key: 'vigilance',
-    className: 'border-gold bg-gold/15',
-    labelClass: 'text-gold-deep',
-  },
-  {
-    label: 'Zone critique',
-    key: 'critical',
-    className: 'border-orange-300 bg-orange-50',
-    labelClass: 'text-orange-700',
-  },
-  {
-    label: 'Zone de sortie',
-    key: 'exit',
-    className: 'border-red-200 bg-red-50',
-    labelClass: 'text-red-700',
-  },
-] as const
-
-type PortfolioCardProps = {
-  portfolio: Portfolio
-  /** Détail chargé depuis la base ; absent tant qu'il n'est pas disponible. */
-  details?: PortfolioDetails
-  zones?: PortfolioZones
-  showZones?: boolean
-  /** État du chargement du contenu réservé, affiché quand le détail manque. */
-  contentState?: Exclude<PremiumContentState<unknown>, { status: 'ready' }>
+export const roleClass: Record<ProductRole, string> = {
+  Socle: 'bg-cloud text-ink',
+  Rendement: 'bg-gold/15 text-gold-deep',
+  Croissance: 'bg-midnight/10 text-midnight',
+  Diversification: 'bg-sage/10 text-sage',
+  Liquidité: 'bg-paper text-graphite',
 }
 
-export function PortfolioCard({ portfolio, details, zones, showZones = false, contentState }: PortfolioCardProps) {
+/** Barre de répartition et légende d'une allocation. */
+export function AllocationBar({ allocation }: { allocation: AllocationLine[] }) {
   return (
-    <article className="flex h-full flex-col rounded-lg border border-mist bg-white p-5 shadow-sm">
+    <div>
+      <div
+        className="flex h-3 overflow-hidden rounded-full bg-cloud"
+        role="img"
+        aria-label={allocation.map((line) => `${line.weight} % ${line.label}`).join(', ')}
+      >
+        {allocation.map((line) => (
+          <span key={line.label} className={kindColor[line.kind]} style={{ width: `${line.weight}%` }} />
+        ))}
+      </div>
+      <ul className="mt-3 grid gap-1.5 text-sm">
+        {allocation.map((line) => (
+          <li key={line.label} className="flex items-center gap-2 text-graphite">
+            <span className={['h-2.5 w-2.5 flex-none rounded-full', kindColor[line.kind]].join(' ')} />
+            <span className="font-semibold tabular-nums text-ink">{line.weight} %</span>
+            {line.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+type PortfolioCardProps = PortfolioContent & {
+  portfolio: Portfolio
+  /** Le détail n'est pas inclus dans le plan : on affiche la carte publique et un accès. */
+  locked?: { label: string }
+  /** Modèle le plus proche du diagnostic. */
+  highlighted?: 'principal' | 'secondaire'
+}
+
+/** Carte courte d'un portefeuille modèle, pour comparer les profils d'un coup d'œil. */
+export function PortfolioCard({ portfolio, details, contentState, locked, highlighted }: PortfolioCardProps) {
+  return (
+    <article
+      className={[
+        'flex h-full flex-col rounded-lg border bg-white p-5 shadow-sm',
+        highlighted ? 'border-gold ring-2 ring-gold/40' : 'border-mist',
+      ].join(' ')}
+    >
+      {highlighted ? (
+        <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-ink">
+          <Sparkles className="h-3.5 w-3.5 text-gold-deep" aria-hidden="true" />
+          {highlighted === 'principal' ? 'Le plus proche de ton profil' : 'À étudier aussi pour ton profil'}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-semibold text-ink">{portfolio.name}</h3>
@@ -67,92 +84,41 @@ export function PortfolioCard({ portfolio, details, zones, showZones = false, co
         </span>
       </div>
 
-      <p className="mt-4 text-sm leading-6 text-graphite">{portfolio.objective}</p>
+      <p className="mt-3 text-sm leading-6 text-graphite">{portfolio.objective}</p>
+      <p className="mt-3 text-sm text-graphite">
+        Horizon : <strong className="text-ink">{portfolio.horizon}</strong>
+      </p>
 
-      <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-        <div className="rounded-md bg-paper p-3">
-          <p className="font-semibold text-ink">Horizon recommandé</p>
-          <p className="mt-1 text-graphite">{portfolio.horizon}</p>
-        </div>
+      <div className="mt-4 flex-1">
         {details ? (
-          <div className="rounded-md bg-paper p-3">
-            <p className="font-semibold text-ink">Performance cible</p>
-            <p className="mt-1 text-graphite">{details.performanceTarget}</p>
-          </div>
+          <AllocationBar allocation={details.allocation} />
+        ) : locked ? (
+          <p className="flex items-start gap-2 rounded-md bg-paper p-3 text-sm text-graphite">
+            <Lock className="mt-0.5 h-4 w-4 flex-none text-gold-deep" aria-hidden="true" />
+            Allocation, produits et points d’attention réservés au plan {locked.label}.
+          </p>
+        ) : contentState ? (
+          <PremiumContentStatus state={contentState} />
         ) : null}
       </div>
 
-      {details ? (
-        <>
-          <div className="mt-5">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Target className="h-4 w-4 text-sage" aria-hidden="true" />
-              Allocation type
-            </p>
-            <ul className="mt-3 grid gap-2">
-              {details.allocation.map((item) => (
-                <li key={item} className="rounded-md border border-mist px-3 py-2 text-sm text-graphite">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-ink">Produits inclus</p>
-            <ul className="mt-3 space-y-2">
-              {details.products.map((product) => (
-                <li
-                  key={product.name}
-                  className="flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 text-sm"
-                >
-                  <span className="text-graphite">{product.name}</span>
-                  <span
-                    className={['rounded-md px-2 py-1 text-xs font-semibold', statusClass[product.status]].join(
-                      ' ',
-                    )}
-                  >
-                    {product.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
-      ) : contentState ? (
-        <div className="mt-5">
-          <PremiumContentStatus state={contentState} />
-        </div>
-      ) : null}
-
-      {showZones && zones ? (
-        <div className="mt-5 flex-1 rounded-lg border border-ink/10 bg-paper p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <AlertTriangle className="h-4 w-4 text-gold-deep" aria-hidden="true" />
-            Zones de décision
-          </p>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            {zoneStyles.map((zone) => (
-              <div key={zone.key} className={['rounded-lg border p-3', zone.className].join(' ')}>
-                <dt className={['text-sm font-semibold', zone.labelClass].join(' ')}>{zone.label}</dt>
-                <dd className="mt-2 text-sm leading-5 text-graphite">{zones[zone.key]}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ) : details && !showZones ? (
-        <div className="mt-5 rounded-lg border border-gold/40 bg-gold/10 p-4 text-sm leading-6 text-ink">
-          Les zones détaillées sont réservées aux plans Investisseur et Premium.
-        </div>
-      ) : null}
-
-      <button
-        type="button"
-        className="focus-ring mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-mist bg-white px-4 text-sm font-semibold text-ink transition hover:border-gold"
-      >
-        Voir le détail
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Link
+          to={`/portefeuilles/${portfolio.slug}`}
+          className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-md border border-mist bg-white px-4 text-sm font-semibold text-ink transition hover:border-gold"
+        >
+          Voir le détail
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        {locked ? (
+          <Link
+            to="/dashboard/abonnement"
+            className="focus-ring inline-flex h-10 items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-midnight"
+          >
+            Voir les accès {locked.label}
+          </Link>
+        ) : null}
+      </div>
     </article>
   )
 }

@@ -56,24 +56,24 @@ const analysisCriteria = [
 
 const zones = [
   {
-    title: 'Zone d’entrée',
-    text: 'Prix, rendement ou contexte jugé suffisamment attractif pour construire progressivement une position.',
-    className: 'border-sage bg-sage/10 text-sage',
+    title: 'Notion clé',
+    text: 'Le principe à comprendre avant tout : comment le produit rapporte, ce qui fait varier son prix, pourquoi il a sa place dans l’allocation.',
+    className: 'border-gold bg-gold/10 text-gold-deep',
   },
   {
-    title: 'Zone de vigilance',
-    text: 'Signal qui demande un suivi plus rapproché : valorisation élevée, résultats mitigés ou liquidité plus faible.',
-    className: 'border-gold bg-gold/15 text-gold-deep',
+    title: 'À surveiller',
+    text: 'Les indicateurs à suivre dans le temps : résultats, dividendes, taux, liquidité, poids dans le portefeuille.',
+    className: 'border-mist bg-paper text-ink',
   },
   {
-    title: 'Zone critique',
-    text: 'Dégradation importante de la thèse, du risque, de la gouvernance ou de la qualité financière.',
+    title: 'Signal de risque',
+    text: 'Une dégradation qui mérite attention : baisse des résultats, dette en hausse, dividende réduit, liquidité insuffisante.',
     className: 'border-orange-300 bg-orange-50 text-orange-700',
   },
   {
-    title: 'Zone de sortie',
-    text: 'Point où la position n’est plus justifiée au regard du risque, de l’objectif ou de l’horizon.',
-    className: 'border-red-200 bg-red-50 text-red-700',
+    title: 'Quand réexaminer',
+    text: 'Les situations où l’allocation doit être revue : changement d’horizon, de projet ou de tolérance au risque.',
+    className: 'border-mist bg-paper text-ink',
   },
 ]
 
@@ -118,10 +118,12 @@ export function MethodologyPage() {
             description="Les analyses NAFA Invest intègrent le niveau des taux, l’inflation, la politique monétaire, les émissions souveraines, la liquidité du marché et les dynamiques sectorielles régionales."
           />
           <div className="rounded-lg border border-mist bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-ink">Une décision se prépare en quatre zones.</h2>
+            <h2 className="text-2xl font-semibold text-ink">
+              Quatre points d’attention pour suivre un placement.
+            </h2>
             <p className="mt-3 text-sm leading-6 text-graphite">
-              Chaque zone sert à clarifier la discipline d’investissement : entrée pédagogique, vigilance,
-              prudence accrue ou sortie d’une thèse devenue défavorable.
+              Ils aident à comprendre et à suivre un placement dans la durée. Ce ne sont pas des signaux
+              d’achat ou de vente : la décision reste personnelle, avec l’aide d’une SGI agréée si besoin.
             </p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {zones.map((zone) => (

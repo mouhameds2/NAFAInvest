@@ -2,17 +2,26 @@ import {
   portfolioDetailsSlug,
   portfolioZonesSlug,
   type PortfolioDetails,
-  type PortfolioZones,
+  type PortfolioWatch,
 } from '../data/portfolios'
 import type { PremiumContentState } from './premiumContent'
 
-type PortfolioContent = {
+export type PortfolioContent = {
   details?: PortfolioDetails
-  zones?: PortfolioZones
+  watch?: PortfolioWatch
   contentState?: Exclude<PremiumContentState<unknown>, { status: 'ready' }>
 }
 
-/** Extrait le détail et les zones d'un portefeuille du lot chargé depuis `premium_content`. */
+const isDetails = (value: unknown): value is PortfolioDetails =>
+  typeof value === 'object' &&
+  value !== null &&
+  Array.isArray((value as PortfolioDetails).allocation) &&
+  (value as PortfolioDetails).allocation.every((line) => typeof line === 'object' && 'weight' in line)
+
+const isWatch = (value: unknown): value is PortfolioWatch =>
+  typeof value === 'object' && value !== null && 'keyIdea' in value
+
+/** Extrait le détail et les points d'attention d'un portefeuille du lot chargé depuis `premium_content`. */
 export function getPortfolioContent(
   group: PremiumContentState<Record<string, unknown>>,
   index: number,
@@ -20,13 +29,13 @@ export function getPortfolioContent(
   if (group.status !== 'ready') {
     return { contentState: group }
   }
-
-  const details = group.data[portfolioDetailsSlug(index)] as PortfolioDetails | undefined
-  const zones = group.data[portfolioZonesSlug(index)] as PortfolioZones | undefined
-
+  const rawDetails = group.data[portfolioDetailsSlug(index)]
+  const rawWatch = group.data[portfolioZonesSlug(index)]
+  const details = isDetails(rawDetails) ? rawDetails : undefined
+  const watch = isWatch(rawWatch) ? rawWatch : undefined
   return {
     details,
-    zones,
+    watch,
     contentState: details ? undefined : { status: 'locked' },
   }
 }
