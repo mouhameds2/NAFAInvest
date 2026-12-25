@@ -72,6 +72,12 @@ export function Header() {
   const { profile, signOut, loading, hasDiagnostic } = useAuth()
 
   const resourcesRef = useRef<HTMLDivElement>(null)
+  const mobileResourcesRef = useRef<HTMLDivElement>(null)
+  // Referme les menus après un clic sur un lien, même vers la page en cours.
+  const closeMenus = () => {
+    setOpen(false)
+    setResourcesOpen(false)
+  }
 
   useEffect(() => {
     setOpen(false)
@@ -82,7 +88,12 @@ export function Header() {
   useEffect(() => {
     if (!resourcesOpen) return
     const onClick = (event: MouseEvent) => {
-      if (!resourcesRef.current?.contains(event.target as Node)) setResourcesOpen(false)
+      // Le menu « Ressources » existe en deux versions (barre et menu mobile) :
+      // un clic dans l'une ou l'autre ne doit pas le refermer avant la navigation.
+      const target = event.target as Node
+      if (!resourcesRef.current?.contains(target) && !mobileResourcesRef.current?.contains(target)) {
+        setResourcesOpen(false)
+      }
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setResourcesOpen(false)
@@ -139,7 +150,13 @@ export function Header() {
                       {group.title}
                     </p>
                     {group.items.map((item) => (
-                      <NavLink key={item.href} to={item.href} className={menuItemClass} role="menuitem">
+                      <NavLink
+                        key={item.href}
+                        to={item.href}
+                        className={menuItemClass}
+                        role="menuitem"
+                        onClick={closeMenus}
+                      >
                         {item.label}
                       </NavLink>
                     ))}
@@ -285,11 +302,20 @@ export function Header() {
             aria-label="Navigation mobile"
           >
             {mobileNavItems.map((item) => (
-              <NavLink key={item.href} to={item.href} className={navClass} end={item.href === '/'}>
+              <NavLink
+                key={item.href}
+                to={item.href}
+                className={navClass}
+                end={item.href === '/'}
+                onClick={closeMenus}
+              >
                 {item.label}
               </NavLink>
             ))}
-            <div className="rounded-lg border border-mist bg-paper p-2 sm:col-span-2">
+            <div
+              ref={mobileResourcesRef}
+              className="rounded-lg border border-mist bg-paper p-2 sm:col-span-2"
+            >
               <button
                 type="button"
                 onClick={() => setResourcesOpen((value) => !value)}
@@ -312,7 +338,12 @@ export function Header() {
                       {group.items
                         .filter((item) => item !== forumItem)
                         .map((item) => (
-                          <NavLink key={item.href} to={item.href} className={menuItemClass}>
+                          <NavLink
+                            key={item.href}
+                            to={item.href}
+                            className={menuItemClass}
+                            onClick={closeMenus}
+                          >
                             {item.label}
                           </NavLink>
                         ))}
