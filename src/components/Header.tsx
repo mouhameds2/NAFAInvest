@@ -113,7 +113,7 @@ export function Header() {
           <BrandLogo size="md" />
           <span className="min-w-0">
             <span className="block whitespace-nowrap text-lg font-bold text-ink">NAFA Invest</span>
-            <span className="hidden whitespace-nowrap text-xs font-medium text-graphite min-[400px]:block 2xl:hidden min-[1700px]:block">
+            <span className="hidden whitespace-nowrap text-xs font-medium text-graphite min-[400px]:block 2xl:hidden min-[1850px]:block">
               Marchés financiers UEMOA
             </span>
           </span>
