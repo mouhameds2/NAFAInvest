@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AllocationBar, riskClass, roleClass } from '../components/PortfolioCard'
+import { AllocationBar, roleClass } from '../components/PortfolioCard'
 import { PremiumContentStatus } from '../components/PremiumContentStatus'
 import { useAuth } from '../context/AuthContext'
 import type { AssetKind, PortfolioWatch } from '../data/portfolios'
@@ -249,7 +249,9 @@ export function PortfolioModelPage() {
                       className="flex justify-between rounded-md bg-paper px-3 py-2 text-sm"
                     >
                       <span className="text-graphite">
-                        {KIND_LABEL[line.kind]} · {line.label}
+                        {line.label.toLowerCase().startsWith(KIND_LABEL[line.kind].toLowerCase())
+                          ? line.label
+                          : `${KIND_LABEL[line.kind]} · ${line.label}`}
                       </span>
                       <span className="font-semibold tabular-nums text-ink">
                         {money((amount * line.weight) / 100)}
