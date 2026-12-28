@@ -170,7 +170,7 @@ export function RegisterPage() {
               <span>
                 J’accepte que NAFA Invest utilise ces informations pour gérer mon compte et m’envoyer les
                 contenus de la plateforme. Elles ne sont ni vendues ni partagées.{' '}
-                <Link to="/securite-conformite" className="font-semibold text-gold-deep hover:text-ink">
+                <Link to="/methode-transparence" className="font-semibold text-gold-deep hover:text-ink">
                   En savoir plus
                 </Link>
               </span>
