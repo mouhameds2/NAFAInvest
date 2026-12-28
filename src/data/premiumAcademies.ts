@@ -63,16 +63,6 @@ export const privateEquityAcademy: PremiumAcademy = {
   contentSlug: 'private-equity-academy',
 }
 
-export const lombardAcademy: PremiumAcademy = {
-  eyebrow: 'Crédit Lombard Academy',
-  title: 'Comprendre comment des actifs financiers peuvent servir de garantie bancaire.',
-  description:
-    'Un espace premium pour expliquer le nantissement, le collatéral, le Loan To Value, les appels de marge et les risques du levier avec des simulations éducatives encadrées.',
-  route: '/credit-lombard-academy',
-  requiredPlanLabel: 'Premium',
-  contentSlug: 'credit-lombard-academy',
-}
-
 export type CaseLibraryItem = {
   title: string
   formulation: 'Exemple pédagogique' | 'Illustration pédagogique' | 'Étude de cas' | 'Simulation éducative'
