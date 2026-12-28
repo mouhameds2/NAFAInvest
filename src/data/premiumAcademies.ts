@@ -53,16 +53,6 @@ export type PremiumAcademyContent = {
   simulations?: LearningBlock[]
 }
 
-export const privateEquityAcademy: PremiumAcademy = {
-  eyebrow: 'Private Equity Academy',
-  title: "Comprendre l'investissement dans les entreprises non cotées d'Afrique de l'Ouest.",
-  description:
-    'Un espace premium pour apprendre comment une PME lève des fonds, comment les parts évoluent, comment une valorisation se construit et comment les investisseurs suivent une participation non cotée.',
-  route: '/private-equity-academy',
-  requiredPlanLabel: 'Premium',
-  contentSlug: 'private-equity-academy',
-}
-
 export type CaseLibraryItem = {
   title: string
   formulation: 'Exemple pédagogique' | 'Illustration pédagogique' | 'Étude de cas' | 'Simulation éducative'

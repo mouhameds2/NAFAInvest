@@ -9,8 +9,9 @@ const levels: CourseLevel[] = ['Débutant', 'Intermédiaire', 'Expert']
 
 const premiumModules = [
   {
-    title: 'Private Equity Academy',
-    description: 'Comprendre les PME non cotées, la dilution, la valorisation et les pactes.',
+    title: 'Private equity (UEMOA)',
+    description:
+      'Investir dans des entreprises non cotées : fonds agréés AMF-UMOA, arnaques à repérer et simulateur de dilution.',
     href: '/private-equity-academy',
     icon: BriefcaseBusiness,
   },

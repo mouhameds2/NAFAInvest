@@ -49,8 +49,8 @@ const dashboardCards = [
     icon: BookOpen,
   },
   {
-    title: 'Private Equity Academy',
-    text: 'PME non cotées, dilution, valorisation et pacte.',
+    title: 'Private equity (UEMOA)',
+    text: 'Fonds agréés, arnaques à repérer et simulateur de dilution.',
     href: '/private-equity-academy',
     icon: BriefcaseBusiness,
   },

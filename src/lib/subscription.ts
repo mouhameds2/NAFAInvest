@@ -73,7 +73,7 @@ export const subscriptionPlans: PlanDefinition[] = [
     stripePriceId: import.meta.env.VITE_STRIPE_PREMIUM_PRICE_ID,
     features: [
       { label: 'Guide BRVM', included: true },
-      { label: 'Private Equity Academy', included: true },
+      { label: 'Module Private equity (UEMOA)', included: true },
       { label: 'Module Crédit Lombard (UEMOA)', included: true },
       { label: 'Bibliothèque de cas pédagogiques', included: true },
       { label: 'Assistant IA pédagogique avancé', included: true },

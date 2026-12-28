@@ -25,7 +25,7 @@ const footerLinks = [
       { label: 'Portefeuilles modèles', href: '/portefeuilles' },
       { label: 'Diagnostic investisseur', href: '/diagnostic-investisseur' },
       { label: 'NAFA Elite', href: '/elite' },
-      { label: 'Private Equity Academy', href: '/private-equity-academy' },
+      { label: 'Private equity', href: '/private-equity-academy' },
       { label: 'Crédit Lombard', href: '/credit-lombard-academy' },
     ],
   },

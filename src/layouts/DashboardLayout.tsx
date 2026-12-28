@@ -27,7 +27,7 @@ const sidebarItems = [
   { label: 'Entraide', href: '/dashboard/entraide', icon: MessageCircle },
   { label: 'Diagnostic investisseur', href: '/dashboard/diagnostic', icon: ShieldCheck },
   { label: 'Académie', href: '/academie', icon: BookOpen },
-  { label: 'Private Equity Academy', href: '/private-equity-academy', icon: BriefcaseBusiness },
+  { label: 'Private equity', href: '/private-equity-academy', icon: BriefcaseBusiness },
   { label: 'Crédit Lombard', href: '/credit-lombard-academy', icon: CreditCard },
   { label: 'Cas pédagogiques', href: '/cas-pedagogiques', icon: BookOpen },
   { label: 'Mes portefeuilles virtuels', href: '/dashboard/portefeuilles-virtuels', icon: Wallet },
