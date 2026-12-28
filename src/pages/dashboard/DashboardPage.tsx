@@ -55,8 +55,8 @@ const dashboardCards = [
     icon: BriefcaseBusiness,
   },
   {
-    title: 'Crédit Lombard Academy',
-    text: 'Collatéral, LTV, marge et risque de levier.',
+    title: 'Crédit Lombard (UEMOA)',
+    text: 'Emprunter contre ses titres, coût réel et simulateur d’appel de marge.',
     href: '/credit-lombard-academy',
     icon: CreditCard,
   },

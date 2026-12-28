@@ -15,8 +15,9 @@ const premiumModules = [
     icon: BriefcaseBusiness,
   },
   {
-    title: 'Crédit Lombard Academy',
-    description: 'Comprendre collatéral, Loan To Value, appel de marge et risques du levier.',
+    title: 'Crédit Lombard (UEMOA)',
+    description:
+      'Emprunter contre ses titres : nantissement OHADA, coût réel, liquidité de la BRVM et simulateur d’appel de marge.',
     href: '/credit-lombard-academy',
     icon: CreditCard,
   },

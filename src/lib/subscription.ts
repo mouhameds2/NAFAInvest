@@ -74,7 +74,7 @@ export const subscriptionPlans: PlanDefinition[] = [
     features: [
       { label: 'Guide BRVM', included: true },
       { label: 'Private Equity Academy', included: true },
-      { label: 'Crédit Lombard Academy', included: true },
+      { label: 'Module Crédit Lombard (UEMOA)', included: true },
       { label: 'Bibliothèque de cas pédagogiques', included: true },
       { label: 'Assistant IA pédagogique avancé', included: true },
       { label: 'Analyse de portefeuille existant', included: true },

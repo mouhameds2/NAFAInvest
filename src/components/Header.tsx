@@ -29,7 +29,7 @@ const resourceGroups = [
     items: [
       { label: 'Guide BRVM', href: '/guide' },
       { label: 'Private Equity Academy', href: '/private-equity-academy' },
-      { label: 'Crédit Lombard Academy', href: '/credit-lombard-academy' },
+      { label: 'Crédit Lombard', href: '/credit-lombard-academy' },
       { label: 'Cas pédagogiques', href: '/cas-pedagogiques' },
     ],
   },
