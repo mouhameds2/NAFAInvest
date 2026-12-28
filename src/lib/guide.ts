@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 
 export type GuideTool = 'budget' | 'per' | 'ordre' | 'patrimoine' | 'securite' | 'jours' | 'journal' | 'quiz'
 
-export type QuizQuestion = { question: string; options: string[]; answer: number }
+export type QuizQuestion = { question: string; options: string[]; answer: number; why?: string }
 
 export type GuideChapter = {
   position: number

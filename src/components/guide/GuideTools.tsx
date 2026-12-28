@@ -161,6 +161,11 @@ function Quiz({ questions }: { questions: QuizQuestion[] }) {
               )
             })}
           </div>
+          {item.why && answers[index] !== undefined ? (
+            <p aria-live="polite" className="mt-3 text-sm leading-6 text-graphite">
+              <b className="text-ink">{answers[index] === item.answer ? 'Bravo.' : 'Pas tout à fait.'}</b> {item.why}
+            </p>
+          ) : null}
         </fieldset>
       ))}
       <div aria-live="polite">
