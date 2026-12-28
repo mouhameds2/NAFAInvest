@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { GlobalDiagnosticCta } from './components/GlobalDiagnosticCta'
 import { MarketTicker } from './components/MarketTicker'
@@ -75,8 +75,8 @@ const MarketDirectoryPage = lazy(() =>
 const MarketPage = lazy(() => import('./pages/MarketPage').then((m) => ({ default: m.MarketPage })))
 const MediaPage = lazy(() => import('./pages/MediaPage').then((m) => ({ default: m.MediaPage })))
 const MemberPage = lazy(() => import('./pages/MemberPage').then((m) => ({ default: m.MemberPage })))
-const MethodologyPage = lazy(() =>
-  import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage })),
+const MethodTransparencyPage = lazy(() =>
+  import('./pages/MethodTransparencyPage').then((m) => ({ default: m.MethodTransparencyPage })),
 )
 const PaymentCancelPage = lazy(() =>
   import('./pages/payment/PaymentCancelPage').then((m) => ({ default: m.PaymentCancelPage })),
@@ -96,9 +96,6 @@ const PremiumCaseLibraryPage = lazy(() =>
 const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })))
 const PrivateEquityAcademyPage = lazy(() =>
   import('./pages/PrivateEquityAcademyPage').then((m) => ({ default: m.PrivateEquityAcademyPage })),
-)
-const SecurityCompliancePage = lazy(() =>
-  import('./pages/SecurityCompliancePage').then((m) => ({ default: m.SecurityCompliancePage })),
 )
 
 function App() {
@@ -133,8 +130,13 @@ function App() {
                 <Route path="/a-propos" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/diagnostic-investisseur" element={<DiagnosticInvestorPage />} />
-                <Route path="/methodologie" element={<MethodologyPage />} />
-                <Route path="/securite-conformite" element={<SecurityCompliancePage />} />
+                <Route path="/methode-transparence" element={<MethodTransparencyPage />} />
+                {/* Anciennes adresses, fusionnées dans « Méthode et transparence ». */}
+                <Route path="/methodologie" element={<Navigate to="/methode-transparence" replace />} />
+                <Route
+                  path="/securite-conformite"
+                  element={<Navigate to="/methode-transparence" replace />}
+                />
                 <Route path="/espace-membre" element={<MemberPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />

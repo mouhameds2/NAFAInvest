@@ -46,8 +46,7 @@ const resourceGroups = [
   {
     title: 'NAFA Invest',
     items: [
-      { label: 'Méthodologie', href: '/methodologie' },
-      { label: 'Sécurité & conformité', href: '/securite-conformite' },
+      { label: 'Méthode et transparence', href: '/methode-transparence' },
       { label: 'À propos', href: '/a-propos' },
     ],
   },
