@@ -1,0 +1,87 @@
+{
+ "scenes": [
+  {
+   "type": "accroche",
+   "haut": "C'est quoi",
+   "grand": "un dividende ?",
+   "bas": "Expliqué en 30 secondes",
+   "phrases": [
+    {
+     "affiche": "Salut, moi c'est Modou, de NAFA Invest.",
+     "lu": "Salut, moi c'est Modou, de NAFA Invest."
+    }
+   ]
+  },
+  {
+   "type": "notion",
+   "grand": "LE DIVIDENDE",
+   "bas": "à la BRVM",
+   "phrases": [
+    {
+     "affiche": "Cette semaine à la BRVM, on parle d'une notion simple :",
+     "lu": "Cette semaine à la bé-erre-vé-emme, on parle d'une notion simple :"
+    },
+    {
+     "affiche": "le dividende.",
+     "lu": "le dividende."
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "haut": "Le dividende",
+   "lignes": [
+    "Une part du bénéfice",
+    "Versée aux actionnaires",
+    "Jamais automatique"
+   ],
+   "phrases": [
+    {
+     "affiche": "C'est la part du bénéfice qu'une entreprise peut verser à ses actionnaires.",
+     "lu": "C'est la part du bénéfice qu'une entreprise peut verser à ses actionnaires."
+    }
+   ]
+  },
+  {
+   "type": "calcul",
+   "haut": "10 actions × 500 FCFA =",
+   "grand": "5 000 FCFA",
+   "bas": "avant impôts et frais",
+   "phrases": [
+    {
+     "affiche": "Par exemple, avec 10 actions et un dividende de 500 francs CFA par action,",
+     "lu": "Par exemple, avec dix actions et un dividende de cinq cents francs CFA par action,"
+    },
+    {
+     "affiche": "tu reçois 5 000 francs CFA, avant impôts et frais.",
+     "lu": "tu reçois cinq mille francs CFA, avant impôts et frais."
+    }
+   ]
+  },
+  {
+   "type": "courbe",
+   "haut": "Attention",
+   "bas": "Dividende : jamais garanti",
+   "sens": "baisse",
+   "phrases": [
+    {
+     "affiche": "Mais attention : un dividende n'est jamais garanti,",
+     "lu": "Mais attention : un dividende n'est jamais garanti,"
+    },
+    {
+     "affiche": "et le prix de l'action peut baisser.",
+     "lu": "et le prix de l'action peut baisser."
+    }
+   ]
+  },
+  {
+   "type": "risque",
+   "phrases": [
+    {
+     "affiche": "Investir comporte un risque de perte en capital.",
+     "lu": "Investir comporte un risque de perte en capital."
+    }
+   ]
+  }
+ ]
+}
